@@ -2,7 +2,7 @@
 
 > Unofficial, independent port. Not affiliated with Cursor, Kiro, or the upstream author. Japanese: [docs/ja/installation.md](ja/installation.md).
 
-**Status: unverified on a real Kiro Crew.** The installer is tested only against temporary directories and a fake `kirocrew` binary. Nothing has touched a real `~/.kiro`. Whether a live Crew chat can select an installed `pstack-*` agent is open (see [known limitations](known-limitations.md)).
+**Status: unverified on a real Kiro Crew.** The installer is tested only against temporary directories and a fake `kirocrew` binary. A real `~/.kiro` install run from inside a Crew chat stopped with `EPERM` on `~/.kiro/agents` (the chat sandbox protects agent definitions) and was rolled back automatically; run `install` from your own terminal instead ([real-env check](reviews/real-env-check.md)). Whether a live Crew chat can select an installed `pstack-*` agent is open (see [known limitations](known-limitations.md)).
 
 ## Requirements
 

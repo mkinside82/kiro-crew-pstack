@@ -59,7 +59,7 @@ Kiro Crew approvals and sandbox rules outrank everything else. This split is a d
 | Compose, overrides, class C3/C4 (Poteto Mode) | **Not implemented**; any entry in these files stops the run |
 | Port agent generation | **Not implemented** |
 | Installer | Implemented, not verified on a real Crew |
-| CI workflows | Written, never run on GitHub |
+| CI workflows | CI and upstream watch pass on GitHub; first Sync run failed (fix pending) |
 | Root `NOTICE.md` generation | **Not implemented** in the sync engine; the file is maintained separately |
 
 Evidence tags in the ADRs: `[V]` verified on disk, `[V-schema]` verified by schema text only, `[D]` docs only, `[?]` unknown.
