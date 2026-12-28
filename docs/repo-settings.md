@@ -25,6 +25,6 @@ None. Only the automatic `GITHUB_TOKEN` is used. Do not add personal access toke
 
 Run these first checks on GitHub and record the results; they are **unverified**:
 
-1. Push a branch or open a PR and confirm `ci` passes (`ci.yml` has no manual trigger). Note that `ci.yml` skips steps that call `tools/sync.mjs` and `tools/generate.mjs` because those files do not exist (see [known limitations](known-limitations.md)).
-2. Before enabling `sync.yml`, align the workflow calls with the real tool paths, then dispatch it with a fixture that contains a symlink and a `.github/` path, and confirm the artifact check rejects both.
-3. Confirm whether PRs created with `GITHUB_TOKEN` trigger `ci.yml`. The design assumes they do not; if so, re-run CI on the branch another way.
+1. Push a branch or open a PR and confirm `ci` passes. It runs `npm test`, `npm run validate`, `node tools/generate.mjs --check` and `node tools/sync.mjs --dry-run` (needs network). `ci.yml` also has `workflow_dispatch`.
+2. Before enabling `sync.yml`, dispatch it with a fixture that contains a symlink and a `.github/` path, and confirm the artifact check rejects both.
+3. PRs created with `GITHUB_TOKEN` do not trigger `ci.yml` (GitHub rule). For a `sync/*` PR, run CI by hand: Actions > CI > Run workflow on the `sync/*` branch. The `sync` job already ran the same checks before the PR was opened.

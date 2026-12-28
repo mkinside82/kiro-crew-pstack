@@ -45,15 +45,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TARGET: ${{ steps.target.outputs.sha }}
-          REQUIRE_TOOLS: "1"
-        run: .github/scripts/run-tool.sh sync "$TARGET"
+        run: node tools/sync.mjs "$TARGET"
       - name: Validate staged result
-        env:
-          REQUIRE_TOOLS: "1"
         run: |
           npm test
           npm run validate
-          .github/scripts/run-tool.sh generate --check
+          node tools/generate.mjs --check
       - name: Collect changes into artifact
         id: collect
         run: |
@@ -120,13 +117,11 @@ jobs:
       - name: Apply artifact
         run: .github/scripts/apply-artifact.sh artifact
       - name: Re-validate offline
-        env:
-          REQUIRE_TOOLS: "1"
         run: |
           set -euo pipefail
           npm test
           npm run validate
-          .github/scripts/run-tool.sh generate --check
+          node tools/generate.mjs --check
       - name: Re-check that only allowed paths changed
         run: |
           set -euo pipefail

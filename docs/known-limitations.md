@@ -21,7 +21,7 @@ Each item is one of: **Not implemented** (planned, no code), **Not verified** (c
 - **Install into a real Kiro Crew** (`~/.kiro`). Only temporary directories and a fake `kirocrew` were used.
 - **Selecting an installed `pstack-*` agent in a live chat.**
 - **Node 20.** Only Node v26 was used.
-- **GitHub Actions.** Nothing has run on GitHub. The workflows call `tools/sync.mjs` and `tools/generate.mjs`, which do not exist (the engine is `tools/sync/index.mjs`, and its update mode is `--update <sha>`). `ci.yml` skips those steps (`REQUIRE_TOOLS: "0"`); `sync.yml` and `release.yml` would fail. Also unverified: GNU-specific flags in the artifact scripts, whether PRs created with `GITHUB_TOKEN` trigger CI, and the ruleset and environment settings in [repo-settings.md](repo-settings.md).
+- **GitHub Actions.** Nothing has run on GitHub. The workflows call the real `tools/sync.mjs` and `tools/generate.mjs` (checked locally only). Unverified: GNU-specific flags in the artifact scripts, whether PRs created with `GITHUB_TOKEN` trigger CI (assumed not; run CI by hand on `sync/*`), and the ruleset and environment settings in [repo-settings.md](repo-settings.md).
 - **Opt-in description prefix.** Crew has no `disable-model-invocation` equivalent. The prefix on generated descriptions may not stop Crew from selecting skills on its own.
 - **Crew behavior while files change during an update**, and the list of locations where Crew may move installed files.
 - **`kirocrew agent validate` on the real binary** inside `doctor`. Only the fake binary was tested; the wording of the real "command missing" message is unknown.

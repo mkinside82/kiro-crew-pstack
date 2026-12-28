@@ -3,7 +3,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, wr
 import path from "node:path";
 import { resolveInside } from "../lib/safe-path.mjs";
 import {
-  INSTALLER_VERSION, checkNode, crewVersion, loadManifest, loadRelease, requireCrewVersion,
+  INSTALLER_VERSION, checkNode, crewValidateAgent, crewVersion, loadManifest, loadRelease, requireCrewVersion,
 } from "./context.mjs";
 import { execute, listRuns, pendingRun, readRun, undoRun, withLock } from "./engine.mjs";
 import { EXIT, readDisk, sha256, stableJson, stop } from "./util.mjs";
@@ -139,6 +139,11 @@ function printReport(report, log) {
 function applyRelease(ctx, cmd, opts, log) {
   const rel = loadRelease(ctx);
   requireCrewVersion(ctx, rel.release.min_crew_version);
+  for (const f of rel.files.values()) {
+    if (f.root !== "agents") continue;
+    const v = crewValidateAgent(ctx, path.join(ctx.source, "agents", f.rel));
+    if (v.status === "fail") stop(3, "agent-invalid", `kirocrew agent validate: ${v.text}`, `agents/${f.rel}`);
+  }
   const manifest = loadManifest(ctx);
   if (cmd === "install" && manifest) stop(2, "already-installed", `release ${manifest.release} is installed; use 'update'`, ctx.manifestPath);
   if (cmd === "update" && !manifest) stop(2, "not-installed", "nothing installed; use 'install'", ctx.manifestPath);
@@ -300,12 +305,9 @@ function doctor(ctx, opts, log) {
       for (const [rel, meta] of Object.entries(manifest.files)) {
         if (meta.root !== "agents" || !ins.ok.includes(`agents/${rel}`)) continue;
         const abs = path.join(ctx.roots.agents, rel);
-        try { execFileSync(ctx.crewBin, ["agent", "validate", abs], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 30000 }); }
-        catch (e) {
-          const text = `${e.stdout ?? ""}${e.stderr ?? ""}`;
-          if (e.code === "ENOENT" || /unknown command|invalid choice|no such command|No such option/i.test(text)) { notes.push("'kirocrew agent validate' not available; skipped"); break; }
-          problems.push(`agent validate failed for ${rel}: ${text.trim().split("\n")[0]}`);
-        }
+        const v = crewValidateAgent(ctx, abs);
+        if (v.status === "unavailable") { notes.push("'kirocrew agent validate' not available; skipped"); break; }
+        if (v.status === "fail") problems.push(`agent validate failed for ${rel}: ${v.text}`);
       }
     }
   }

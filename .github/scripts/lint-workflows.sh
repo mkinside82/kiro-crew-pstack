@@ -38,6 +38,10 @@ for f in "${files[@]}"; do
   if (( n_j != n_t )); then
     echo "::error file=$f::every job needs timeout-minutes ($n_j jobs, $n_t timeouts)"; fail=1
   fi
+  # 7. every `node tools/...` path named in a workflow exists
+  while IFS= read -r t; do
+    [[ -f "$t" ]] || { echo "::error file=$f::$t does not exist"; fail=1; }
+  done < <(grep -oE 'node tools/[A-Za-z0-9._/-]+\.mjs' "$f" | sed 's/^node //' | sort -u)
 done
 for s in .github/scripts/*.sh; do bash -n "$s" || fail=1; done
 exit $fail

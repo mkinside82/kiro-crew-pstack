@@ -28,9 +28,12 @@ export function makeContext(opts, env = process.env) {
     const proj = path.resolve(opts.project);
     roots = { skills: path.join(proj, ".kiro/skills"), agents: path.join(proj, ".kiro/agents") };
     if (!opts.stateDir) stateDir = path.join(stateDir, "projects", createHash("sha256").update(proj).digest("hex").slice(0, 12));
+    // A project is usually an untrusted clone that can ship a `.kiro` symlink.
+    refuseSymlinks([proj, path.join(proj, ".kiro"), roots.skills, roots.agents]);
   } else if (!existsSync(crewHome)) {
     stop(2, "crew-not-found", `Kiro Crew data home not found (set KIROCREW_HOME or use --crew-home)`, crewHome);
   }
+  refuseSymlinks([stateDir, ...["backups", "staging", "user-overrides"].map((d) => path.join(stateDir, d))]);
   return {
     scope, home, crewHome, stateDir, roots: { ...roots, state: stateDir },
     manifestPath: path.join(stateDir, "manifest.json"),
@@ -41,8 +44,19 @@ export function makeContext(opts, env = process.env) {
     stagingDir: path.join(stateDir, "staging"),
     overridesDir: path.join(stateDir, "user-overrides"),
     source: path.resolve(opts.source ?? path.join(repoRoot, "generated")),
+    defaultSource: !opts.source,
+    allowUnverifiedSource: Boolean(opts.allowUnverifiedSource),
     crewBin: opts.crewBin ?? env.KIROCREW_BIN ?? "kirocrew",
   };
+}
+
+/** M3: refuse a root that exists as a symlink. Missing paths are fine. shortcut: only the named components are checked, not their ancestors (a symlinked ~/.local/share is legitimate). */
+function refuseSymlinks(paths) {
+  for (const p of paths) {
+    let st = null;
+    try { st = lstatSync(p); } catch { /* missing */ }
+    if (st?.isSymbolicLink()) stop(2, "unsafe-path", "root is a symlink", p);
+  }
 }
 
 export function checkNode() {
@@ -56,6 +70,18 @@ export function crewVersion(ctx) {
     const out = execFileSync(ctx.crewBin, ["--version"], { encoding: "utf8", timeout: 15000, stdio: ["ignore", "pipe", "pipe"] });
     return parseVersion(out);
   } catch { return null; }
+}
+
+/** Run `kirocrew agent validate <file>`. @returns {{status:"ok"|"unavailable"|"fail", text:string}} */
+export function crewValidateAgent(ctx, abs) {
+  try {
+    execFileSync(ctx.crewBin, ["agent", "validate", abs], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 30000 });
+    return { status: "ok", text: "" };
+  } catch (e) {
+    const text = `${e.stdout ?? ""}${e.stderr ?? ""}`;
+    if (e.code === "ENOENT" || /unknown command|invalid choice|no such command|No such option/i.test(text)) return { status: "unavailable", text };
+    return { status: "fail", text: text.trim().split("\n")[0] };
+  }
 }
 
 export function requireCrewVersion(ctx, minText) {
@@ -84,6 +110,30 @@ export function rootRelProblem(root, rel) {
   return null;
 }
 
+/**
+ * M2 (minimal trust root, ADR-0011 item 7 / ADR-0004): release.json must agree with the upstream lock that
+ * sits beside the release (`<repo>/upstream/lock.json`; for an unpacked archive the same relative place).
+ * A release with no lock beside it is refused unless the user passes --allow-unverified-source.
+ * shortcut: this binds release.json to the lock shipped in the same tree; it does not authenticate the tree
+ * itself (no signature). Upgrade: verify SHA256SUMS or a signature from the release workflow.
+ */
+function verifyLockBinding(ctx, release, relPath) {
+  const lockPath = ctx.defaultSource ? path.join(repoRoot, "upstream/lock.json") : path.join(ctx.source, "..", "upstream/lock.json");
+  let bytes;
+  try {
+    if (lstatSync(lockPath).isSymbolicLink()) stop(2, "unsafe-path", "upstream lock is a symlink", lockPath);
+    bytes = readFileSync(lockPath);
+  } catch (e) {
+    if (e.stopName) throw e;
+    if (ctx.allowUnverifiedSource) return;
+    stop(3, "unverified-source", `no upstream/lock.json beside the release to check release.json against (use --allow-unverified-source to skip)`, relPath);
+  }
+  let lock;
+  try { lock = JSON.parse(bytes.toString("utf8")); } catch (e) { stop(3, "validation-failure", `upstream lock is not JSON: ${e.message}`, lockPath); }
+  if (release.lock_sha256 !== sha256(bytes)) stop(3, "validation-failure", "release.json lock_sha256 does not match upstream/lock.json", relPath);
+  if (release.upstream.commit !== lock.commit) stop(3, "validation-failure", "release.json upstream.commit does not match upstream/lock.json", relPath);
+}
+
 /** Read and fully verify a release directory. Returns files with bytes. Throws Stop before any write elsewhere. */
 export function loadRelease(ctx) {
   const relPath = path.join(ctx.source, "release.json");
@@ -96,6 +146,7 @@ export function loadRelease(ctx) {
   const setErrs = checkPathSet(keys);
   if (setErrs.length) stop(2, "unsafe-path", setErrs[0], relPath);
 
+  verifyLockBinding(ctx, release, relPath);
   const files = new Map(); // "<root>/<rel>" -> {root, rel, data, sha256}
   for (const key of keys) {
     let root = key.split("/")[0];
@@ -122,16 +173,31 @@ export function loadRelease(ctx) {
   return { release, files };
 }
 
-/** ADR-0011 "agent file checks at install": reject broad allowedTools and resources leaving the project. */
+/**
+ * ADR-0011 "agent file checks at install" (M1): an agent must stay inside the template's shape.
+ * Only these keys, no hooks / mcpServers / toolsSettings. `tools` and `allowedTools` are explicit names:
+ * read-only tools may be auto-approved; write/exec tools may be listed in `tools` (Crew asks the user)
+ * but never in `allowedTools`. Anything else, including MCP tools and wildcards, is refused.
+ */
+const AGENT_KEYS = new Set(["name", "description", "prompt", "tools", "allowedTools", "resources"]);
+const READ_TOOLS = new Set(["read", "fs_read", "grep", "glob", "code", "web_search", "web_fetch"]);
+const ASK_TOOLS = new Set(["write", "fs_write", "shell", "execute_bash", "subagent", "delegate"]);
+
 function checkAgent(rel, data) {
   let a;
   try { a = JSON.parse(data.toString("utf8")); } catch (e) { stop(3, "validation-failure", `agent is not JSON: ${e.message}`, rel); }
   if (!a || typeof a !== "object" || Array.isArray(a)) stop(3, "validation-failure", "agent must be a JSON object", rel);
   if (a.name !== rel.replace(/\.json$/, "")) stop(3, "validation-failure", `agent name ${JSON.stringify(a.name)} does not match file name`, rel);
-  if ("allowedTools" in a) {
-    if (!Array.isArray(a.allowedTools) || a.allowedTools.some((t) => typeof t !== "string" || t.includes("*")))
-      stop(2, "agent-too-broad", "allowedTools must be a list of explicit tool names (no wildcard)", rel);
+  for (const k of Object.keys(a)) if (!AGENT_KEYS.has(k)) stop(2, "agent-too-broad", `agent key '${k}' is outside the template (allowed: ${[...AGENT_KEYS].join(", ")})`, rel);
+  for (const k of ["description", "prompt"]) if (k in a && typeof a[k] !== "string") stop(3, "validation-failure", `agent ${k} must be a string`, rel);
+  for (const k of ["tools", "allowedTools"]) {
+    if (!(k in a)) continue;
+    const allowed = k === "tools" ? (t) => READ_TOOLS.has(t) || ASK_TOOLS.has(t) : (t) => READ_TOOLS.has(t);
+    if (!Array.isArray(a[k]) || a[k].some((t) => typeof t !== "string" || !allowed(t)))
+      stop(2, "agent-too-broad", `${k} must be explicit ${k === "tools" ? "known" : "read-only"} tool names (no wildcard, no MCP tools)`, rel);
   }
+  if (a.allowedTools && a.tools && a.allowedTools.some((t) => !a.tools.includes(t))) stop(2, "agent-too-broad", "allowedTools lists a tool that is not in tools", rel);
+  if ("resources" in a && !Array.isArray(a.resources)) stop(3, "validation-failure", "agent resources must be a list", rel);
   for (const r of a.resources ?? []) {
     const p = typeof r === "string" ? r.replace(/^file:\/\//, "") : "";
     if (!p || p.startsWith("/") || p.startsWith("~") || /^[A-Za-z]:/.test(p) || p.split(/[\\/]/).includes(".."))

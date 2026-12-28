@@ -56,10 +56,11 @@ export function sandbox() {
     root, prefix, rel1, rel2,
     skills: path.join(prefix, ".kiro/crew/skills"), agents: path.join(prefix, ".kiro/agents"),
     state: path.join(prefix, ".local/share/kiro-crew-pstack"),
-    run(args, { env = {}, source } = {}) {
+    run(args, { env = {}, source, verify = false } = {}) {
       const a = [...args, "--prefix", prefix];
       if (!args.includes("--crew-bin")) a.push("--crew-bin", fakeCrew);
       if (source) a.push("--source", source);
+      if (source && !verify) a.push("--allow-unverified-source"); // fixtures have no lock beside them; M2 tests pass verify: true
       const r = spawnSync(process.execPath, [path.join(repo, "tools/install.mjs"), ...a], { encoding: "utf8", env: { ...process.env, HOME: prefix, ...env } });
       return { code: r.status, out: r.stdout, err: r.stderr };
     },
