@@ -18,7 +18,7 @@ if [[ -d "$dir/files" ]]; then
     rel="${f#"$dir"/files/}"
     no_symlink_path "$rel"
     mkdir -p "$(dirname "$rel")"
-    cp --no-dereference "$f" "$rel"
+    cp -P "$f" "$rel"
   done < <(find "$dir/files" -type f -print0)
 fi
 if [[ -f "$dir/deleted.txt" ]]; then

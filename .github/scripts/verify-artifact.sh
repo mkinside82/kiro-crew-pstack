@@ -16,9 +16,9 @@ err() { echo "::error::artifact rejected: $*"; exit 1; }
 # Only these top-level entries, all regular (files/ is a directory).
 while IFS= read -r -d '' e; do
   case "$e" in files|deleted.txt|pr-body.md) ;; *) err "unexpected top-level entry";; esac
-done < <(find "$dir" -mindepth 1 -maxdepth 1 -printf '%f\0')
+done < <(find "$dir" -mindepth 1 -maxdepth 1 -print0 | while IFS= read -r -d '' p; do printf '%s\0' "${p##*/}"; done)
 [[ -f "$dir/pr-body.md" && ! -L "$dir/pr-body.md" ]] || err "pr-body.md missing or not a regular file"
-(( $(stat -c %s "$dir/pr-body.md") <= MAX_BODY_BYTES )) || err "pr-body.md too large"
+(( $(wc -c < "$dir/pr-body.md") <= MAX_BODY_BYTES )) || err "pr-body.md too large"
 
 check_path() {
   local p="$1"
@@ -31,13 +31,13 @@ count=0
 if [[ -e "$dir/files" ]]; then
   [[ -d "$dir/files" && ! -L "$dir/files" ]] || err "files is not a directory"
   # Anything that is neither a regular file nor a directory (symlink, fifo, device) is rejected.
-  if [[ -n "$(find "$dir/files" ! -type f ! -type d -print -quit)" ]]; then
+  if [[ -n "$(find "$dir/files" ! -type f ! -type d -print | head -n 1)" ]]; then
     err "non-regular entry (symlink or special file) under files/"
   fi
   while IFS= read -r -d '' f; do
     rel="${f#"$dir"/files/}"
     check_path "$rel"
-    (( $(stat -c %s "$f") <= MAX_FILE_BYTES )) || err "file too large: $rel"
+    (( $(wc -c < "$f") <= MAX_FILE_BYTES )) || err "file too large: $rel"
     count=$((count+1))
     (( count <= MAX_FILES )) || err "too many files"
   done < <(find "$dir/files" -type f -print0)
