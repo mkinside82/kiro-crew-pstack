@@ -1,0 +1,353 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "path": "skills/principle-attack-the-premise/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3.1: principle skill, copy with prefix"
+    },
+    {
+      "path": "skills/principle-boundary-discipline/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3.1: principle skill, copy with prefix"
+    },
+    {
+      "path": "skills/principle-build-the-lever/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3.1: principle skill, copy with prefix"
+    },
+    {
+      "path": "skills/principle-encode-lessons-in-structure/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3.1: principle skill, copy with prefix"
+    },
+    {
+      "path": "skills/principle-exhaust-the-design-space/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3.1: principle skill, copy with prefix"
+    },
+    {
+      "path": "skills/principle-experience-first/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3.1: principle skill, copy with prefix"
+    },
+    {
+      "path": "skills/principle-explain-the-number/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3.1: principle skill, copy with prefix"
+    },
+    {
+      "path": "skills/principle-fix-root-causes/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3.1: principle skill, copy with prefix"
+    },
+    {
+      "path": "skills/principle-foundational-thinking/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3.1: principle skill, copy with prefix"
+    },
+    {
+      "path": "skills/principle-guard-the-context-window/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3.1: principle skill, copy with prefix"
+    },
+    {
+      "path": "skills/principle-laziness-protocol/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3.1: principle skill, copy with prefix"
+    },
+    {
+      "path": "skills/principle-make-operations-idempotent/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3.1: principle skill, copy with prefix"
+    },
+    {
+      "path": "skills/principle-migrate-callers-then-delete-legacy-apis/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3.1: principle skill, copy with prefix"
+    },
+    {
+      "path": "skills/principle-minimize-reader-load/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3.1: principle skill, copy with prefix"
+    },
+    {
+      "path": "skills/principle-model-the-domain/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3.1: principle skill, copy with prefix"
+    },
+    {
+      "path": "skills/principle-never-block-on-the-human/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3.1: principle skill, copy with prefix"
+    },
+    {
+      "path": "skills/principle-outcome-oriented-execution/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3.1: principle skill, copy with prefix"
+    },
+    {
+      "path": "skills/principle-prove-it-works/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3.1: principle skill, copy with prefix"
+    },
+    {
+      "path": "skills/principle-redesign-from-first-principles/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3.1: principle skill, copy with prefix"
+    },
+    {
+      "path": "skills/principle-separate-before-serializing-shared-state/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3.1: principle skill, copy with prefix"
+    },
+    {
+      "path": "skills/principle-sequence-verifiable-units/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3.1: principle skill, copy with prefix"
+    },
+    {
+      "path": "skills/principle-subtract-before-you-add/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3.1: principle skill, copy with prefix"
+    },
+    {
+      "path": "skills/principle-test-behavior-not-implementation/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3.1: principle skill, copy with prefix"
+    },
+    {
+      "path": "skills/principle-type-system-discipline/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3.1: principle skill, copy with prefix"
+    },
+    {
+      "path": "skills/why/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3: prose skill with no Cursor mechanism, classed C1"
+    },
+    {
+      "path": "skills/teach/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3: prose skill with no Cursor mechanism, classed C1"
+    },
+    {
+      "path": "skills/bro/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3: prose skill with no Cursor mechanism, classed C1"
+    },
+    {
+      "path": "skills/in-your-own-words/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3: prose skill with no Cursor mechanism, classed C1"
+    },
+    {
+      "path": "skills/sharpen/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3: prose skill with no Cursor mechanism, classed C1"
+    },
+    {
+      "path": "skills/reframe/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3: prose skill with no Cursor mechanism, classed C1"
+    },
+    {
+      "path": "skills/unslop/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3: prose skill with no Cursor mechanism, classed C1"
+    },
+    {
+      "path": "skills/technical-writing/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3: prose skill with no Cursor mechanism, classed C1"
+    },
+    {
+      "path": "skills/architect/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3: prose skill with no Cursor mechanism, classed C1"
+    },
+    {
+      "path": "skills/tdd/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3: prose skill with no Cursor mechanism, classed C1"
+    },
+    {
+      "path": "skills/blast-radius/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3: prose skill with no Cursor mechanism, classed C1"
+    },
+    {
+      "path": "skills/benchmark-checklist/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3: prose skill with no Cursor mechanism, classed C1"
+    },
+    {
+      "path": "skills/correct/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3: prose skill with no Cursor mechanism, classed C1"
+    },
+    {
+      "path": "skills/typescript-best-practices/**",
+      "class": "C1",
+      "action": "generate",
+      "reason": "Matrix 4.3: prose skill with no Cursor mechanism, classed C1"
+    },
+    {
+      "path": "skills/poteto-mode/**",
+      "class": "C3",
+      "action": "defer",
+      "reason": "router skill, worker contract split, 22 playbooks (4 provisional C1) need rules+append+split (matrix P1)"
+    },
+    {
+      "path": "skills/poteto-help/**",
+      "class": "C3",
+      "action": "defer",
+      "reason": "recipes with cloud agents become unavailable; needs substitutions"
+    },
+    {
+      "path": "skills/setup-pstack/**",
+      "class": "C4",
+      "action": "defer",
+      "reason": "port-only rewrite: Crew setup writes the port model data file"
+    },
+    {
+      "path": "skills/figure-it-out/**",
+      "class": "C3",
+      "action": "defer",
+      "reason": "Task/model wording needs substitutions"
+    },
+    {
+      "path": "skills/automate-me/**",
+      "class": "C3+C2",
+      "action": "defer",
+      "reason": "transcript source maps to Crew chat-history tools"
+    },
+    {
+      "path": "skills/swarm/**",
+      "class": "C3+C2",
+      "action": "defer",
+      "reason": "parallel execution maps to spawn_run (matrix P2)"
+    },
+    {
+      "path": "skills/arena/**",
+      "class": "C3",
+      "action": "defer",
+      "reason": "cloud runners map to worktree isolation; cross-judge (matrix P3)"
+    },
+    {
+      "path": "skills/interrogate/**",
+      "class": "C3+C4",
+      "action": "defer",
+      "reason": "adversarial review panel (matrix P4)"
+    },
+    {
+      "path": "skills/how/**",
+      "class": "C3",
+      "action": "defer",
+      "reason": "one subagent mention; matrix lists C3"
+    },
+    {
+      "path": "skills/recall/**",
+      "class": "C3+C2",
+      "action": "defer",
+      "reason": "chat-history tools"
+    },
+    {
+      "path": "skills/ketchup/**",
+      "class": "C3",
+      "action": "defer",
+      "reason": "chat-history source"
+    },
+    {
+      "path": "skills/no-comments/**",
+      "class": "C3",
+      "action": "defer",
+      "reason": "spawns comment-sicko (matrix P4)"
+    },
+    {
+      "path": "skills/create-verification-skill/**",
+      "class": "C3",
+      "action": "defer",
+      "reason": "output location becomes .kiro/skills"
+    },
+    {
+      "path": "skills/maintain-verification-skill/**",
+      "class": "C3",
+      "action": "defer",
+      "reason": "parallel readers via P2"
+    },
+    {
+      "path": "skills/create-formal-verification-skill/**",
+      "class": "C3",
+      "action": "defer",
+      "reason": "needs appended note: statechart not shipped"
+    },
+    {
+      "path": "skills/maintain-formal-verification-skill/**",
+      "class": "C3",
+      "action": "defer",
+      "reason": "needs appended note: statechart not shipped"
+    },
+    {
+      "path": "skills/reflect/**",
+      "class": "C3+C2",
+      "action": "defer",
+      "reason": "matrix P6"
+    },
+    {
+      "path": "skills/no-prose/**",
+      "class": "C3",
+      "action": "defer",
+      "reason": "3 Cursor-token hits need substitutions"
+    },
+    {
+      "path": "skills/show-me-your-work/**",
+      "class": "C3",
+      "action": "defer",
+      "reason": "log.sh step rewritten by rule; scripts C5-deferred"
+    },
+    {
+      "path": "agents/**",
+      "class": "C3",
+      "action": "defer",
+      "reason": "poteto-agent and comment-sicko agent JSON need the adapter agent template (ADR-0007)"
+    }
+  ]
+}

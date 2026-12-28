@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "rules": [
+    {
+      "id": "c1-slash-use-for",
+      "files": "^skills/[^/]+/SKILL\\.md$",
+      "pattern": "Use for /([a-z][a-z0-9-]*)",
+      "regex": true,
+      "replacement": "Use for pstack-$1",
+      "rationale": "Upstream names a Cursor slash command in descriptions. No verified Crew slash mapping exists, so the text names the installed skill instead (matrix 2.1).",
+      "status": "active"
+    },
+    {
+      "id": "c1-link-prefix",
+      "files": "^skills/.*\\.md$",
+      "pattern": "\\[([a-z][a-z0-9-]*)\\]\\(\\.\\./\\1/SKILL\\.md\\)",
+      "regex": true,
+      "replacement": "[pstack-$1](../pstack-$1/SKILL.md)",
+      "rationale": "Installed skill directories carry the pstack- prefix (matrix 2.1), so relative links and their text must follow.",
+      "status": "active"
+    },
+    {
+      "id": "c1-principle-bold-ref",
+      "files": "^skills/.*\\.md$",
+      "pattern": "\\*\\*(type-system-discipline|boundary-discipline)\\*\\*",
+      "regex": true,
+      "replacement": "**pstack-principle-$1**",
+      "rationale": "Principle skills are installed as pstack-principle-<name>; upstream cites the short name.",
+      "status": "active"
+    },
+    {
+      "id": "c1-skill-bold-ref",
+      "files": "^skills/.*\\.md$",
+      "pattern": "\\*\\*(typescript-best-practices|unslop|arena)\\*\\* skill",
+      "regex": true,
+      "replacement": "**pstack-$1** skill",
+      "rationale": "Skill references use the installed name (matrix 2.1).",
+      "status": "active"
+    },
+    {
+      "id": "c1-skill-code-ref",
+      "files": "^skills/(teach|blast-radius)/SKILL\\.md$",
+      "pattern": "`(how|why|unslop|arena)`",
+      "regex": true,
+      "replacement": "`pstack-$1`",
+      "rationale": "Skill references use the installed name (matrix 2.1).",
+      "status": "active"
+    },
+    {
+      "id": "c1-why-desc-how",
+      "files": "^skills/why/SKILL\\.md$",
+      "pattern": "Use how for runtime behavior.",
+      "replacement": "Use pstack-how for runtime behavior.",
+      "rationale": "Description names the sibling skill; installed name has the prefix.",
+      "status": "active"
+    }
+  ]
+}

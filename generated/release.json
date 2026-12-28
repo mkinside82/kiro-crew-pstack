@@ -1,0 +1,258 @@
+{
+  "schema": 1,
+  "release": "0.1.0-dev",
+  "adapter_version": "1",
+  "min_crew_version": "0.17.0",
+  "upstream": {
+    "repository": "cursor/plugins",
+    "commit": "3f7f415a493a0d5d42c8a178469f0146e8e7f6a1",
+    "last_pstack_commit": "aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb"
+  },
+  "lock_sha256": "32ba20d2f82a6e39433432299fc8128e89010d713c834c76e0a73d9440597eeb",
+  "files": {
+    "licenses/LICENSE-upstream-pstack": {
+      "sha256": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e",
+      "size": 1067,
+      "owner": "port-only"
+    },
+    "licenses/NOTICE.md": {
+      "sha256": "199cd5456584dce907dab5618cc48a6864713cd5d2c3fb3174b2afc3bb43c48f",
+      "size": 788,
+      "owner": "port-only"
+    },
+    "skills/pstack-architect/SKILL.md": {
+      "sha256": "cd10ffecc07bb92e58883b88ae59b81a678599ca2430263563fc152f5361814c",
+      "size": 872,
+      "owner": "rules",
+      "source": "skills/architect/SKILL.md"
+    },
+    "skills/pstack-benchmark-checklist/SKILL.md": {
+      "sha256": "b2db609fb5b122f1a05885e8cd5f10bd0fa1fc9328222912a3dceba89715055d",
+      "size": 5114,
+      "owner": "rules",
+      "source": "skills/benchmark-checklist/SKILL.md"
+    },
+    "skills/pstack-blast-radius/SKILL.md": {
+      "sha256": "17af9eaad6e26426b57e8750ec4a34a6590f6c49b6d62eceaf336082a0dd0d21",
+      "size": 4001,
+      "owner": "rules",
+      "source": "skills/blast-radius/SKILL.md"
+    },
+    "skills/pstack-bro/SKILL.md": {
+      "sha256": "91401dd5987b8c8537a2ff8d5084939c440a9b507e0efe66f19f74bec1a6e8c9",
+      "size": 398,
+      "owner": "rules",
+      "source": "skills/bro/SKILL.md"
+    },
+    "skills/pstack-correct/SKILL.md": {
+      "sha256": "30e78db807c3e8c70218d6e24f44d21cf1bf289cee27a5b0a6133abea7ab6514",
+      "size": 2619,
+      "owner": "rules",
+      "source": "skills/correct/SKILL.md"
+    },
+    "skills/pstack-in-your-own-words/SKILL.md": {
+      "sha256": "4749c47bdc548dae2afc82f5b980740315caebd972201f7bd44c323cb0e8ffc6",
+      "size": 466,
+      "owner": "rules",
+      "source": "skills/in-your-own-words/SKILL.md"
+    },
+    "skills/pstack-principle-attack-the-premise/SKILL.md": {
+      "sha256": "3678d4c8fbae1a647f1d417aa0c5409dcf4fc5524859550fda2bf4119c0c2239",
+      "size": 1114,
+      "owner": "rules",
+      "source": "skills/principle-attack-the-premise/SKILL.md"
+    },
+    "skills/pstack-principle-boundary-discipline/SKILL.md": {
+      "sha256": "e667d80b750c239523f2a0499eaba6f20ac33caa34cadf914ad5c2ee250339c0",
+      "size": 1068,
+      "owner": "rules",
+      "source": "skills/principle-boundary-discipline/SKILL.md"
+    },
+    "skills/pstack-principle-build-the-lever/SKILL.md": {
+      "sha256": "f5119fd3ef939b8616f0522255c42b9194df49a89da9b7003513f34234b20f16",
+      "size": 1280,
+      "owner": "rules",
+      "source": "skills/principle-build-the-lever/SKILL.md"
+    },
+    "skills/pstack-principle-encode-lessons-in-structure/SKILL.md": {
+      "sha256": "32c8688a5eb3335fd842498b96d2268fc22a33f6c2ae41123942381be55c87ca",
+      "size": 723,
+      "owner": "rules",
+      "source": "skills/principle-encode-lessons-in-structure/SKILL.md"
+    },
+    "skills/pstack-principle-exhaust-the-design-space/SKILL.md": {
+      "sha256": "e9aad40fb112dd60682f03ba09dce5a6bb48e5ae7be3288247f56c1edfebc4cf",
+      "size": 557,
+      "owner": "rules",
+      "source": "skills/principle-exhaust-the-design-space/SKILL.md"
+    },
+    "skills/pstack-principle-experience-first/SKILL.md": {
+      "sha256": "070768ee9864ea24e86193cd5ae8162a82e35c2af119143606f73535f114be29",
+      "size": 1338,
+      "owner": "rules",
+      "source": "skills/principle-experience-first/SKILL.md"
+    },
+    "skills/pstack-principle-explain-the-number/SKILL.md": {
+      "sha256": "1d00ad5162570bc55073143d796bd0273e5424393f5877e2ad27dbf9d2250e38",
+      "size": 1370,
+      "owner": "rules",
+      "source": "skills/principle-explain-the-number/SKILL.md"
+    },
+    "skills/pstack-principle-fix-root-causes/SKILL.md": {
+      "sha256": "787d3b249b9578f02d0fea2eb0a13d1efa941ace46750c76a0b54a1a472919a6",
+      "size": 1213,
+      "owner": "rules",
+      "source": "skills/principle-fix-root-causes/SKILL.md"
+    },
+    "skills/pstack-principle-foundational-thinking/SKILL.md": {
+      "sha256": "c3c3928a707879be7cc08388524ac233ff272f78ad0ead791ca7eabe7a9fe793",
+      "size": 966,
+      "owner": "rules",
+      "source": "skills/principle-foundational-thinking/SKILL.md"
+    },
+    "skills/pstack-principle-guard-the-context-window/SKILL.md": {
+      "sha256": "45693a6a4017aac76ea17ce8271330c3f0149d004ec0d504c074ba6ca7ec54d6",
+      "size": 681,
+      "owner": "rules",
+      "source": "skills/principle-guard-the-context-window/SKILL.md"
+    },
+    "skills/pstack-principle-laziness-protocol/SKILL.md": {
+      "sha256": "61c16819e0b6e30079a23615124317cf32277718f33f7e7c57128fafedfa0f98",
+      "size": 707,
+      "owner": "rules",
+      "source": "skills/principle-laziness-protocol/SKILL.md"
+    },
+    "skills/pstack-principle-make-operations-idempotent/SKILL.md": {
+      "sha256": "0d85674a430cfa7f3a3125c2617c4868814fe226cd7234fbeab8b41ae8e30f85",
+      "size": 1216,
+      "owner": "rules",
+      "source": "skills/principle-make-operations-idempotent/SKILL.md"
+    },
+    "skills/pstack-principle-migrate-callers-then-delete-legacy-apis/SKILL.md": {
+      "sha256": "37e0f631342ff16ce6e43d08cae1d58d6bc03ce695aa378a06cd7f70959fbeda",
+      "size": 814,
+      "owner": "rules",
+      "source": "skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md"
+    },
+    "skills/pstack-principle-minimize-reader-load/SKILL.md": {
+      "sha256": "ac2a0242274b03b94599dc717b359fe648d941e4af58764cc443fdfc1d7ffec8",
+      "size": 1162,
+      "owner": "rules",
+      "source": "skills/principle-minimize-reader-load/SKILL.md"
+    },
+    "skills/pstack-principle-model-the-domain/SKILL.md": {
+      "sha256": "bff6fcc08a3c8f8bbfde7ecb3c71713265369fa452a1d29fb3572dfd0e7bad64",
+      "size": 1189,
+      "owner": "rules",
+      "source": "skills/principle-model-the-domain/SKILL.md"
+    },
+    "skills/pstack-principle-never-block-on-the-human/SKILL.md": {
+      "sha256": "3bc06543627c5f6dff5a214bad96978826e2070d2fc09e6615ff750cd6fd85ee",
+      "size": 1072,
+      "owner": "rules",
+      "source": "skills/principle-never-block-on-the-human/SKILL.md"
+    },
+    "skills/pstack-principle-outcome-oriented-execution/SKILL.md": {
+      "sha256": "0f6444e646e7c86b39c29e520c5e268b3e0fcb19fe950409bf03e69f8ce2bf08",
+      "size": 1242,
+      "owner": "rules",
+      "source": "skills/principle-outcome-oriented-execution/SKILL.md"
+    },
+    "skills/pstack-principle-prove-it-works/SKILL.md": {
+      "sha256": "b2df02e6283da4978d7a58af269db65c086ef0cb967c4be31d79c8cfde63b824",
+      "size": 920,
+      "owner": "rules",
+      "source": "skills/principle-prove-it-works/SKILL.md"
+    },
+    "skills/pstack-principle-redesign-from-first-principles/SKILL.md": {
+      "sha256": "c153a8d0e6fbab12e18d874d0fbe8fb93d10e80108fe17f2d09da61bda1b41dc",
+      "size": 926,
+      "owner": "rules",
+      "source": "skills/principle-redesign-from-first-principles/SKILL.md"
+    },
+    "skills/pstack-principle-separate-before-serializing-shared-state/SKILL.md": {
+      "sha256": "fb3c5324120c401b6a6300de3ecf5c006f36ac36a1759b599377536d066381d0",
+      "size": 1125,
+      "owner": "rules",
+      "source": "skills/principle-separate-before-serializing-shared-state/SKILL.md"
+    },
+    "skills/pstack-principle-sequence-verifiable-units/SKILL.md": {
+      "sha256": "3876e148f6ff2ae6a59c5e449f083c3b7da641260f120c106c3312a0279558ef",
+      "size": 1046,
+      "owner": "rules",
+      "source": "skills/principle-sequence-verifiable-units/SKILL.md"
+    },
+    "skills/pstack-principle-subtract-before-you-add/SKILL.md": {
+      "sha256": "99884f5b56347252d134021b2eaad579ee25abcd9bc52f3cce46f9b170dd8712",
+      "size": 1070,
+      "owner": "rules",
+      "source": "skills/principle-subtract-before-you-add/SKILL.md"
+    },
+    "skills/pstack-principle-test-behavior-not-implementation/SKILL.md": {
+      "sha256": "684aec0e3c6f82a1aff623c894d0c604cb3eb3b8698b9539a34451cec1246fa4",
+      "size": 1578,
+      "owner": "rules",
+      "source": "skills/principle-test-behavior-not-implementation/SKILL.md"
+    },
+    "skills/pstack-principle-type-system-discipline/SKILL.md": {
+      "sha256": "0c49cda5f2eea283c097337d16e73963979fa06cce4b336c370153b2511e6541",
+      "size": 1203,
+      "owner": "rules",
+      "source": "skills/principle-type-system-discipline/SKILL.md"
+    },
+    "skills/pstack-reframe/SKILL.md": {
+      "sha256": "de709ec1b1de5e317f461be03bb8784f8e0d9a48ca73702f2fa464617df230c9",
+      "size": 1471,
+      "owner": "rules",
+      "source": "skills/reframe/SKILL.md"
+    },
+    "skills/pstack-sharpen/SKILL.md": {
+      "sha256": "32e618ef40829acda2b96472e2dc4ef187c815aee00ff5f41f25958d5bc1123c",
+      "size": 957,
+      "owner": "rules",
+      "source": "skills/sharpen/SKILL.md"
+    },
+    "skills/pstack-tdd/SKILL.md": {
+      "sha256": "89a590a94ec7d27bd6c01749928c8a9fd9d046bb90886397604059163bb1f582",
+      "size": 3274,
+      "owner": "rules",
+      "source": "skills/tdd/SKILL.md"
+    },
+    "skills/pstack-teach/SKILL.md": {
+      "sha256": "f11d3d83463432af80ca6a0a78c8d25a7c8652343ba3a5b51ff6cde850251690",
+      "size": 5601,
+      "owner": "rules",
+      "source": "skills/teach/SKILL.md"
+    },
+    "skills/pstack-technical-writing/SKILL.md": {
+      "sha256": "0d337d56ca77eb9ee46b5e9c6ddb29169cc8afae1838a3fa0a43916c1abfbd10",
+      "size": 4595,
+      "owner": "rules",
+      "source": "skills/technical-writing/SKILL.md"
+    },
+    "skills/pstack-typescript-best-practices/SKILL.md": {
+      "sha256": "505444fcc7b14ade935385d5ad4c5adf8dc120320eefe77e0e7867dfa7235a14",
+      "size": 2921,
+      "owner": "rules",
+      "source": "skills/typescript-best-practices/SKILL.md"
+    },
+    "skills/pstack-typescript-best-practices/references/patterns.md": {
+      "sha256": "cb26678e95c6da169f24f1d5115c11a85852eee87f444b2c96e03cf98d22d134",
+      "size": 9435,
+      "owner": "rules",
+      "source": "skills/typescript-best-practices/references/patterns.md"
+    },
+    "skills/pstack-unslop/SKILL.md": {
+      "sha256": "97bacd6ce144bfea4f011e757621cbd24a6e0279eae8d5b8749eec352899c1c3",
+      "size": 2514,
+      "owner": "rules",
+      "source": "skills/unslop/SKILL.md"
+    },
+    "skills/pstack-why/SKILL.md": {
+      "sha256": "0679313e27bc37f191c8faf9e089b11605a2fc71fadc4f3310db5cb6db1b1b25",
+      "size": 689,
+      "owner": "rules",
+      "source": "skills/why/SKILL.md"
+    }
+  }
+}

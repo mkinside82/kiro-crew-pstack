@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "exclude": [
+    {
+      "path": "automations/benny/**",
+      "reason": "Cursor Automations only (matrix 4.4, C5)"
+    },
+    {
+      "path": "**/scripts/**",
+      "reason": "Executable scripts are not shipped (ADR-0003, matrix C5-deferred)"
+    },
+    {
+      "path": "**/package.json",
+      "reason": "Script dependency manifest, not shipped (ADR-0003)"
+    },
+    {
+      "path": "**/bun.lock",
+      "reason": "Script dependency lock, not shipped (ADR-0003)"
+    },
+    {
+      "path": "docs/**",
+      "reason": "Upstream guide, reference only, not installed (matrix 4.4)"
+    },
+    {
+      "path": "assets/**",
+      "reason": "Logo, not copied (matrix 4.4)"
+    },
+    {
+      "path": ".cursor-plugin/**",
+      "reason": "Cursor plugin manifest (matrix 4.4, C5)"
+    },
+    {
+      "path": "plugin.json",
+      "reason": "Plugin manifest; replaced by the installer manifest (matrix 4.4, C5)"
+    },
+    {
+      "path": "README.md",
+      "reason": "Upstream README not installed (matrix 4.4, C5)"
+    },
+    {
+      "path": ".gitignore",
+      "reason": "Upstream ignore rules not installed (matrix 4.4, C5)"
+    },
+    {
+      "path": "skills/make-bot-ui/**",
+      "reason": "Cursor webhooks (matrix 4.3.7, C5)"
+    },
+    {
+      "path": "skills/statechart/**",
+      "reason": "Needs Java/mise/network at first run; deferred (matrix 4.3.6, C5-deferred)"
+    },
+    {
+      "path": "skills/ketchup-video/**",
+      "reason": "Needs a renderer (matrix 4.3.4, C5)"
+    }
+  ]
+}

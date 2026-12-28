@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "tokens": [
+    {
+      "token": ".cursor",
+      "reason": "Cursor config directory"
+    },
+    {
+      "token": "cursor.com",
+      "reason": "Cursor site"
+    },
+    {
+      "token": "cursor-team-kit",
+      "reason": "Cursor-only skill bundle (ADR-0006)"
+    },
+    {
+      "token": "AskQuestion",
+      "reason": "Cursor tool name"
+    },
+    {
+      "token": "subagent_type",
+      "reason": "Cursor Task field"
+    },
+    {
+      "token": "run_in_background",
+      "reason": "Cursor Task field"
+    },
+    {
+      "token": "pstack-models.mdc",
+      "reason": "Cursor rule file for models"
+    },
+    {
+      "token": "/loop",
+      "reason": "Cursor slash command, no mapping (ADR-0006)"
+    },
+    {
+      "token": "agent-transcripts",
+      "reason": "Cursor transcript directory"
+    },
+    {
+      "token": "cloud_base_branch",
+      "reason": "Cursor cloud agent field"
+    },
+    {
+      "token": "environment: \"cloud\"",
+      "reason": "Cursor cloud agent field"
+    },
+    {
+      "token": "Bugbot",
+      "reason": "Cursor review bot"
+    }
+  ]
+}
