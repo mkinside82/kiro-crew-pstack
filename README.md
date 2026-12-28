@@ -35,14 +35,14 @@ Try the whole lifecycle in a temporary folder first: see [installation](docs/ins
 - `upstream/lock.json` pins one upstream commit of `cursor/plugins` (full SHA plus per-file blob hashes).
 - `.github/workflows/upstream-watch.yml` runs daily and reports when upstream is ahead of the lock. `.github/workflows/sync.yml` runs weekly (and on demand), regenerates `generated/` with fixed rules (no LLM), validates it, and opens a pull request for human review. It never merges automatically. An unexpected upstream change stops the run instead of writing files.
 - To update an install after merging a sync PR: `git pull`, then `node tools/install.mjs update`. `pin` and `rollback` are available.
-- On GitHub, CI and the upstream watch have run successfully. The first manual Sync run failed while collecting its artifact, before any PR step; a fix is pending. Repository settings and run results: [docs/repo-settings.md](docs/repo-settings.md).
+- On GitHub, CI, the upstream watch and Sync have run successfully. Repository settings: [docs/repo-settings.md](docs/repo-settings.md).
 
 ## Known limitations
 
 Not verified:
 
 - Real Kiro Crew: delegation and parallel runs with `spawn_run`, selecting `pstack-poteto-agent`, and PR polling with `cron_add` / `monitor_*`.
-- GitHub Actions: a successful `sync.yml` run and the resulting sync PR.
+- GitHub Actions: sync PR creation (`open-pr`), which runs only when upstream changes.
 - Node 20 (only Node v26 was used).
 - The opt-in description prefix (Crew has no `disable-model-invocation` equivalent), and the `.kiro/skills` project layout.
 
@@ -58,7 +58,7 @@ Details: [docs/known-limitations.md](docs/known-limitations.md).
 - [Evaluation and testing](docs/evaluation.md)
 - [Troubleshooting](docs/troubleshooting.md)
 - [Known limitations](docs/known-limitations.md)
-- [Repository settings the owner must apply](docs/repo-settings.md)
+- [Repository settings](docs/repo-settings.md)
 - [Compatibility matrix](docs/compatibility-matrix.md)
 - [Contributing](CONTRIBUTING.md), [Changelog](CHANGELOG.md), [Security](SECURITY.md)
 - Japanese: [README.ja.md](README.ja.md), [docs/ja/](docs/ja/)

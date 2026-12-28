@@ -35,14 +35,14 @@ node tools/install.mjs status              # 導入状況の確認
 - `upstream/lock.json` が `cursor/plugins` の上流コミットを 1 つ固定します(完全な SHA とファイルごとの blob ハッシュ)。
 - `.github/workflows/upstream-watch.yml` が毎日実行され、上流がロックより進んでいれば報告します。`.github/workflows/sync.yml` は毎週(と手動で)実行され、固定ルール(LLM なし)で `generated/` を再生成して検証し、人が確認するためのプルリクエストを作ります。自動マージはしません。想定外の上流変更があると、ファイルを書かずに停止します。
 - 同期 PR をマージした後の更新は、`git pull` のあと `node tools/install.mjs update` です。`pin` と `rollback` も使えます。
-- GitHub 上で CI と上流監視は成功しました。Sync の初回手動実行はアーティファクト収集で失敗し(PR 作成前)、修正待ちです。リポジトリ設定と実行結果は [docs/repo-settings.md](docs/repo-settings.md)(英語)にあります。
+- GitHub 上で CI、上流監視、Sync は成功しました。リポジトリ設定は [docs/repo-settings.md](docs/repo-settings.md)(英語)にあります。
 
 ## 既知の制限
 
 未検証:
 
 - 実際の Kiro Crew: `spawn_run` による委譲と並列実行、`pstack-poteto-agent` の選択、`cron_add` / `monitor_*` による PR の監視。
-- GitHub Actions: `sync.yml` の成功実行と同期 PR の作成。
+- GitHub Actions: 同期 PR の作成(`open-pr`)。上流が変わったときだけ動きます。
 - Node 20(使えたのは Node v26 のみ)。
 - opt-in 接頭辞(Crew に `disable-model-invocation` 相当がない)と、`.kiro/skills` のプロジェクト配置。
 
