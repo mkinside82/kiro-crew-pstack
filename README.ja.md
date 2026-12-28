@@ -41,7 +41,7 @@ node tools/install.mjs status              # 導入状況の確認
 
 未検証:
 
-- 実際の Kiro Crew: 普通の文で `poteto-mode` と書くだけでは、`spawn_run` の子セッションでスキルが読み込まれませんでした(1回)。`$poteto-mode` での明示的な読み込みは未検証です。名前なしの依頼では読み込まれませんでした(3回中3回)。`cron_add` / `monitor_*` による PR の監視は未検証です。[確認結果2](docs/reviews/live-verification-2.md)(英語)。
+- 実際の Kiro Crew: ダッシュボードのチャットで送るメッセージでは、`$poteto-mode` でスキルが読み込まれます。`spawn_run` の子セッションでは `$` が展開されないため、子には `skill_search` でスキルを読むよう指示してください。`$` なしで名前を書くだけでは読み込まれず、名前なしの依頼でも読み込まれませんでした(3回中3回)。`cron_add` / `monitor_*` による PR の監視は未検証です。[確認結果2](docs/reviews/live-verification-2.md)、[確認結果3](docs/reviews/live-verification-3.md)(英語)。
 - GitHub Actions: 同期 PR の作成(`open-pr`)。上流が変わったときだけ動きます。
 - Node 20(使えたのは Node v26 のみ)。
 - opt-in 接頭辞(Crew に `disable-model-invocation` 相当がない)と、`.kiro/skills` のプロジェクト配置。
