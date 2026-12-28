@@ -2,7 +2,7 @@ verdict: partial
 
 # Live verification 2: named invocation and no-name non-activation
 
-Date: 2026-12-28. Real `~/.kiro` with pstack-* installed. No code, generated files or `~/.kiro` were changed. Four `spawn_run` calls in one batch (the budget), no retries. One earlier attempt with `cwd=<repo>` was refused before starting (`cwd is not under any allowed root`), so it used no LLM call; the retry omitted `cwd` and put absolute paths in the task text. Credit cost was not measured.
+Date: 2026-12-28. Real `~/.kiro` with pstack-* installed. No code, generated files or `~/.kiro` were changed. Four `spawn_run` calls in one batch (the budget), no retries. One earlier attempt with `cwd=<repo>` was refused before starting (`cwd is not under any allowed root`), so it used no LLM call; the retry omitted `cwd` and put absolute paths in the task text. Credits as reported per run: 0.33 (A) + 0.32 + 0.34 + 0.30 (B) = 1.29 total.
 
 Method: `spawn_run` child sessions (default agent, which resolved to `kirocrew-worker`; child cwd `~/.kiro/crew/workspace`). Evidence is `~/.kiro/crew/subagents/<run>/tool_calls.jsonl` (every tool call, with name), `result.txt` and `state.json`. A skill load would appear as a skill read or `skill_search` call there.
 
@@ -27,4 +27,3 @@ All three answered correctly (README one-liner; `npm test`; 15 ADRs, first "ADR-
 ## Not checked
 - Conductor-level skill selection log (not exposed).
 - Named load via an explicit `$pstack-poteto-mode` / `skill_search` instruction, or via a `pstack-*` agent.
-- Credit usage of these four runs.
