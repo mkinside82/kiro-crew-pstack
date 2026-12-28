@@ -23,7 +23,7 @@ export function renderReport({ oldLock, lock, upstreamDiff, genDiff, build, rule
   out.push(`- Last commit touching pstack/: ${lock.last_pstack_commit}`);
   if (oldLock && oldLock.commit !== lock.commit) out.push(`- Lock moved: ${oldLock.commit} -> ${lock.commit} (last_pstack_commit ${oldLock.last_pstack_commit} -> ${lock.last_pstack_commit})`);
   out.push(`- Release: ${build.release.release}, adapter ${build.release.adapter_version}`);
-  out.push(`- Generated files: ${generatedFiles} (skills: ${skills.length}); classes generated: C1 only`);
+  out.push(`- Generated files: ${generatedFiles} (skills: ${skills.length}); classes generated: ${[...new Set(generated.map(([, c]) => c.entry.class))].sort().join(", ")}`);
   out.push(`- Not generated yet: ${byKind("defer").length} upstream files in ${deferred.length} entries; excluded: ${byKind("exclude").length} files`, "");
 
   if (upstreamDiff) {
@@ -38,6 +38,13 @@ export function renderReport({ oldLock, lock, upstreamDiff, genDiff, build, rule
   out.push(`### Added (${genDiff.added.length})`, list(genDiff.added), "");
   out.push(`### Changed (${genDiff.changed.length})`, list(genDiff.changed), "");
   out.push(`### Removed (${genDiff.removed.length})`, list(genDiff.removed), "");
+
+  const composedFiles = [...files].filter(([k, f]) => f.owner !== "rules" && k !== "release.json" && !k.startsWith("licenses/"));
+  if (composedFiles.length) {
+    out.push("## Composed and overridden files", "", "| File | Owner | Upstream source |", "|---|---|---|");
+    for (const [k, f] of composedFiles) out.push(`| \`${k}\` | ${f.owner} | ${f.source ? `\`${f.source}\`` : "none"} |`);
+    out.push("");
+  }
 
   out.push("## Generated skills", "", skills.map((s) => `- pstack-${s}`).join("\n") || "- none", "");
 

@@ -6,9 +6,11 @@ import { gitBlobSha, sha256 } from "../lib/hash.mjs";
 import { splitFrontmatter } from "../lib/frontmatter.mjs";
 import { checkPathSet } from "../lib/safe-path.mjs";
 import { validateLock, validateRelease } from "../lib/validators.mjs";
+import { appendText, extractSection, prependText } from "./compose.mjs";
 
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const SKILL_MD = /^skills\/([^/]+)\/SKILL\.md$/;
+const SKILL_OUT = /^skills\/(pstack-[^/]+)\/SKILL\.md$/;
 
 /** Exactly one classification per upstream path; anything else stops the run. */
 export function classify(p, lock, rules) {
@@ -69,6 +71,32 @@ function normalizeSkillFrontmatter(text, dir, cfg, where) {
   return { frontmatter: `---\n${out.join("\n")}\n---\n`, body: fm.body };
 }
 
+// Adapter-owned SKILL.md text carries its own frontmatter: flat, only kept keys, name equal to the output directory.
+function ownedFrontmatter(text, out, cfg, where) {
+  const dir = /^skills\/([^/]+)\/SKILL\.md$/.exec(out)?.[1];
+  const fm = splitFrontmatter(text, where);
+  if (!fm) throw new Stop("validation", "adapter-owned SKILL.md has no frontmatter", where);
+  let name = null, desc = false;
+  for (const l of fm.lines) {
+    if (!cfg.keep.includes(l.key)) throw new Stop("validation", `frontmatter key '${l.key}' is not in the adapter keep list`, where);
+    if (l.key === "name") name = l.value;
+    if (l.key === "description" && l.value) desc = true;
+  }
+  if (name !== dir) throw new Stop("validation", `frontmatter name '${name}' must equal the output directory '${dir}'`, where);
+  if (!desc) throw new Stop("validation", "frontmatter lacks a description", where);
+  return { frontmatter: text.slice(0, text.length - fm.body.length), body: fm.body };
+}
+
+/** Marker plus (for SKILL.md) validated frontmatter, for text the adapter owns or composes. */
+function finalizeOwned(out, text, release, from, cfg, where) {
+  if (SKILL_OUT.test(out)) {
+    const n = ownedFrontmatter(text, out, cfg, where);
+    return `${n.frontmatter}${marker(release, from)}\n${n.body}`;
+  }
+  if (text.startsWith("---\n")) throw new Stop("validation", "frontmatter in a non-SKILL file", where);
+  return `${marker(release, from)}\n\n${text}`;
+}
+
 function optInDescription(value, name, cfg, where) {
   const prefix = cfg.opt_in_prefix.replace("{name}", name);
   if (value.startsWith("|") || value.startsWith(">")) throw new Stop("unsupported", "block-scalar description", where);
@@ -89,32 +117,83 @@ export function buildGenerated({ lock, lockBytes, rules, getBlob }) {
 
   const files = new Map(); // outPath -> {bytes, owner, source}
   const counts = new Map();
-  const generatedSkills = new Set();
-  for (const [p, c] of classes) if (c.kind === "generate") generatedSkills.add(SKILL_MD.exec(p)?.[1] ?? /^skills\/([^/]+)\//.exec(p)?.[1]);
-  for (const [p, c] of classes) {
-    if (c.kind !== "generate") continue;
-    const skill = /^skills\/([^/]+)\/(.+)$/.exec(p);
-    if (!skill) throw new Stop("unsupported", "generate entries must live under skills/<name>/", p);
+  const overrides = new Map(rules.overrides.map((o) => [o.path, o]));
+  const outOf = (p) => { const m = /^skills\/([^/]+)\/(.+)$/.exec(p); return m ? `skills/pstack-${m[1]}/${m[2]}` : null; };
+  const textOf = (p, raw) => {
+    try { return new TextDecoder("utf-8", { fatal: true }).decode(raw); } catch { throw new Stop("unsupported", "not valid UTF-8", p); }
+  };
+  // Upstream bytes after all checks and substitutions, no frontmatter handling. Cached: split sources reuse it.
+  const rendered = new Map();
+  const render = (p) => {
+    if (rendered.has(p)) return rendered.get(p);
     const meta = lock.files[p];
+    if (!meta) throw new Stop("unsupported", "path is not in the lock", p);
     if (meta.size > adapter.max_file_bytes) throw new Stop("unsupported", `file larger than ${adapter.max_file_bytes} bytes`, p);
     if (!p.endsWith(".md")) throw new Stop("unsupported", "only Markdown files can be generated", p);
     const raw = getBlob(meta.blob);
     if (gitBlobSha(raw) !== meta.blob) throw new Stop("validation", "blob hash mismatch", p);
     if (raw.length !== meta.size) throw new Stop("validation", "blob size differs from lock", p);
-    let text;
-    try { text = new TextDecoder("utf-8", { fatal: true }).decode(raw); } catch { throw new Stop("unsupported", "not valid UTF-8", p); }
+    const text = textOf(p, raw);
     if (text.includes("\0")) throw new Stop("unsupported", "NUL byte in text file", p);
     if (text.includes("\r")) throw new Stop("unsupported", "CR in text file (LF only)", p);
-    text = applySubstitutions(text, p, rules.substitutions, counts);
-    if (SKILL_MD.test(p)) {
-      const n = normalizeSkillFrontmatter(text, skill[1], adapter.frontmatter, p);
-      text = `${n.frontmatter}${marker(adapter.release, from)}\n${n.body}`;
+    const done = applySubstitutions(text, p, rules.substitutions, counts);
+    rendered.set(p, done);
+    return done;
+  };
+
+  for (const o of overrides.values()) {
+    if (classes.get(o.path)?.kind !== "generate") throw new Stop("unsupported", "override path is not a generate file", o.path);
+  }
+  for (const [p, c] of classes) {
+    if (c.kind !== "generate") continue;
+    const skill = /^skills\/([^/]+)\/(.+)$/.exec(p);
+    if (!skill) throw new Stop("unsupported", "generate entries must live under skills/<name>/", p);
+    const out = outOf(p);
+    const ov = overrides.get(p);
+    let text;
+    if (ov) {
+      // Full replacement: stops as soon as the upstream blob is no longer the one it was written against.
+      if (lock.files[p].blob !== ov.base_blob) throw new Stop("unsupported", `override base_blob ${ov.base_blob.slice(0, 12)} is stale (upstream blob is ${lock.files[p].blob.slice(0, 12)}): a human must re-base the override`, p);
+      text = finalizeOwned(out, ov.text, adapter.release, from, adapter.frontmatter, p);
     } else {
-      if (text.startsWith("---\n")) throw new Stop("unsupported", "frontmatter in a non-SKILL file", p);
-      text = `${marker(adapter.release, from)}\n\n${text}`;
+      text = render(p);
+      if (SKILL_MD.test(p)) {
+        const n = normalizeSkillFrontmatter(text, skill[1], adapter.frontmatter, p);
+        text = `${n.frontmatter}${marker(adapter.release, from)}\n${n.body}`;
+      } else {
+        if (text.startsWith("---\n")) throw new Stop("unsupported", "frontmatter in a non-SKILL file", p);
+        text = `${marker(adapter.release, from)}\n\n${text}`;
+      }
     }
-    const out = `skills/pstack-${skill[1]}/${skill[2]}`;
-    files.set(out, { bytes: Buffer.from(text, "utf8"), owner: "rules", source: p });
+    files.set(out, { bytes: Buffer.from(text, "utf8"), owner: ov ? "override" : "rules", source: p });
+  }
+
+  // Composition (ADR-0006 primitives 5 to 7), in compose.json order. One owner kind per file.
+  const composed = new Set();
+  for (const e of rules.compose) {
+    const where = `rules/compose.json#${e.id}`;
+    if (e.op === "append" || e.op === "prepend") {
+      const out = outOf(e.target);
+      if (classes.get(e.target)?.kind !== "generate" || !out) throw new Stop("unsupported", `${e.op} target is not a generated upstream file`, where);
+      const cur = files.get(out);
+      if (cur.owner === "override") throw new Stop("validation", "two owner kinds on one file: override and " + e.op, out);
+      const text = (e.op === "append" ? appendText : prependText)(cur.bytes.toString("utf8"), e.text, e.id, `${where} -> ${e.target}`);
+      files.set(out, { bytes: Buffer.from(text, "utf8"), owner: "append", source: cur.source });
+      composed.add(out);
+      continue;
+    }
+    if (!/^skills\/pstack-[^/]+\//.test(e.output)) throw new Stop("validation", "compose output must live under skills/pstack-<name>/", where);
+    if (files.has(e.output)) throw new Stop("validation", `compose output collides with an existing generated file (two owners): ${e.output}`, where);
+    if (e.op === "port-only") {
+      files.set(e.output, { bytes: Buffer.from(finalizeOwned(e.output, e.text, adapter.release, "port-only", adapter.frontmatter, where), "utf8"), owner: "port-only" });
+    } else {
+      if (classes.get(e.source)?.kind === "exclude") throw new Stop("unsupported", `${e.op} source is excluded`, where);
+      const src = render(e.source);
+      const parts = e.sections.map((sec) => extractSection(src, sec, `${where} <- ${e.source}`));
+      const text = finalizeOwned(e.output, `${e.text}\n${parts.join("\n\n")}\n`, adapter.release, from, adapter.frontmatter, where);
+      files.set(e.output, { bytes: Buffer.from(text, "utf8"), owner: "split", source: e.source });
+    }
+    composed.add(e.output);
   }
 
   for (const r of rules.substitutions) {
@@ -123,12 +202,10 @@ export function buildGenerated({ lock, lockBytes, rules, getBlob }) {
   }
 
   // Port-only license files (ADR-0014): verbatim upstream LICENSE plus a short notice.
-  const licRel = lock.license.file.replace(/^pstack\//, "");
   const lic = getBlob(lock.license.blob);
   if (gitBlobSha(lic) !== lock.license.blob) throw new Stop("validation", "license blob hash mismatch", lock.license.file);
   files.set("licenses/LICENSE-upstream-pstack", { bytes: lic, owner: "port-only" });
   files.set("licenses/NOTICE.md", { bytes: Buffer.from(notice(lock, adapter.release), "utf8"), owner: "port-only" });
-  void licRel;
 
   const bad = checkPathSet([...files.keys()]);
   if (bad.length) throw new Stop("unsupported", bad[0], "generated paths");
@@ -147,7 +224,7 @@ export function buildGenerated({ lock, lockBytes, rules, getBlob }) {
     if (out.startsWith("licenses/")) continue;
     for (const m of f.bytes.toString("utf8").matchAll(/pstack-([a-z0-9]+(?:-[a-z0-9]+)*)/g)) {
       const n = m[1];
-      if (generatedSkills.has(n) && files.has(`skills/pstack-${n}/SKILL.md`)) continue;
+      if (files.has(`skills/pstack-${n}/SKILL.md`)) continue;
       if (deferred.has(n)) { (pendingRefs.get(out) ?? pendingRefs.set(out, new Set()).get(out)).add(n); continue; }
       if (n === "for-kiro") continue;
       throw new Stop("unsupported", `reference to unknown skill 'pstack-${n}'`, out);
@@ -181,7 +258,7 @@ export function buildGenerated({ lock, lockBytes, rules, getBlob }) {
   if (relErrs.length) throw new Stop("validation", relErrs[0], "generated/release.json");
   files.set("release.json", { bytes: Buffer.from(`${JSON.stringify(rel, null, 2)}\n`, "utf8"), owner: "release" });
 
-  return { files, classes, counts, pendingRefs, release: rel };
+  return { files, classes, counts, pendingRefs, release: rel, rootFiles: rootFiles(lock, adapter.release, lic, rules, files) };
 }
 
 function notice(lock, release) {
@@ -201,4 +278,41 @@ Changes: generated by kiro-crew-pstack with fixed substitution rules and an adap
 
 This project is independent. It is not affiliated with or endorsed by Cursor or Kiro.
 `;
+}
+
+/** Repo-root attribution files (ADR-0014 items 1 and 2), regenerated so the SHA is always the locked one. */
+function rootFiles(lock, release, lic, rules, files) {
+  const url = `https://github.com/${lock.repository}/tree/${lock.commit}/${lock.path}`;
+  const authored = [
+    ...rules.compose.map((e) => [e.owner_file, e.op, e.output ?? e.target]),
+    ...rules.overrides.map((o) => [`rules/overrides/${o.path}`, "override", o.path]),
+  ].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : 0));
+  const rows = authored.length
+    ? authored.map(([f, op, t]) => `| \`${f}\` | ${op} | \`${t}\` |`).join("\n")
+    : "| none yet | | |";
+  const notice = `# NOTICE
+
+This repository contains skills derived from pstack, part of ${lock.repository}, by Lauren Tan, licensed under ${lock.license.spdx}.
+The upstream license text is in \`LICENSE-upstream-pstack\`, copied byte for byte from the locked commit.
+
+| Component | Source | License | Pinned to |
+|---|---|---|---|
+| \`generated/skills/\` | [${lock.repository}/${lock.path}](${url}) | ${lock.license.spdx} | \`${lock.commit}\` (pstack ${lock.version}) |
+
+Changes: generated by kiro-crew-pstack ${release} with fixed substitution rules (\`rules/\`) and an adapter (\`adapter/\`). Skill names get the \`pstack-\` prefix, Cursor-only frontmatter keys are dropped, and a generated-by marker is added.
+
+Port-authored files (adapter-owned text, not from upstream):
+
+| Owner file | Operation | Target |
+|---|---|---|
+${rows}
+
+The installed copy of the license and a short notice is under \`generated/licenses/\`.
+
+This project is independent. It is not affiliated with or endorsed by Cursor or Kiro.
+`;
+  return new Map([
+    ["LICENSE-upstream-pstack", { bytes: lic }],
+    ["NOTICE.md", { bytes: Buffer.from(notice, "utf8") }],
+  ]);
 }

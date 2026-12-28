@@ -45,6 +45,25 @@ function diffGenerated(next, disk) {
 }
 const dirty = (d) => d.added.length + d.changed.length + d.removed.length > 0;
 
+// Repo-root attribution files (ADR-0014). Regular files only; a symlink or directory in their place is drift.
+function diffRoot(root, next) {
+  const changed = [];
+  for (const [rel, f] of [...next].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
+    const abs = path.join(root, rel);
+    let st = null;
+    try { st = lstatSync(abs); } catch { /* missing */ }
+    if (!st || !st.isFile() || !readFileSync(abs).equals(f.bytes)) changed.push(rel);
+  }
+  return changed;
+}
+function writeRoot(root, next, only) {
+  for (const rel of only) {
+    const abs = path.join(root, rel);
+    rmSync(abs, { recursive: true, force: true });
+    writeFileSync(abs, next.get(rel).bytes, { flag: "wx", mode: 0o644 });
+  }
+}
+
 function writeGenerated(root, next) {
   const bad = checkPathSet([...next.keys()]);
   if (bad.length) throw new Stop("unsupported", bad[0], "generated paths");
@@ -113,6 +132,7 @@ export function runSync({ root, source, mode = "write", update, reportPath }) {
   const build = buildGenerated({ lock, lockBytes: newLockBytes, rules, getBlob: (sha) => source.blob(sha) });
   const disk = readTree(path.join(root, "generated"));
   const genDiff = diffGenerated(build.files, disk);
+  const rootDiff = diffRoot(root, build.rootFiles);
   const report = renderReport({ oldLock, lock, upstreamDiff, genDiff, build, rules });
   const lockChanged = !newLockBytes.equals(lockBytes);
 
@@ -122,14 +142,16 @@ export function runSync({ root, source, mode = "write", update, reportPath }) {
       const first = [...genDiff.added, ...genDiff.changed, ...genDiff.removed][0];
       throw new Stop("drift", `generated/ differs from regenerated output (+${genDiff.added.length} ~${genDiff.changed.length} -${genDiff.removed.length})`, first);
     }
+    if (rootDiff.length) throw new Stop("drift", "repo-root attribution file differs from regenerated output (ADR-0014)", rootDiff[0]);
   } else if (mode === "write") {
     if (dirty(genDiff) || lockChanged) {
       writeGenerated(root, build.files);
       if (lockChanged) writeFileSync(lockPath, newLockBytes);
       writeFileSync(path.join(root, reportPath ?? "SYNC_REPORT.md"), report);
     }
+    writeRoot(root, build.rootFiles, rootDiff);
   }
-  return { build, genDiff, upstreamDiff, report, lockChanged, lock };
+  return { build, genDiff, rootDiff, upstreamDiff, report, lockChanged, lock };
 }
 
 function parseArgs(argv) {
@@ -148,13 +170,13 @@ function parseArgs(argv) {
   return o;
 }
 
-function main() {
+export function main(argv = process.argv.slice(2)) {
   const root = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
   try {
-    const o = parseArgs(process.argv.slice(2));
+    const o = parseArgs(argv);
     const source = o.source === "gh" ? ghSource() : o.source.startsWith("git:") ? gitSource(path.resolve(o.source.slice(4))) : (() => { throw new Stop("validation", "--source must be gh or git:<dir>", o.source); })();
     const r = runSync({ root, source, mode: o.mode, update: o.update, reportPath: o.reportPath });
-    const n = r.genDiff.added.length + r.genDiff.changed.length + r.genDiff.removed.length;
+    const n = r.genDiff.added.length + r.genDiff.changed.length + r.genDiff.removed.length + r.rootDiff.length;
     if (o.mode === "dry-run") process.stdout.write(r.report);
     console.log(`${o.mode === "check" ? "check ok" : o.mode === "dry-run" ? "dry-run" : "sync ok"}: ${r.build.files.size} generated files, diff vs disk +${r.genDiff.added.length} ~${r.genDiff.changed.length} -${r.genDiff.removed.length}${n === 0 && !r.lockChanged ? " (no changes)" : ""}`);
   } catch (e) {

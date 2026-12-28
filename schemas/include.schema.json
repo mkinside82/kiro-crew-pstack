@@ -1,0 +1,23 @@
+{
+  "title": "include",
+  "type": "object",
+  "required": ["schema", "entries"],
+  "properties": {
+    "schema": { "type": "integer", "const": 1 },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "class", "action", "reason"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "class": { "type": "string", "pattern": "^C[1-5](\\+C[1-5])*$" },
+          "action": { "type": "string", "enum": ["generate", "defer"] },
+          "reason": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

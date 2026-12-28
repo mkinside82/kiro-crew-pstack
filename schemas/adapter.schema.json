@@ -1,0 +1,24 @@
+{
+  "title": "adapter",
+  "type": "object",
+  "required": ["schema", "release", "adapter_version", "min_crew_version", "max_file_bytes", "frontmatter"],
+  "properties": {
+    "schema": { "type": "integer", "const": 1 },
+    "release": { "type": "string", "minLength": 1 },
+    "adapter_version": { "type": "string", "minLength": 1 },
+    "min_crew_version": { "type": "string", "minLength": 1 },
+    "max_file_bytes": { "type": "integer", "minimum": 1 },
+    "frontmatter": {
+      "type": "object",
+      "required": ["keep", "drop", "opt_in_marker_key", "opt_in_prefix"],
+      "properties": {
+        "keep": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "drop": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "opt_in_marker_key": { "type": "string" },
+        "opt_in_prefix": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

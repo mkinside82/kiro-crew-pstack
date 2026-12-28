@@ -108,6 +108,28 @@ export function validateCompose(d) {
   });
 }
 
+export function validateInclude(d) {
+  return run("include", d, (inc) => {
+    const errs = dupes(inc.entries.map((e) => e.path), "include path");
+    for (const e of inc.entries) {
+      errs.push(...globErr(e.path, "include"));
+      if (e.reason.trim() === "") errs.push(`include ${e.path}: blank reason`);
+      if (e.action === "generate" && e.class.startsWith("C5")) errs.push(`include ${e.path}: class ${e.class} cannot be generated`);
+    }
+    return errs;
+  });
+}
+
+export function validateAdapter(d) {
+  return run("adapter", d, (a) => {
+    const errs = [];
+    const f = a.frontmatter;
+    if (f.keep.some((x) => f.drop.includes(x))) errs.push("frontmatter keep and drop overlap");
+    if (!f.opt_in_prefix.includes("{name}") || /[:"'\\#]/.test(f.opt_in_prefix.replace("{name}", ""))) errs.push("frontmatter.opt_in_prefix must contain {name} and no : \" ' \\ #");
+    return errs;
+  });
+}
+
 export function validateCapabilities(d) {
   return run("capabilities", d, (c) => {
     const errs = dupes(c.capabilities.map((x) => x.mechanism), "mechanism");
@@ -132,5 +154,7 @@ export const REGISTRY = [
   { file: "rules/denylist.json", validate: validateDenylist, required: false },
   { file: "rules/overrides.json", validate: validateOverrides, required: false },
   { file: "rules/compose.json", validate: validateCompose, required: false },
+  { file: "rules/include.json", validate: validateInclude, required: false },
+  { file: "adapter/adapter.json", validate: validateAdapter, required: false },
   { file: "adapter/capabilities.json", validate: validateCapabilities, required: false },
 ];

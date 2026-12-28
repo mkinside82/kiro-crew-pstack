@@ -8,6 +8,7 @@ const validators = {
   lock: V.validateLock, release: V.validateRelease, manifest: V.validateManifest,
   substitutions: V.validateSubstitutions, exclude: V.validateExclude, denylist: V.validateDenylist,
   overrides: V.validateOverrides, compose: V.validateCompose, capabilities: V.validateCapabilities,
+  include: V.validateInclude, adapter: V.validateAdapter,
 };
 // Fixture name -> substring the error list must contain (pins the reason, not just "fails").
 const WHY = {
@@ -20,7 +21,8 @@ const WHY = {
   "duplicate-id": "duplicate", "duplicate": "duplicate", "mapped-unverified": "requires evidence",
   "mapped-no-kiro": "requires 'kiro'", "append-no-target": "requires 'target'", "append-wrong-dir": "must be under",
   "split-no-sections": "requires 'sections'", "section-both-forms": "each section", "section-half-markers": "each section",
-  "bad-op": "must be one of", "bad-mode": "does not match", "bad-scope": "must be one of",
+  "bad-op": "must be one of", "bad-class": "does not match", "bad-action": "must be one of", "blank-reason": "blank reason",
+  "c5-generate": "cannot be generated", "keep-drop-overlap": "overlap", "prefix-no-name": "{name}", "prefix-colon": "{name}", "zero-cap": "max_file_bytes", "bad-mode": "does not match", "bad-scope": "must be one of",
 };
 
 for (const kind of Object.keys(validators)) {

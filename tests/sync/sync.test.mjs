@@ -75,12 +75,6 @@ test("--dry-run writes nothing", () => {
   assert.equal(existsSync(path.join(w.root, "SYNC_REPORT.md")), false);
 });
 
-test("stops when compose or override rules exist but are not implemented", () => {
-  const w = world();
-  w.rewrite(w.root, "rules/overrides.json", { schema: 1, overrides: [{ path: "x" }] });
-  stops(() => runSync({ root: w.root, source: w.source }), "unsupported", /not implemented/);
-});
-
 test("a network Stop from the source writes nothing", () => {
   const w = world();
   const source = { ...w.source, tree: () => { throw new Stop("network", "rate limited", "gh api"); } };

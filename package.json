@@ -5,7 +5,7 @@
   "type": "module",
   "engines": { "node": ">=20" },
   "scripts": {
-    "test": "node --test tests/*.test.mjs tests/installer/*.test.mjs tests/sync/*.test.mjs",
+    "test": "node --test tests/*.test.mjs tests/installer/*.test.mjs tests/sync/*.test.mjs tests/matrix-vs-rules/*.test.mjs",
     "validate": "node tools/validate.mjs",
     "sync": "node tools/sync/index.mjs",
     "sync:check": "node tools/sync/index.mjs --check"
