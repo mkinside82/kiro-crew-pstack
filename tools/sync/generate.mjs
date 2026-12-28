@@ -105,6 +105,18 @@ function optInDescription(value, name, cfg, where) {
   return `${prefix}${value}`;
 }
 
+// Agent .md -> Kiro agent JSON. No model (Crew default), no hooks, no MCP. Explicit tool names only: the installer refuses wildcards (checkAgent). Read-only agents get no write or shell tool (ADR-0007).
+const READ_ONLY_AGENTS = new Set(["comment-sicko"]);
+function agentJson(text, name, where) {
+  const fm = splitFrontmatter(text, where);
+  if (!fm) throw new Stop("unsupported", "agent without frontmatter", where);
+  const get = (k) => fm.lines.find((l) => l.key === k)?.value;
+  if (get("name") !== name) throw new Stop("unsupported", `agent name '${get("name")}' differs from file name '${name}'`, where);
+  for (const l of fm.lines) if (!["name", "description", "model", "is_background"].includes(l.key)) throw new Stop("unsupported", `unknown agent frontmatter key '${l.key}'`, where);
+  if (!get("description")) throw new Stop("unsupported", "agent lacks a description", where);
+  return { name: `pstack-${name}`, description: get("description"), prompt: fm.body.trim(), ...(READ_ONLY_AGENTS.has(name) ? { tools: ["read", "grep", "glob"], allowedTools: ["read", "grep", "glob"] } : { tools: ["read", "grep", "glob", "code", "write", "shell"], allowedTools: ["read", "grep", "glob", "code"] }) };
+}
+
 const marker = (release, from) => `<!-- generated-by: kiro-crew-pstack ${release} from ${from}, do not edit -->`;
 
 export function buildGenerated({ lock, lockBytes, rules, getBlob }) {
@@ -146,6 +158,12 @@ export function buildGenerated({ lock, lockBytes, rules, getBlob }) {
   }
   for (const [p, c] of classes) {
     if (c.kind !== "generate") continue;
+    const agent = /^agents\/([^/]+)\.md$/.exec(p);
+    if (agent) {
+      const a = agentJson(render(p), agent[1], p);
+      files.set(`agents/pstack-${agent[1]}.json`, { bytes: Buffer.from(`${JSON.stringify(a, null, 2)}\n`, "utf8"), owner: "rules", source: p });
+      continue;
+    }
     const skill = /^skills\/([^/]+)\/(.+)$/.exec(p);
     if (!skill) throw new Stop("unsupported", "generate entries must live under skills/<name>/", p);
     const out = outOf(p);
@@ -224,7 +242,7 @@ export function buildGenerated({ lock, lockBytes, rules, getBlob }) {
     if (out.startsWith("licenses/")) continue;
     for (const m of f.bytes.toString("utf8").matchAll(/pstack-([a-z0-9]+(?:-[a-z0-9]+)*)/g)) {
       const n = m[1];
-      if (files.has(`skills/pstack-${n}/SKILL.md`)) continue;
+      if (files.has(`skills/pstack-${n}/SKILL.md`) || files.has(`agents/pstack-${n}.json`)) continue;
       if (deferred.has(n)) { (pendingRefs.get(out) ?? pendingRefs.set(out, new Set()).get(out)).add(n); continue; }
       if (n === "for-kiro") continue;
       throw new Stop("unsupported", `reference to unknown skill 'pstack-${n}'`, out);

@@ -259,27 +259,27 @@ Risk: the Poteto Mode rule "cite only principles whose leaf SKILL.md you read th
 
 | Skill | Function | Class | Port method | Crew counterpart | Constraints | Verify | Status |
 |---|---|---|---|---|---|---|---|
-| `poteto-mode` | P1 | C3 [rules]+[append]; `pstack-worker-contract` [split] | P1 | P1 | P1 | P1 | not-started |
-| `poteto-help` | Guide to skills/playbooks; `references/recipes.md`, `references/prompting.md` (14 Cursor-token hits: `/loop`, cloud, `cursor-team-kit`) | C3 | Substitutions; recipes that use cloud agents are marked unavailable | skills | recipes with cloud agents become C5 | `V-diff` | not-started |
+| `poteto-mode` | P1 | C3 [rules]+[append]; `pstack-worker-contract` [split] | P1 | P1 | P1 | P1 | generated (MVP-B, V-diff only) |
+| `poteto-help` | Guide to skills/playbooks; `references/recipes.md`, `references/prompting.md` (14 Cursor-token hits: `/loop`, cloud, `cursor-team-kit`) | C3 | Substitutions; recipes that use cloud agents are marked unavailable | skills | recipes with cloud agents become C5 | `V-diff` | generated (MVP-B, V-diff only) |
 | `setup-pstack` | Detect models, ask budget, write always-applied `pstack-models.mdc` (fork upstream even in orca-pstack) | C4 [port-only]; it writes only the port's own model data file and never `config.json` or Crew config (ADR-0007) | Rewrite as Crew setup: detect available models (spawn `backend`/`model` list [?]), ask budget via `ask_question` [V], write the port's model data file under the port's own dir (not `config.json`, which agents cannot write [V]); optionally propose `kirocrew config set --local` lines for the user to run [D] | Crew has `agent.role_models` for subagent roles [D]; use that instead of an mdc rule | Model enumeration API unknown [?]; the 24,750 always-on limit | `V-run` | not-started |
-| `figure-it-out` | Design an auditable playbook when none fits | C3 | Task/model wording | Workflows could host the result [?] | none | `V-diff` | not-started |
-| `automate-me` | Mine transcripts to draft a personal `<name>-mode` skill; 10 Cursor-token hits | C3+C2 | Transcript source = chat-history tools [V]; output = Crew skill, proposed through Crew's pending-skill approval [D] | Crew `skills.auto_create_from_sessions` overlaps [V key] | transcript format [?] | `V-run` | not-started |
+| `figure-it-out` | Design an auditable playbook when none fits | C3 | Task/model wording | Workflows could host the result [?] | none | `V-diff` | generated (MVP-B, V-diff only) |
+| `automate-me` | Mine transcripts to draft a personal `<name>-mode` skill; 10 Cursor-token hits | C3+C2 | Transcript source = chat-history tools [V]; output = Crew skill, proposed through Crew's pending-skill approval [D] | Crew `skills.auto_create_from_sessions` overlaps [V key] | transcript format [?] | `V-run` | generated (MVP-B, V-diff only) |
 
 #### 4.3.3 Multi-agent orchestration (3 skills)
 
 | Skill | Class | Row | Status |
 |---|---|---|---|
-| `swarm` | C3+C2 | P2 | not-started |
-| `arena` | C3 | P3 (cross-judge) and P4 (phases reused); `environment: "cloud"` runners map to worktree isolation | not-started |
-| `interrogate` | C3+C4 | P4 | not-started |
+| `swarm` | C3+C2 | P2 | generated (MVP-B, V-diff only) |
+| `arena` | C3 | P3 (cross-judge) and P4 (phases reused); `environment: "cloud"` runners map to worktree isolation | generated (MVP-B, V-diff only) |
+| `interrogate` | C3+C4 | P4 | generated (MVP-B, V-diff only) |
 
 #### 4.3.4 Understanding and communication (12 skills)
 
 | Skills | Function | Class | Port / Crew counterpart / constraints | Verify | Status |
 |---|---|---|---|---|---|
-| `how`, `why`, `teach` | Code walkthroughs; design rationale from commits/PRs; both woven. `how` has a subagent mention | C1 (`why`, `teach`), C3 (`how`) | Needs git and `gh` for `why`. Name clash: the skill catalogue of this session already lists `how`, `why`, `teach`, `recall`, `ketchup`, etc. as available skills [V observed in the session's catalogue], so the `pstack-` prefix is required to avoid duplicates; descriptions still compete in the index, so `doctor` warns on near-duplicate descriptions (ADR-0007, ADR-0011) | `V-list` for name clash | not-started |
-| `recall` | Rebuild context from own chat history (6 hits, `agent-transcripts`) | C3+C2 | Chat-history tools [V]; Crew memory recall (`memory_recall`) [V tool] | `V-run` | not-started |
-| `ketchup` | Catch-up on this chat (2 hits) | C3 | Same chat-history source | `V-run` | not-started |
+| `how`, `why`, `teach` | Code walkthroughs; design rationale from commits/PRs; both woven. `how` has a subagent mention | C1 (`why`, `teach`), C3 (`how`) | Needs git and `gh` for `why`. Name clash: the skill catalogue of this session already lists `how`, `why`, `teach`, `recall`, `ketchup`, etc. as available skills [V observed in the session's catalogue], so the `pstack-` prefix is required to avoid duplicates; descriptions still compete in the index, so `doctor` warns on near-duplicate descriptions (ADR-0007, ADR-0011) | `V-list` for name clash | generated (MVP-B, V-diff only) |
+| `recall` | Rebuild context from own chat history (6 hits, `agent-transcripts`) | C3+C2 | Chat-history tools [V]; Crew memory recall (`memory_recall`) [V tool] | `V-run` | generated (MVP-B, V-diff only) |
+| `ketchup` | Catch-up on this chat (2 hits) | C3 | Same chat-history source | `V-run` | generated (MVP-B, V-diff only) |
 | `ketchup-video` | `/ketchup` as a subtitled video (needs a renderer outside the repo) | C5 | No renderer verified for Crew; the skill requires slide/video rendering tools not present in the port; defer. Fallback: install `ketchup` only | not applicable | not-started |
 | `bro`, `in-your-own-words`, `sharpen`, `reframe` | Plain restatements, prompt sharpening, expert-term teaching | C1 | Prose, no Cursor tokens | `V-list` | not-started |
 | `unslop`, `technical-writing` | Prose cleanup; layered writing standard | C1 | Prose. `unslop` also replaces `/deslop` in 4.1 `opening-a-pr` (see decision D3) | `V-list` | not-started |
@@ -290,24 +290,24 @@ Risk: the Poteto Mode rule "cite only principles whose leaf SKILL.md you read th
 |---|---|---|---|---|---|
 | `architect`, `tdd`, `blast-radius`, `benchmark-checklist` | Types before code; TDD; find breakage outside a diff; vet a perf number | C1 | Prose; no Cursor tokens | `V-list` | not-started |
 | `typescript-best-practices` (+ `references/patterns.md`) | TS typing guidance; 3 Cursor-token hits (reviewer grep) | C1 provisional | Read the 3 hits in the full-read work item; becomes C3 if any is a Cursor mechanism | `V-lint` | not-started |
-| `no-comments` | Spawns `comment-sicko`, applies accepted findings | C3 | P4 | `V-run` | not-started |
+| `no-comments` | Spawns `comment-sicko`, applies accepted findings | C3 | P4 | `V-run` | generated (MVP-B, V-diff only) |
 
 #### 4.3.6 Verification and proof (5 skills)
 
 | Skills | Function | Class | Port / Crew counterpart / constraints | Verify | Status |
 |---|---|---|---|---|---|
-| `create-verification-skill` (+`references/feature-map-example/` 3 files) | Generates a project-local skill that drives the app as a user does (4 hits) | C3 | Output location becomes `<proj>/.kiro/skills/` (needs folder trust [D]) | `V-run` on a sample app | not-started |
-| `maintain-verification-skill` | Periodic honesty pass over that skill | C3 | Parallel readers via P2 | `V-run` | not-started |
-| `create-formal-verification-skill`, `maintain-formal-verification-skill` | Same for formal verification | C3 [rules]+[append] | Prose needs the `statechart` toolchain, which v1 does not ship; an appended note says "requires statechart, not available in this port" so the skills are usable only for the text steps (ADR-0006 append) | `V-lint` | not-started |
+| `create-verification-skill` (+`references/feature-map-example/` 3 files) | Generates a project-local skill that drives the app as a user does (4 hits) | C3 | Output location becomes `<proj>/.kiro/skills/` (needs folder trust [D]) | `V-run` on a sample app | generated (MVP-B, V-diff only) |
+| `maintain-verification-skill` | Periodic honesty pass over that skill | C3 | Parallel readers via P2 | `V-run` | generated (MVP-B, V-diff only) |
+| `create-formal-verification-skill`, `maintain-formal-verification-skill` | Same for formal verification | C3 [rules]+[append] | Prose needs the `statechart` toolchain, which v1 does not ship; an appended note says "requires statechart, not available in this port" so the skills are usable only for the text steps (ADR-0006 append) | `V-lint` | generated (MVP-B, V-diff only) |
 | `statechart` (`SKILL.md`, `references/render.md`, scripts) | TLA+/TLC and Lean 4 checker to Mermaid | **C5-deferred** (497 files incl. 443 test fixtures; excluded entirely, ADR-0003/0015). Earlier "C1 for code" is withdrawn | First TLA+ run installs TLC and Java via `mise` and needs network; Lean pinned `v4.34.1`; runs on Node 22.18+/Bun/Deno [U]. All of that executes downloaded tools, so nothing is shipped in v1 (decision D5). Revisit through ADR-0015 | `V-lint` (no `statechart` path in `generated/`) | not-started |
 
 #### 4.3.7 Process and learning (5 skills)
 
 | Skills | Function | Class | Port / Crew counterpart / constraints | Verify | Status |
 |---|---|---|---|---|---|
-| `reflect` | P6 | C3+C2 [rules] | P6 | P6 | not-started |
+| `reflect` | P6 | C3+C2 [rules] | P6 | P6 | generated (MVP-B, V-diff only) |
 | `correct` | Find repeated agent mistakes and make them impossible by structure first | C1 | Crew structure options: hooks.json [D], lessons [V tool]; text unchanged | `V-list` | not-started |
-| `no-prose` | Replace unstructured agent-facing prose with code/lint (3 hits) | C3 | Same | `V-diff` | not-started |
+| `no-prose` | Replace unstructured agent-facing prose with code/lint (3 hits) | C3 | Same | `V-diff` | generated (MVP-B, V-diff only) |
 | `show-me-your-work` (+`references/decision-log-template.tsv`; `scripts/log.sh` not shipped) | TSV decision log | C3 [rules]; `log.sh` is C5-deferred | Decision: not shipped (ADR-0003). A rule rewrites the script step to "append one TSV row by hand using the template". Reviewer grep found 1 `agent-transcripts` hit (earlier note said 4); that line is rewritten by a rule | `V-diff` | not-started |
 | `make-bot-ui` | Build a UI that wakes a bot over a webhook (Cursor Automations) | C5 | Depends on Cursor Automations endpoints (`api2.cursor.sh`); no verified Crew webhook trigger [?] | none | not-started |
 

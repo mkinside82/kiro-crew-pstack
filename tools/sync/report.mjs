@@ -7,7 +7,7 @@ export function renderReport({ oldLock, lock, upstreamDiff, genDiff, build, rule
   const { files, classes, counts, pendingRefs } = build;
   const byKind = (k) => [...classes].filter(([, c]) => c.kind === k);
   const generated = byKind("generate");
-  const skills = [...new Set(generated.map(([p]) => /^skills\/([^/]+)\//.exec(p)[1]))].sort();
+  const skills = [...new Set(generated.map(([p]) => /^skills\/([^/]+)\//.exec(p)?.[1]).filter(Boolean))].sort();
 
   const deferred = rules.include.filter((e) => e.action === "defer").map((e) => {
     const n = [...classes.keys()].filter((p) => globMatch(e.path, p) && classes.get(p).kind === "defer").length;

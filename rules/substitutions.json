@@ -53,6 +53,672 @@
       "replacement": "Use pstack-how for runtime behavior.",
       "rationale": "Description names the sibling skill; installed name has the prefix.",
       "status": "active"
+    },
+    {
+      "id": "p-subagents-block",
+      "files": "^skills/poteto-mode/SKILL\\.md$",
+      "pattern": "\\*\\*Use `subagent_type: \"poteto-agent\"`[\\s\\S]*?(?=\\*\\*Fresh subagents by default)",
+      "regex": true,
+      "replacement": "**Delegate with `spawn_run`.** For any subagent you start directly inside a playbook step, call `spawn_run` with `agent: \"pstack-poteto-agent\"` and put the absolute path of this file in the task. The chat that runs the playbook is the lead. Routed workflow skills (**interrogate**, **swarm**) set their own agent. Respect it.\n\n**Defaults for every `spawn_run` call.** Pass file pointers, not inlined context. Set `max_turns`. Leave `model` unset unless the user or the work item names one, and never pass a slug you have not seen listed. Use `reasoning_effort` to match the job: higher for the hardest or subtlest work, lower for judgment and routine edits. The `spawn_run` parameters verified by schema text are `agent`, `tasks`, `cwd`, `isolate` (`\"worktree\"`), `silent`, `max_turns`, `model`, `reasoning_effort`, `backend` and `keep`. There is no read-only parameter: a helper that must not write is told so in its brief. Upstream pstack picks a model per role from a rule file. That file does not exist in Kiro Crew, so every role uses the default model.\n\nAt most 3 helpers run at the same time, helpers do not start helpers, and the work item or the user may lower the cap to 0 (see **pstack-worker-contract**). Verification always runs in a helper that did not write the code. A second opinion from another model family is available only when the user names a `backend` or `model` for it.\n\n",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "p-kickoff",
+      "files": "^skills/poteto-mode/SKILL\\.md$",
+      "pattern": "- Starting any agent, whether a Task subagent[^\\n]*",
+      "regex": true,
+      "replacement": "- Starting any helper agent (a `spawn_run` subagent) → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `pstack-poteto-agent`.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "p-deslop",
+      "files": "^skills/poteto-mode/SKILL\\.md$",
+      "pattern": "- Before commit → `/deslop` from the `cursor-team-kit` plugin\\. Before review",
+      "regex": true,
+      "replacement": "- Before commit → **unslop** on the prose in the diff. Before review",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "p-control",
+      "files": "^skills/poteto-mode/SKILL\\.md$",
+      "pattern": "- Shipping UI / IDE / CLI → `control-ui` or `control-cli` from `cursor-team-kit`\\.",
+      "regex": true,
+      "replacement": "- Shipping UI / CLI → drive the real artifact yourself (a browser tool or the app's own CLI) and keep the evidence. pstack ships no control skill.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "p-babysit",
+      "files": "^skills/poteto-mode/SKILL\\.md$",
+      "pattern": ", not Cursor's built-in babysit skill",
+      "regex": true,
+      "replacement": ", not a generic PR skill",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "p-todolist",
+      "files": "^skills/poteto-mode/SKILL\\.md$",
+      "pattern": "into the todolist tool first",
+      "regex": true,
+      "replacement": "into an inline checklist in your reply first",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "p-todolist-open",
+      "files": "^skills/(poteto-mode|poteto-help|figure-it-out|automate-me|swarm|arena|interrogate|how|recall|ketchup|no-comments|create-verification-skill|maintain-verification-skill|create-formal-verification-skill|maintain-formal-verification-skill|reflect|no-prose)/.*\\.md$",
+      "pattern": "Open a todolist",
+      "regex": true,
+      "replacement": "Open a checklist in your reply",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "p-todolist-word",
+      "files": "^skills/(poteto-mode|poteto-help|figure-it-out|automate-me|swarm|arena|interrogate|how|recall|ketchup|no-comments|create-verification-skill|maintain-verification-skill|create-formal-verification-skill|maintain-formal-verification-skill|reflect|no-prose)/.*\\.md$",
+      "pattern": "\\btodolist\\b",
+      "regex": true,
+      "replacement": "checklist",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "p-task-spawn",
+      "files": "^(skills/(poteto-mode|poteto-help|figure-it-out|automate-me|swarm|arena|interrogate|how|recall|ketchup|no-comments|create-verification-skill|maintain-verification-skill|create-formal-verification-skill|maintain-formal-verification-skill|reflect|no-prose)/.*\\.md|agents/[^/]+\\.md)$",
+      "pattern": "every Task spawn",
+      "regex": true,
+      "replacement": "every `spawn_run` call",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "a-desc",
+      "files": "^agents/poteto-agent\\.md$",
+      "pattern": "description: Delegate subagent for code-writing[^\\n]*",
+      "regex": true,
+      "replacement": "description: Delegate subagent for code-writing and helper tasks spawned during a /poteto-mode run. Use for delegates, not as the runner for /poteto-mode itself. Reads the poteto-mode skill's SKILL.md in full before any work.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "a-path",
+      "files": "^agents/poteto-agent\\.md$",
+      "pattern": "With no path, before any other work, search[\\s\\S]*?stop and tell your parent\\.",
+      "regex": true,
+      "replacement": "With no path, look for `pstack-poteto-mode/SKILL.md` under `~/.kiro/crew/skills/` before any other work. If it is missing, stop and tell your parent.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "pb-author",
+      "files": "^skills/poteto-mode/playbooks/authoring-a-skill\\.md$",
+      "pattern": "1\\. Use the \\*\\*create-skill\\*\\* skill \\(Cursor's built-in for authoring SKILL\\.md files\\)\\.",
+      "regex": true,
+      "replacement": "1. Write the skill as `<name>/SKILL.md` with flat frontmatter `name` and `description` (optional `triggers`), in `~/.kiro/crew/skills/<name>/` for a user skill. Never write under `pstack-*`.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "pb-auto-loop",
+      "files": "^skills/poteto-mode/playbooks/autonomous-run\\.md$",
+      "pattern": "using Cursor's `/loop` command \\(a built-in, not a pstack skill\\)",
+      "regex": true,
+      "replacement": "(under a Conductor item the Conductor owns the monitoring loop, so arm none of your own. For external state such as CI, `cron_add` or `monitor_start` may be used, run-time behavior unverified)",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "pb-auto-ask",
+      "files": "^skills/poteto-mode/playbooks/autonomous-run\\.md$",
+      "pattern": "or use `AskQuestion`\\.",
+      "regex": true,
+      "replacement": "or ask them a question.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "pb-ap-owner",
+      "files": "^skills/poteto-mode/playbooks/autopilot-full\\.md$",
+      "pattern": "Each owner is a Cursor cloud agent that builds",
+      "regex": true,
+      "replacement": "Each owner is one Conductor work item (ask the Conductor for one item per PR, with the acceptance: PR at the verified head, checks green, a verifier verdict at that head SHA, nothing merged unless the user approved) that builds",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "pb-ap-deslop",
+      "files": "^skills/poteto-mode/playbooks/autopilot-full\\.md$",
+      "pattern": "\\(the `deslop` skill from the `cursor-team-kit` plugin \\(`/deslop`\\)\\)",
+      "regex": true,
+      "replacement": "(the **unslop** skill on the prose in the diff)",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "pb-ap-ctl",
+      "files": "^skills/poteto-mode/playbooks/autopilot-full\\.md$",
+      "pattern": "through its control skill \\(such as `control-ui` or `control-cli` from `cursor-team-kit`\\) or a named driver",
+      "regex": true,
+      "replacement": "through a browser tool, the app's own CLI or a named driver",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "pb-ap-loop",
+      "files": "^skills/poteto-mode/playbooks/autopilot-full\\.md$",
+      "pattern": "arm `/loop 1h` to audit until",
+      "regex": true,
+      "replacement": "ask the Conductor to audit every hour until",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "pb-ship-cloud",
+      "files": "^skills/poteto-mode/playbooks/shipping\\.md$",
+      "pattern": "each a Cursor cloud agent, runs the change the way a user would with the matching control skill \\(such as `control-ui` or `control-cli` from `cursor-team-kit`\\)",
+      "regex": true,
+      "replacement": "each a separate helper session (a `spawn_run` helper or a Conductor item), runs the change the way a user would, through a browser tool or the app's own CLI",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "pb-ship-watch",
+      "files": "^skills/poteto-mode/playbooks/shipping\\.md$",
+      "pattern": "watch the run with `scripts/watch-pr/watch-pr --queued-stack` under `/loop` until it reports `COMPLETE` at the ceiling\\. Pass the run's PR numbers, bottom-to-top, in `--stack-prs`, and pass the same list each time you restart the watcher\\.",
+      "regex": true,
+      "replacement": "poll each PR of the run with `gh pr view <pr> --json state,mergeStateStatus` and `gh pr checks <pr> --json name,state` (re-check with `cron_add` or `monitor_start`, run-time behavior unverified) until the ceiling PR reads merged.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "pb-bab-watch",
+      "files": "^skills/poteto-mode/playbooks/babysit\\.md$",
+      "pattern": "[^\\n]*watch-pr[^\\n]*",
+      "regex": true,
+      "replacement": "- Poll with `gh pr view <pr> --json state,mergeStateStatus,reviewDecision` and `gh pr checks <pr> --json name,state`, and re-check with `cron_add` or `monitor_start` (run-time behavior unverified). The upstream watcher script is not shipped.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "pb-bug-loop",
+      "files": "^skills/poteto-mode/playbooks/bug-fix\\.md$",
+      "pattern": "Drive a long or stubborn hunt with Cursor's `/loop` command\\.",
+      "regex": true,
+      "replacement": "Keep iterating until one hypothesis survives.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "pb-eval-model",
+      "files": "^skills/poteto-mode/playbooks/eval\\.md$",
+      "pattern": " An agent that only dispatches, polls, or packs results runs on `claude-opus-5-5-medium-fast`\\.",
+      "regex": true,
+      "replacement": " Such an agent can run at a lower `reasoning_effort`.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "pb-eval-tr",
+      "files": "^skills/poteto-mode/playbooks/eval\\.md$",
+      "pattern": "Read each candidate's local transcript under[\\s\\S]*?unrelated projects\\.",
+      "regex": true,
+      "replacement": "Read each candidate's run history through `get_chat_session` or `search_chat_history` for that candidate's session only (returned format unverified). Never read other chats.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "pb-pr-deslop",
+      "files": "^skills/poteto-mode/playbooks/opening-a-pr\\.md$",
+      "pattern": "Run `/deslop` from `cursor-team-kit` over the diff before commit\\.",
+      "regex": true,
+      "replacement": "Run **unslop** over the prose in the diff before commit.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "pb-sp-tr",
+      "files": "^skills/poteto-mode/playbooks/session-pickup\\.md$",
+      "pattern": "A local transcript under the active workspace's[\\s\\S]*?or a pushed branch\\.",
+      "regex": true,
+      "replacement": "The prior chat's history through `get_chat_session` or `search_chat_history` (returned format unverified), or a pushed branch.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "pb-vp-loop",
+      "files": "^skills/poteto-mode/playbooks/visual-parity\\.md$",
+      "pattern": "`/loop` per component until",
+      "regex": true,
+      "replacement": "Repeat per component until",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "pb-vp-ctl",
+      "files": "^skills/poteto-mode/playbooks/visual-parity\\.md$",
+      "pattern": "via the control skill",
+      "regex": true,
+      "replacement": "through a browser tool or the app's own CLI",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "pb-wc-audit",
+      "files": "^skills/poteto-mode/playbooks/worktree-cleanup\\.md$",
+      "pattern": "1\\. Snapshot and audit\\.[^\\n]*",
+      "regex": true,
+      "replacement": "1. Snapshot and audit. Record `df -h /`, then list worktrees with `git worktree list --porcelain` (never hand-typed paths, since a worktree can live outside the repo folder; principle-build-the-lever). For each, collect size (`du -sh`), age, merge state against `origin/HEAD` (or `origin/<branch>` when PRs target another branch), uncommitted work (`git status --porcelain`) and PR state (`gh pr list --head <branch> --state all --json state`), then suggest a bucket. The upstream audit script is not shipped.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "pb-wc-app",
+      "files": "^skills/poteto-mode/playbooks/worktree-cleanup\\.md$",
+      "pattern": ", `~/Library/Application Support/Cursor` \\(`state\\.vscdb\\.backup`, and `snapshots/roots/<root>` where a `<root>` named for a folder you opened as a workspace balloons\\),",
+      "regex": true,
+      "replacement": ",",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "rc-tr",
+      "files": "^skills/recall/SKILL\\.md$",
+      "pattern": "Transcripts live at `~/\\.cursor/projects[^\\n]*\\n[^\\n]*(?=\\n\\n|\\n1\\.)",
+      "regex": true,
+      "replacement": "Chat history comes from `search_chat_history` and `get_chat_session` (returned format unverified) and from `memory_recall` for stored memory. Read only this user's own chats.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "rc-agent",
+      "files": "^skills/recall/SKILL\\.md$",
+      "pattern": "in agent mode because readonly strips MCP access, ",
+      "regex": true,
+      "replacement": "",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "rf-dest",
+      "files": "^skills/reflect/SKILL\\.md$",
+      "pattern": "Never edit a skill under `plugins/cache/`\\.[^\\n]*",
+      "regex": true,
+      "replacement": "Never edit a `pstack-*` skill (it is overwritten on update). Before approval, show the destination: a rule saved with `learn_add`, or a user skill under `~/.kiro/crew/skills/<skill>/`. After approval, write exactly that. Never open a PR or push.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "am-cs",
+      "files": "^skills/automate-me/SKILL\\.md$",
+      "pattern": "Cursor's built-in `create-skill` \\(authoring\\)",
+      "regex": true,
+      "replacement": "a skill-authoring step (the Authoring a skill playbook)",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "am-find",
+      "files": "^skills/automate-me/SKILL\\.md$",
+      "pattern": "Look recursively for `\\.cursor/skills/\\*\\*/\\*-mode/SKILL\\.md`[^\\n]*?top level\\.",
+      "regex": true,
+      "replacement": "Look for `~/.kiro/crew/skills/*-mode/SKILL.md` matching the user's handle.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "am-ask1",
+      "files": "^skills/automate-me/SKILL\\.md$",
+      "pattern": "with `AskQuestion` \\(unless",
+      "regex": true,
+      "replacement": "with `ask_question` (unless",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "am-tr",
+      "files": "^skills/automate-me/SKILL\\.md$",
+      "pattern": "Locate the active workspace's transcripts before fanning out\\.[^\\n]*",
+      "regex": true,
+      "replacement": "Mine only this user's own chat history through `search_chat_history` and `get_chat_session` (returned format unverified) before fanning out. Never read other chats.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "am-ask2",
+      "files": "^skills/automate-me/SKILL\\.md$",
+      "pattern": "Use the `AskQuestion` tool \\(structured multi-choice\\)",
+      "regex": true,
+      "replacement": "Use `ask_question` (structured multi-choice)",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "am-author",
+      "files": "^skills/automate-me/SKILL\\.md$",
+      "pattern": "Use Cursor's built-in `create-skill` skill to author the skill\\.",
+      "regex": true,
+      "replacement": "Author the skill per the Authoring a skill playbook.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "am-path",
+      "files": "^skills/automate-me/SKILL\\.md$",
+      "pattern": "- Path: preserve an existing mode skill's category\\.[^\\n]*",
+      "regex": true,
+      "replacement": "- Path: `~/.kiro/crew/skills/<handle>-mode/SKILL.md`. Never write under `pstack-*`.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "am-alone",
+      "files": "^skills/automate-me/SKILL\\.md$",
+      "pattern": "`create-skill` alone",
+      "regex": true,
+      "replacement": "authoring alone",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "how-spawn",
+      "files": "^skills/how/SKILL\\.md$",
+      "pattern": "Spawn one Task subagent with `subagent_type: generalPurpose` and `readonly: true` that explores",
+      "regex": true,
+      "replacement": "Spawn one subagent with `spawn_run` (there is no read-only parameter, so its brief says it must not write) that explores",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "nc-spawn",
+      "files": "^skills/no-comments/SKILL\\.md$",
+      "pattern": "Spawn `Task` with `subagent_type: \"comment-sicko\"`\\.",
+      "regex": true,
+      "replacement": "Spawn `spawn_run` with `agent: \"pstack-comment-sicko\"`.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "in-rev",
+      "files": "^skills/interrogate/SKILL\\.md$",
+      "pattern": "Read the `interrogate reviewers` line in place of `arena runners`\\. Copy the scope's uncommitted changes into each worktree\\. Spawn each adversary as `generalPurpose`\\.",
+      "regex": true,
+      "replacement": "Use the reviewer models the user named, else 3 reviewers on the default model (a single-model panel is weaker, say so). Commit the scope's uncommitted changes to a throwaway branch first, because `isolate: \"worktree\"` starts at HEAD without them. Spawn each adversary with `spawn_run`.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "ar-pick",
+      "files": "^skills/arena/SKILL\\.md$",
+      "pattern": "3\\. Pick the runners from the `arena runners` line[^\\n]*",
+      "regex": true,
+      "replacement": "3. Pick the runners: 2 to 4 helpers on the default model unless the user named models (never pass a slug you have not seen listed, and vary `reasoning_effort` between runners). Spawn more for multiple design directions. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill. Different model families are the point of a panel, so with one default model say that the panel is weaker.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "ar-spawn",
+      "files": "^skills/arena/SKILL\\.md$",
+      "pattern": "Spawn all N subagents in one message with `run_in_background: true`, each with",
+      "regex": true,
+      "replacement": "Spawn all N subagents with one `spawn_run` call (a `tasks` list, `max_turns` set, `isolate: \"worktree\"` when they write files), each with",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "ar-judge",
+      "files": "^skills/arena/SKILL\\.md$",
+      "pattern": "spawn one readonly judge from the `arena cross-judge pool` line[\\s\\S]*?While you read in Phase D,",
+      "regex": true,
+      "replacement": "spawn one judge with `spawn_run` (a different `model` or `backend` from the parent only when the user named one, else the default; its brief says it must not write). While you read in Phase D,",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "sw-model",
+      "files": "^skills/swarm/SKILL\\.md$",
+      "pattern": "3\\. Pick the worker model from the `swarm workers` line[^\\n]*",
+      "regex": true,
+      "replacement": "3. Pick the worker model: leave `model` unset (the default model) unless the user named one, and never pass a slug you have not seen listed. For a model race, name each arm's model up front and use only models the user named. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "sw-spawn",
+      "files": "^skills/swarm/SKILL\\.md$",
+      "pattern": "Spawn all N workers in one message with `subagent_type: generalPurpose`[^\\n]*",
+      "regex": true,
+      "replacement": "Spawn all N workers with one `spawn_run` call (a `tasks` list, `max_turns` set on every task, the step 3 model when one was named, `isolate: \"worktree\"` when workers write files). At most 3 run at once, extra tasks wait. `isolate: \"worktree\"` starts at HEAD without uncommitted changes, so commit work in progress to a throwaway branch first.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "sw-branch",
+      "files": "^skills/swarm/SKILL\\.md$",
+      "pattern": "When a worker must start from a non-default pushed branch, pass `cloud_base_branch`\\.",
+      "regex": true,
+      "replacement": "When a worker must start from another branch, say so in its brief and have it check that branch out.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "cf-statechart",
+      "files": "^skills/create-formal-verification-skill/SKILL\\.md$",
+      "pattern": "tell the next agent to read every result with the pstack \\[`/statechart`\\]\\(\\.\\./statechart/SKILL\\.md\\) skill\\.[^\\n]*",
+      "regex": true,
+      "replacement": "tell the next agent to read the checker's counterexample trace directly. The upstream statechart skill is not available in this port.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "ph-model-state",
+      "files": "^skills/poteto-help/SKILL\\.md$",
+      "pattern": "- No `~/\\.cursor/rules/pstack-models\\.mdc` means[^\\n]*\\n",
+      "regex": true,
+      "replacement": "",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "ph-model-ask",
+      "files": "^skills/poteto-help/SKILL\\.md$",
+      "pattern": "When the model rule is missing and it matters[\\s\\S]*?until they run `/setup-pstack`\\.\\n\\n",
+      "regex": true,
+      "replacement": "",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "ph-setup",
+      "files": "^skills/poteto-help/SKILL\\.md$",
+      "pattern": "(?<=## Get set up\\n)[\\s\\S]*?(?=\\n## Start a task)",
+      "regex": true,
+      "replacement": "\npstack installs as skills named `pstack-*` and the agents `pstack-poteto-agent` and `pstack-comment-sicko`. Nothing runs until the user names a skill, for example `/poteto-mode` with a goal and a check that can pass or fail. Kiro Crew has no per-role model setup, so helpers use the default model unless the user or the work item names one. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).\n",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "ph-modes",
+      "files": "^skills/poteto-help/SKILL\\.md$",
+      "pattern": "Whether `/poteto-mode` stays on depends[\\s\\S]*?spawn it with `subagent_type: .poteto-agent.`\\.",
+      "regex": true,
+      "replacement": "Name `/poteto-mode` at the start of each new task. It does not stay on by itself. Say \"new task\" mid-chat to match a fresh playbook. `/poteto-mode` uses `pstack-poteto-agent` through `spawn_run` for the steps its playbooks delegate. Under a Conductor item, the item's acceptance stays the definition of done.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "ph-rows",
+      "files": "^skills/poteto-help/SKILL\\.md$",
+      "pattern": "\\|[^\\n|]*\\|[^\\n|]*\\]\\(\\.\\./(?:make-bot-ui|statechart|ketchup-video|setup-pstack|show-me-your-work)/SKILL\\.md\\) \\|\\n",
+      "regex": true,
+      "replacement": "",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "ph-notin",
+      "files": "^skills/poteto-help/SKILL\\.md$",
+      "pattern": "- `/deslop`, `control-cli`, and `control-ui` ship in the `cursor-team-kit` plugin\\.\\n- `/loop` and `/create-skill` are Cursor built-ins\\.",
+      "regex": true,
+      "replacement": "- Cursor's deslop, control-ui, control-cli, loop and create-skill features are not available in Kiro Crew. Use **unslop**, the app's own CLI, the Conductor's loop and the Authoring a skill playbook instead.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "ph-t1",
+      "files": "^skills/poteto-help/SKILL\\.md$",
+      "pattern": "\\| The mode stopped applying after a few turns \\|[^\\n]*",
+      "regex": true,
+      "replacement": "| The mode stopped applying after a few turns | Name `/poteto-mode` at the start of each task. |",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "ph-t2",
+      "files": "^skills/poteto-help/SKILL\\.md$",
+      "pattern": "\\| A new model choice had no effect \\|[^\\n]*\\n",
+      "regex": true,
+      "replacement": "",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "ph-t3",
+      "files": "^skills/poteto-help/SKILL\\.md$",
+      "pattern": "\\| A skill didn't load on its own \\|[^\\n]*",
+      "regex": true,
+      "replacement": "| A skill didn't load on its own | Name it, or let `/poteto-mode` run it. Kiro Crew may also list pstack skills in its index, so a skill can load without being named. |",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "ph-t4",
+      "files": "^skills/poteto-help/SKILL\\.md$",
+      "pattern": "\\| An overnight run moved but finished nothing \\|[^\\n]*",
+      "regex": true,
+      "replacement": "| An overnight run moved but finished nothing | Write done as a check that can pass or fail, and let the Conductor own the loop. |",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "ph-babysit",
+      "files": "^skills/poteto-help/SKILL\\.md$",
+      "pattern": ", a phrase such as \"babysit this pr\" can start Cursor's own skill for the same job instead\\.",
+      "regex": true,
+      "replacement": ", a phrase such as \"babysit this pr\" may not select the Babysit playbook.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "ph-plan",
+      "files": "^skills/poteto-help/SKILL\\.md$",
+      "pattern": "pstack has no planning skill\\. Cursor's Plan Mode works alongside it\\.",
+      "regex": true,
+      "replacement": "pstack has no planning skill.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "ph-pr-loop",
+      "files": "^skills/poteto-help/references/prompting\\.md$",
+      "pattern": "and give `/loop` that predicate\\.",
+      "regex": true,
+      "replacement": "and state that predicate in the item's acceptance.",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "ph-rec-loop",
+      "files": "^skills/poteto-help/references/recipes\\.md$",
+      "pattern": " /loop until done\\.",
+      "regex": true,
+      "replacement": "",
+      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
+      "status": "active"
+    },
+    {
+      "id": "g-docs-link",
+      "files": "^skills/(poteto-mode|poteto-help|figure-it-out|automate-me|swarm|arena|interrogate|how|recall|ketchup|no-comments|create-verification-skill|maintain-verification-skill|create-formal-verification-skill|maintain-formal-verification-skill|reflect|no-prose)/.*\\.md$",
+      "pattern": "\\]\\(\\.\\./\\.\\./([^)]+)\\)",
+      "regex": true,
+      "replacement": "](https://github.com/cursor/plugins/blob/main/pstack/$1)",
+      "rationale": "Upstream README and guide pages are not installed; link to the public copy.",
+      "status": "active"
+    },
+    {
+      "id": "g-skill-link",
+      "files": "^(skills/(poteto-mode|poteto-help|figure-it-out|automate-me|swarm|arena|interrogate|how|recall|ketchup|no-comments|create-verification-skill|maintain-verification-skill|create-formal-verification-skill|maintain-formal-verification-skill|reflect|no-prose)/.*\\.md|agents/[^/]+\\.md)$",
+      "pattern": "\\]\\(\\.\\./(?!pstack-)([a-z][a-z0-9-]*)/",
+      "regex": true,
+      "replacement": "](../pstack-$1/",
+      "rationale": "Installed skill directories carry the pstack- prefix.",
+      "status": "active"
+    },
+    {
+      "id": "g-bold-skill",
+      "files": "^(skills/(poteto-mode|poteto-help|figure-it-out|automate-me|swarm|arena|interrogate|how|recall|ketchup|no-comments|create-verification-skill|maintain-verification-skill|create-formal-verification-skill|maintain-formal-verification-skill|reflect|no-prose)/.*\\.md|agents/[^/]+\\.md)$",
+      "pattern": "\\*\\*(poteto-mode|poteto-help|figure-it-out|automate-me|swarm|arena|interrogate|how|why|teach|recall|ketchup|no-comments|create-verification-skill|maintain-verification-skill|create-formal-verification-skill|maintain-formal-verification-skill|reflect|no-prose|show-me-your-work|bro|in-your-own-words|sharpen|reframe|unslop|technical-writing|architect|tdd|blast-radius|benchmark-checklist|correct|typescript-best-practices)\\*\\*",
+      "regex": true,
+      "replacement": "**pstack-$1**",
+      "rationale": "Skill references use the installed name (matrix 2.1).",
+      "status": "active"
+    },
+    {
+      "id": "g-slash-skill",
+      "files": "^(skills/(poteto-mode|poteto-help|figure-it-out|automate-me|swarm|arena|interrogate|how|recall|ketchup|no-comments|create-verification-skill|maintain-verification-skill|create-formal-verification-skill|maintain-formal-verification-skill|reflect|no-prose)/.*\\.md|agents/[^/]+\\.md)$",
+      "pattern": "(?<![\\w/.<>)-])/(poteto-mode|poteto-help|figure-it-out|automate-me|swarm|arena|interrogate|how|why|teach|recall|ketchup|no-comments|create-verification-skill|maintain-verification-skill|create-formal-verification-skill|maintain-formal-verification-skill|reflect|no-prose|show-me-your-work|bro|in-your-own-words|sharpen|reframe|unslop|technical-writing|architect|tdd|blast-radius|benchmark-checklist|correct|typescript-best-practices)(?![\\w/.-])",
+      "regex": true,
+      "replacement": "pstack-$1",
+      "rationale": "Cursor slash commands have no verified Kiro Crew mapping; name the installed skill instead (matrix 2.1).",
+      "status": "active"
+    },
+    {
+      "id": "g-principle",
+      "files": "^(skills/(poteto-mode|poteto-help|figure-it-out|automate-me|swarm|arena|interrogate|how|recall|ketchup|no-comments|create-verification-skill|maintain-verification-skill|create-formal-verification-skill|maintain-formal-verification-skill|reflect|no-prose)/.*\\.md|agents/[^/]+\\.md)$",
+      "pattern": "(?<![\\w-])(principle-[a-z]+(?:-[a-z]+)*)(?![\\w<-])",
+      "regex": true,
+      "replacement": "pstack-$1",
+      "rationale": "Principle skills are installed as pstack-principle-<name>.",
+      "status": "active"
+    },
+    {
+      "id": "g-principle-tpl",
+      "files": "^(skills/(poteto-mode|poteto-help|figure-it-out|automate-me|swarm|arena|interrogate|how|recall|ketchup|no-comments|create-verification-skill|maintain-verification-skill|create-formal-verification-skill|maintain-formal-verification-skill|reflect|no-prose)/.*\\.md|agents/[^/]+\\.md)$",
+      "pattern": "the \\*\\*principle-<title>\\*\\* skill, with the title in kebab case",
+      "regex": true,
+      "replacement": "the installed skill named `pstack-` + `principle-` + the title in kebab case",
+      "rationale": "Template text names the installed prefix.",
+      "status": "active"
+    },
+    {
+      "id": "g-proj-skills",
+      "files": "^(skills/(poteto-mode|poteto-help|figure-it-out|automate-me|swarm|arena|interrogate|how|recall|ketchup|no-comments|create-verification-skill|maintain-verification-skill|create-formal-verification-skill|maintain-formal-verification-skill|reflect|no-prose)/.*\\.md|agents/[^/]+\\.md)$",
+      "pattern": "\\.cursor/skills/",
+      "regex": true,
+      "replacement": ".kiro/skills/",
+      "rationale": "Project skill folder in Kiro (unverified path, noted in the handoff).",
+      "status": "active"
+    },
+    {
+      "id": "g-rules-dir",
+      "files": "^(skills/(poteto-mode|poteto-help|figure-it-out|automate-me|swarm|arena|interrogate|how|recall|ketchup|no-comments|create-verification-skill|maintain-verification-skill|create-formal-verification-skill|maintain-formal-verification-skill|reflect|no-prose)/.*\\.md|agents/[^/]+\\.md)$",
+      "pattern": "\\.cursor/rules/",
+      "regex": true,
+      "replacement": ".kiro/steering/",
+      "rationale": "Closest Kiro folder for always-on project rules (unverified path).",
+      "status": "active"
+    },
+    {
+      "id": "g-bugbot",
+      "files": "^(skills/(poteto-mode|poteto-help|figure-it-out|automate-me|swarm|arena|interrogate|how|recall|ketchup|no-comments|create-verification-skill|maintain-verification-skill|create-formal-verification-skill|maintain-formal-verification-skill|reflect|no-prose)/.*\\.md|agents/[^/]+\\.md)$",
+      "pattern": "Bugbot",
+      "regex": true,
+      "replacement": "review-bot",
+      "rationale": "Cursor review bot name (denylist).",
+      "status": "active"
     }
   ]
 }

@@ -13,7 +13,9 @@ Port-authored files (adapter-owned text, not from upstream):
 
 | Owner file | Operation | Target |
 |---|---|---|
-| none yet | | |
+| `adapter/append/runtime.md` | append | `skills/poteto-mode/SKILL.md` |
+| `adapter/port-only/user-rules.md` | port-only | `skills/pstack-user-rules/SKILL.md` |
+| `adapter/port-only/worker-contract.md` | port-only | `skills/pstack-worker-contract/SKILL.md` |
 
 The installed copy of the license and a short notice is under `generated/licenses/`.
 

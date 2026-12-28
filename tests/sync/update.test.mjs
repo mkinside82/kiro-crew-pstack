@@ -98,7 +98,7 @@ test("committed generated/ agrees with release.json, the lock, the license and t
 test("committed skills have flat name/description frontmatter, prefixed name and marker", () => {
   for (const d of readdirSync(path.join(repo, "generated/skills"))) {
     const t = readFileSync(path.join(repo, "generated/skills", d, "SKILL.md"), "utf8");
-    const m = /^---\n([\s\S]*?)\n---\n<!-- generated-by: kiro-crew-pstack \S+ from cursor\/plugins@[0-9a-f]{12}, do not edit -->\n/.exec(t);
+    const m = /^---\n([\s\S]*?)\n---\n<!-- generated-by: kiro-crew-pstack \S+ from (?:cursor\/plugins@[0-9a-f]{12}|port-only), do not edit -->\n/.exec(t);
     assert.ok(m, `${d}: header`);
     const lines = m[1].split("\n");
     assert.deepEqual(lines.map((l) => l.split(":")[0]), ["name", "description"], d);

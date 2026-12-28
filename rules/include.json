@@ -230,123 +230,141 @@
       "reason": "Matrix 4.3: prose skill with no Cursor mechanism, classed C1"
     },
     {
-      "path": "skills/poteto-mode/**",
+      "path": "skills/poteto-mode/SKILL.md",
       "class": "C3",
-      "action": "defer",
+      "action": "generate",
+      "reason": "router skill, worker contract split, 22 playbooks (4 provisional C1) need rules+append+split (matrix P1)"
+    },
+    {
+      "path": "skills/poteto-mode/worker.md",
+      "class": "C3",
+      "action": "generate",
+      "reason": "router skill, worker contract split, 22 playbooks (4 provisional C1) need rules+append+split (matrix P1)"
+    },
+    {
+      "path": "skills/poteto-mode/playbooks/**",
+      "class": "C3",
+      "action": "generate",
+      "reason": "router skill, worker contract split, 22 playbooks (4 provisional C1) need rules+append+split (matrix P1)"
+    },
+    {
+      "path": "skills/poteto-mode/references/**",
+      "class": "C3",
+      "action": "generate",
       "reason": "router skill, worker contract split, 22 playbooks (4 provisional C1) need rules+append+split (matrix P1)"
     },
     {
       "path": "skills/poteto-help/**",
       "class": "C3",
-      "action": "defer",
+      "action": "generate",
       "reason": "recipes with cloud agents become unavailable; needs substitutions"
     },
     {
       "path": "skills/setup-pstack/**",
       "class": "C4",
       "action": "defer",
-      "reason": "port-only rewrite: Crew setup writes the port model data file"
+      "reason": "port-only rewrite: Crew setup writes the port model data file (MVP-B: not generated; see SYNC_REPORT)"
     },
     {
       "path": "skills/figure-it-out/**",
       "class": "C3",
-      "action": "defer",
+      "action": "generate",
       "reason": "Task/model wording needs substitutions"
     },
     {
       "path": "skills/automate-me/**",
       "class": "C3+C2",
-      "action": "defer",
+      "action": "generate",
       "reason": "transcript source maps to Crew chat-history tools"
     },
     {
       "path": "skills/swarm/**",
       "class": "C3+C2",
-      "action": "defer",
+      "action": "generate",
       "reason": "parallel execution maps to spawn_run (matrix P2)"
     },
     {
       "path": "skills/arena/**",
       "class": "C3",
-      "action": "defer",
+      "action": "generate",
       "reason": "cloud runners map to worktree isolation; cross-judge (matrix P3)"
     },
     {
       "path": "skills/interrogate/**",
       "class": "C3+C4",
-      "action": "defer",
+      "action": "generate",
       "reason": "adversarial review panel (matrix P4)"
     },
     {
       "path": "skills/how/**",
       "class": "C3",
-      "action": "defer",
+      "action": "generate",
       "reason": "one subagent mention; matrix lists C3"
     },
     {
       "path": "skills/recall/**",
       "class": "C3+C2",
-      "action": "defer",
+      "action": "generate",
       "reason": "chat-history tools"
     },
     {
       "path": "skills/ketchup/**",
       "class": "C3",
-      "action": "defer",
+      "action": "generate",
       "reason": "chat-history source"
     },
     {
       "path": "skills/no-comments/**",
       "class": "C3",
-      "action": "defer",
+      "action": "generate",
       "reason": "spawns comment-sicko (matrix P4)"
     },
     {
       "path": "skills/create-verification-skill/**",
       "class": "C3",
-      "action": "defer",
+      "action": "generate",
       "reason": "output location becomes .kiro/skills"
     },
     {
       "path": "skills/maintain-verification-skill/**",
       "class": "C3",
-      "action": "defer",
+      "action": "generate",
       "reason": "parallel readers via P2"
     },
     {
       "path": "skills/create-formal-verification-skill/**",
       "class": "C3",
-      "action": "defer",
+      "action": "generate",
       "reason": "needs appended note: statechart not shipped"
     },
     {
       "path": "skills/maintain-formal-verification-skill/**",
       "class": "C3",
-      "action": "defer",
+      "action": "generate",
       "reason": "needs appended note: statechart not shipped"
     },
     {
       "path": "skills/reflect/**",
       "class": "C3+C2",
-      "action": "defer",
+      "action": "generate",
       "reason": "matrix P6"
     },
     {
       "path": "skills/no-prose/**",
       "class": "C3",
-      "action": "defer",
+      "action": "generate",
       "reason": "3 Cursor-token hits need substitutions"
     },
     {
       "path": "skills/show-me-your-work/**",
       "class": "C3",
       "action": "defer",
-      "reason": "log.sh step rewritten by rule; scripts C5-deferred"
+      "reason": "log.sh step rewritten by rule; scripts C5-deferred (MVP-B: not generated; see SYNC_REPORT)"
     },
     {
       "path": "agents/**",
       "class": "C3",
-      "action": "defer",
+      "action": "generate",
       "reason": "poteto-agent and comment-sicko agent JSON need the adapter agent template (ADR-0007)"
     }
   ]

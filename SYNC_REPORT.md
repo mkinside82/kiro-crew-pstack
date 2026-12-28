@@ -3,69 +3,51 @@
 - Upstream: cursor/plugins@3f7f415a493a0d5d42c8a178469f0146e8e7f6a1 (pstack 0.15.51)
 - Last commit touching pstack/: aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb
 - Release: 0.1.0-dev, adapter 1
-- Generated files: 41 (skills: 38); classes generated: C1 only
-- Not generated yet: 51 upstream files in 20 entries; excluded: 552 files
+- Generated files: 91 (skills: 55); classes generated: C1, C3, C3+C2, C3+C4
+- Not generated yet: 3 upstream files in 2 entries; excluded: 552 files
 
 ## Generated changes (vs generated/ on disk before this run)
 
-### Added (42)
-- `licenses/LICENSE-upstream-pstack`
-- `licenses/NOTICE.md`
-- `release.json`
-- `skills/pstack-architect/SKILL.md`
-- `skills/pstack-benchmark-checklist/SKILL.md`
-- `skills/pstack-blast-radius/SKILL.md`
-- `skills/pstack-bro/SKILL.md`
-- `skills/pstack-correct/SKILL.md`
-- `skills/pstack-in-your-own-words/SKILL.md`
-- `skills/pstack-principle-attack-the-premise/SKILL.md`
-- `skills/pstack-principle-boundary-discipline/SKILL.md`
-- `skills/pstack-principle-build-the-lever/SKILL.md`
-- `skills/pstack-principle-encode-lessons-in-structure/SKILL.md`
-- `skills/pstack-principle-exhaust-the-design-space/SKILL.md`
-- `skills/pstack-principle-experience-first/SKILL.md`
-- `skills/pstack-principle-explain-the-number/SKILL.md`
-- `skills/pstack-principle-fix-root-causes/SKILL.md`
-- `skills/pstack-principle-foundational-thinking/SKILL.md`
-- `skills/pstack-principle-guard-the-context-window/SKILL.md`
-- `skills/pstack-principle-laziness-protocol/SKILL.md`
-- `skills/pstack-principle-make-operations-idempotent/SKILL.md`
-- `skills/pstack-principle-migrate-callers-then-delete-legacy-apis/SKILL.md`
-- `skills/pstack-principle-minimize-reader-load/SKILL.md`
-- `skills/pstack-principle-model-the-domain/SKILL.md`
-- `skills/pstack-principle-never-block-on-the-human/SKILL.md`
-- `skills/pstack-principle-outcome-oriented-execution/SKILL.md`
-- `skills/pstack-principle-prove-it-works/SKILL.md`
-- `skills/pstack-principle-redesign-from-first-principles/SKILL.md`
-- `skills/pstack-principle-separate-before-serializing-shared-state/SKILL.md`
-- `skills/pstack-principle-sequence-verifiable-units/SKILL.md`
-- `skills/pstack-principle-subtract-before-you-add/SKILL.md`
-- `skills/pstack-principle-test-behavior-not-implementation/SKILL.md`
-- `skills/pstack-principle-type-system-discipline/SKILL.md`
-- `skills/pstack-reframe/SKILL.md`
-- `skills/pstack-sharpen/SKILL.md`
-- `skills/pstack-tdd/SKILL.md`
-- `skills/pstack-teach/SKILL.md`
-- `skills/pstack-technical-writing/SKILL.md`
-- `skills/pstack-typescript-best-practices/SKILL.md`
-- `skills/pstack-typescript-best-practices/references/patterns.md`
-- `skills/pstack-unslop/SKILL.md`
-- `skills/pstack-why/SKILL.md`
-
-### Changed (0)
+### Added (0)
 - none
+
+### Changed (2)
+- `release.json`
+- `skills/pstack-poteto-help/SKILL.md`
 
 ### Removed (0)
 - none
 
+## Composed and overridden files
+
+| File | Owner | Upstream source |
+|---|---|---|
+| `skills/pstack-poteto-mode/SKILL.md` | append | `skills/poteto-mode/SKILL.md` |
+| `skills/pstack-worker-contract/SKILL.md` | port-only | none |
+| `skills/pstack-user-rules/SKILL.md` | port-only | none |
+
 ## Generated skills
 
 - pstack-architect
+- pstack-arena
+- pstack-automate-me
 - pstack-benchmark-checklist
 - pstack-blast-radius
 - pstack-bro
 - pstack-correct
+- pstack-create-formal-verification-skill
+- pstack-create-verification-skill
+- pstack-figure-it-out
+- pstack-how
 - pstack-in-your-own-words
+- pstack-interrogate
+- pstack-ketchup
+- pstack-maintain-formal-verification-skill
+- pstack-maintain-verification-skill
+- pstack-no-comments
+- pstack-no-prose
+- pstack-poteto-help
+- pstack-poteto-mode
 - pstack-principle-attack-the-premise
 - pstack-principle-boundary-discipline
 - pstack-principle-build-the-lever
@@ -90,8 +72,11 @@
 - pstack-principle-subtract-before-you-add
 - pstack-principle-test-behavior-not-implementation
 - pstack-principle-type-system-discipline
+- pstack-recall
+- pstack-reflect
 - pstack-reframe
 - pstack-sharpen
+- pstack-swarm
 - pstack-tdd
 - pstack-teach
 - pstack-technical-writing
@@ -105,26 +90,8 @@ These upstream components need compose rules, overrides or port-authored files t
 
 | Class | Upstream path | Files | Reason |
 |---|---|---:|---|
-| C3+C2 | `skills/automate-me/**` | 1 | transcript source maps to Crew chat-history tools |
-| C3+C2 | `skills/recall/**` | 1 | chat-history tools |
-| C3+C2 | `skills/reflect/**` | 1 | matrix P6 |
-| C3+C2 | `skills/swarm/**` | 1 | parallel execution maps to spawn_run (matrix P2) |
-| C3+C4 | `skills/interrogate/**` | 1 | adversarial review panel (matrix P4) |
-| C3 | `agents/**` | 2 | poteto-agent and comment-sicko agent JSON need the adapter agent template (ADR-0007) |
-| C3 | `skills/arena/**` | 1 | cloud runners map to worktree isolation; cross-judge (matrix P3) |
-| C3 | `skills/create-formal-verification-skill/**` | 1 | needs appended note: statechart not shipped |
-| C3 | `skills/create-verification-skill/**` | 4 | output location becomes .kiro/skills |
-| C3 | `skills/figure-it-out/**` | 1 | Task/model wording needs substitutions |
-| C3 | `skills/how/**` | 1 | one subagent mention; matrix lists C3 |
-| C3 | `skills/ketchup/**` | 1 | chat-history source |
-| C3 | `skills/maintain-formal-verification-skill/**` | 1 | needs appended note: statechart not shipped |
-| C3 | `skills/maintain-verification-skill/**` | 1 | parallel readers via P2 |
-| C3 | `skills/no-comments/**` | 1 | spawns comment-sicko (matrix P4) |
-| C3 | `skills/no-prose/**` | 1 | 3 Cursor-token hits need substitutions |
-| C3 | `skills/poteto-help/**` | 3 | recipes with cloud agents become unavailable; needs substitutions |
-| C3 | `skills/poteto-mode/**` | 25 | router skill, worker contract split, 22 playbooks (4 provisional C1) need rules+append+split (matrix P1) |
-| C3 | `skills/show-me-your-work/**` | 2 | log.sh step rewritten by rule; scripts C5-deferred |
-| C4 | `skills/setup-pstack/**` | 1 | port-only rewrite: Crew setup writes the port model data file |
+| C3 | `skills/show-me-your-work/**` | 2 | log.sh step rewritten by rule; scripts C5-deferred (MVP-B: not generated; see SYNC_REPORT) |
+| C4 | `skills/setup-pstack/**` | 1 | port-only rewrite: Crew setup writes the port model data file (MVP-B: not generated; see SYNC_REPORT) |
 
 ## Excluded (matrix C5, ADR-0006)
 
@@ -148,17 +115,93 @@ These upstream components need compose rules, overrides or port-authored files t
 
 | Rule | Matches |
 |---|---:|
-| c1-slash-use-for | 6 |
+| c1-slash-use-for | 15 |
 | c1-link-prefix | 1 |
 | c1-principle-bold-ref | 5 |
-| c1-skill-bold-ref | 4 |
+| c1-skill-bold-ref | 12 |
 | c1-skill-code-ref | 19 |
 | c1-why-desc-how | 1 |
+| p-subagents-block | 1 |
+| p-kickoff | 1 |
+| p-deslop | 1 |
+| p-control | 1 |
+| p-babysit | 1 |
+| p-todolist | 1 |
+| p-todolist-open | 3 |
+| p-todolist-word | 1 |
+| p-task-spawn | 1 |
+| a-desc | 1 |
+| a-path | 1 |
+| pb-author | 1 |
+| pb-auto-loop | 1 |
+| pb-auto-ask | 1 |
+| pb-ap-owner | 1 |
+| pb-ap-deslop | 1 |
+| pb-ap-ctl | 1 |
+| pb-ap-loop | 1 |
+| pb-ship-cloud | 1 |
+| pb-ship-watch | 1 |
+| pb-bab-watch | 1 |
+| pb-bug-loop | 1 |
+| pb-eval-model | 1 |
+| pb-eval-tr | 1 |
+| pb-pr-deslop | 1 |
+| pb-sp-tr | 1 |
+| pb-vp-loop | 1 |
+| pb-vp-ctl | 1 |
+| pb-wc-audit | 1 |
+| pb-wc-app | 1 |
+| rc-tr | 1 |
+| rc-agent | 1 |
+| rf-dest | 1 |
+| am-cs | 1 |
+| am-find | 1 |
+| am-ask1 | 1 |
+| am-tr | 1 |
+| am-ask2 | 1 |
+| am-author | 1 |
+| am-path | 1 |
+| am-alone | 1 |
+| how-spawn | 1 |
+| nc-spawn | 1 |
+| in-rev | 1 |
+| ar-pick | 1 |
+| ar-spawn | 1 |
+| ar-judge | 1 |
+| sw-model | 1 |
+| sw-spawn | 1 |
+| sw-branch | 1 |
+| cf-statechart | 1 |
+| ph-model-state | 1 |
+| ph-model-ask | 1 |
+| ph-setup | 1 |
+| ph-modes | 1 |
+| ph-rows | 5 |
+| ph-notin | 1 |
+| ph-t1 | 1 |
+| ph-t2 | 1 |
+| ph-t3 | 1 |
+| ph-t4 | 1 |
+| ph-babysit | 1 |
+| ph-plan | 1 |
+| ph-pr-loop | 1 |
+| ph-rec-loop | 1 |
+| g-docs-link | 5 |
+| g-skill-link | 37 |
+| g-bold-skill | 43 |
+| g-slash-skill | 129 |
+| g-principle | 19 |
+| g-principle-tpl | 1 |
+| g-proj-skills | 5 |
+| g-rules-dir | 1 |
+| g-bugbot | 13 |
 
 ## References to skills that are not generated yet
 
-- `skills/pstack-architect/SKILL.md` -> pstack-arena
-- `skills/pstack-blast-radius/SKILL.md` -> pstack-arena, pstack-how
-- `skills/pstack-teach/SKILL.md` -> pstack-how
-- `skills/pstack-why/SKILL.md` -> pstack-how
+- `skills/pstack-figure-it-out/SKILL.md` -> pstack-show-me-your-work
+- `skills/pstack-poteto-help/references/recipes.md` -> pstack-show-me-your-work
+- `skills/pstack-poteto-mode/SKILL.md` -> pstack-show-me-your-work
+- `skills/pstack-poteto-mode/playbooks/autonomous-run.md` -> pstack-show-me-your-work
+- `skills/pstack-poteto-mode/playbooks/autopilot-full.md` -> pstack-show-me-your-work
+- `skills/pstack-poteto-mode/playbooks/hillclimb.md` -> pstack-show-me-your-work
 
