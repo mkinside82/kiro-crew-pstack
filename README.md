@@ -6,7 +6,7 @@
 
 ## Status: MVP, pre-release
 
-Version `0.1.0-dev`. The sync engine, the generated skills and agents, and the installer work on a scratch machine (`npm test`: 192 pass on Node v26). The port has **not** been run in a real Kiro Crew chat. See [Known limitations](#known-limitations).
+Version `0.1.0-dev`. The sync engine, the generated skills and agents, and the installer work on a scratch machine (`npm test`: 192 pass on Node v26). A minimal live check in a real Kiro Crew install passed for delegation to `pstack-poteto-agent` and for two parallel `spawn_run` calls ([result](docs/reviews/live-verification.md)). See [Known limitations](#known-limitations).
 
 ## What you get
 
@@ -41,7 +41,7 @@ Try the whole lifecycle in a temporary folder first: see [installation](docs/ins
 
 Not verified:
 
-- Real Kiro Crew: delegation and parallel runs with `spawn_run`, selecting `pstack-poteto-agent`, and PR polling with `cron_add` / `monitor_*`.
+- Real Kiro Crew: loading Poteto Mode by name, repeated checks that it does not start unnamed (one sample so far), and PR polling with `cron_add` / `monitor_*`.
 - GitHub Actions: sync PR creation (`open-pr`), which runs only when upstream changes.
 - Node 20 (only Node v26 was used).
 - The opt-in description prefix (Crew has no `disable-model-invocation` equivalent), and the `.kiro/skills` project layout.

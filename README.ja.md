@@ -6,7 +6,7 @@
 
 ## 状態: MVP・プレリリース
 
-バージョンは `0.1.0-dev` です。同期エンジン、生成スキルとエージェント、インストーラは検証用の一時環境で動作します(`npm test`: Node v26 で 192 件成功)。実際の Kiro Crew のチャットでの動作は**未検証**です。[既知の制限](#既知の制限)を参照してください。
+バージョンは `0.1.0-dev` です。同期エンジン、生成スキルとエージェント、インストーラは検証用の一時環境で動作します(`npm test`: Node v26 で 192 件成功)。実際の Kiro Crew では、`pstack-poteto-agent` への委譲と2件の並列実行を最小限確認済みです([結果](docs/reviews/live-verification.md)、英語)。[既知の制限](#既知の制限)を参照してください。
 
 ## 含まれるもの
 
@@ -41,7 +41,7 @@ node tools/install.mjs status              # 導入状況の確認
 
 未検証:
 
-- 実際の Kiro Crew: `spawn_run` による委譲と並列実行、`pstack-poteto-agent` の選択、`cron_add` / `monitor_*` による PR の監視。
+- 実際の Kiro Crew: 名前指定での Poteto Mode の読み込み、名前なしで起動しないことの繰り返し確認(1回のみ)、`cron_add` / `monitor_*` による PR の監視。
 - GitHub Actions: 同期 PR の作成(`open-pr`)。上流が変わったときだけ動きます。
 - Node 20(使えたのは Node v26 のみ)。
 - opt-in 接頭辞(Crew に `disable-model-invocation` 相当がない)と、`.kiro/skills` のプロジェクト配置。
