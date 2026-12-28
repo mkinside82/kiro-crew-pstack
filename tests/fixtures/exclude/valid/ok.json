@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "exclude": [
+    {
+      "path": "automations/benny/**",
+      "reason": "Cursor Automations only"
+    }
+  ]
+}

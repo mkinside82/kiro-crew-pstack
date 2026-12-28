@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "overrides": [
+    {
+      "path": "skills/x/SKILL.md",
+      "kind": "policy",
+      "why": "w",
+      "since": "0.1.0",
+      "upstream_status": "diverged"
+    }
+  ]
+}

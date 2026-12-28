@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "overrides": [
+    {
+      "path": "skills/x/SKILL.md",
+      "kind": "hack",
+      "why": "w",
+      "since": "0.1.0",
+      "upstream_status": "diverged",
+      "base_blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ]
+}

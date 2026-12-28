@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "rules": [
+    {
+      "id": "cursor-dir",
+      "files": "^skills/.*\\.md$",
+      "pattern": ".cursor/",
+      "replacement": ".kiro/",
+      "rationale": "Cursor config dir has no Kiro Crew meaning.",
+      "expect": {
+        "min": 1
+      },
+      "status": "draft"
+    }
+  ]
+}

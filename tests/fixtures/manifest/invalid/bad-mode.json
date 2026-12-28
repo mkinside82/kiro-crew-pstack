@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "installer_version": "0.1.0",
+  "release": "0.1.0",
+  "upstream_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "last_pstack_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "scope": "user",
+  "files": {
+    "pstack-how/SKILL.md": {
+      "root": "skills",
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "mode": "444"
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "title": "overrides",
+  "type": "object",
+  "required": [
+    "schema",
+    "overrides"
+  ],
+  "properties": {
+    "schema": {
+      "type": "integer",
+      "const": 1
+    },
+    "overrides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "kind",
+          "why",
+          "since",
+          "upstream_status",
+          "base_blob"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "port-feature",
+              "policy"
+            ]
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1
+          },
+          "since": {
+            "type": "string",
+            "minLength": 1
+          },
+          "upstream_status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "base_blob": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "capabilities": [
+    {
+      "mechanism": "Task",
+      "status": "mapped",
+      "evidence": "V-schema",
+      "note": "agent,tasks"
+    },
+    {
+      "mechanism": "/loop",
+      "status": "unsupported",
+      "evidence": "?"
+    },
+    {
+      "mechanism": "icon",
+      "status": "dropped",
+      "evidence": "D"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "release": "0.1.0",
+  "adapter_version": "1",
+  "min_crew_version": "0.17.0",
+  "upstream": {
+    "repository": "cursor/plugins",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "last_pstack_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "lock_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "files": {
+    "skills/pstack-how/SKILL.md": {
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "size": 3,
+      "owner": "rules",
+      "source": "skills/how/SKILL.md"
+    },
+    "licenses/NOTICE": {
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "size": 3,
+      "owner": "hand"
+    }
+  }
+}

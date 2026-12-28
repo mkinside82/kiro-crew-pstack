@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "tokens": [
+    {
+      "token": ".cursor/",
+      "reason": "Cursor path"
+    },
+    {
+      "token": ".cursor/",
+      "reason": "Cursor path"
+    }
+  ]
+}

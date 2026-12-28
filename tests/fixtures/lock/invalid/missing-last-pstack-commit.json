@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "repository": "cursor/plugins",
+  "path": "pstack",
+  "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "version": "0.15.51",
+  "license": {
+    "spdx": "MIT",
+    "file": "pstack/LICENSE",
+    "blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "files": {
+    "LICENSE": {
+      "blob": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size": 10
+    },
+    "skills/a/SKILL.md": {
+      "blob": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "size": 5
+    }
+  }
+}

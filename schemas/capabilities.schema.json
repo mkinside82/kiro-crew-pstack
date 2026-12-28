@@ -1,0 +1,59 @@
+{
+  "title": "capabilities",
+  "type": "object",
+  "required": [
+    "schema",
+    "capabilities"
+  ],
+  "properties": {
+    "schema": {
+      "type": "integer",
+      "const": 1
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "mechanism",
+          "status",
+          "evidence"
+        ],
+        "properties": {
+          "mechanism": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "native",
+              "mapped",
+              "dropped",
+              "unsupported"
+            ]
+          },
+          "evidence": {
+            "type": "string",
+            "enum": [
+              "V",
+              "V-schema",
+              "D",
+              "?"
+            ]
+          },
+          "kiro": {
+            "type": "string",
+            "minLength": 1
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

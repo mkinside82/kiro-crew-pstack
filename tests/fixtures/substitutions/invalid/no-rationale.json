@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "rules": [
+    {
+      "id": "cursor-dir",
+      "files": "^skills/.*\\.md$",
+      "pattern": ".cursor/",
+      "replacement": ".kiro/",
+      "expect": {
+        "min": 1
+      },
+      "status": "active"
+    }
+  ]
+}

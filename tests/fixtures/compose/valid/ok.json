@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "runtime",
+      "op": "append",
+      "rationale": "r",
+      "owner_file": "adapter/append/runtime.md",
+      "target": "skills/poteto-mode/SKILL.md"
+    },
+    {
+      "id": "worker",
+      "op": "split",
+      "rationale": "r",
+      "owner_file": "adapter/split/worker.json",
+      "source": "skills/poteto-mode/worker.md",
+      "output": "skills/pstack-worker-contract/SKILL.md",
+      "sections": [
+        {
+          "heading": "Worker"
+        },
+        {
+          "start": "<!-- a -->",
+          "end": "<!-- b -->"
+        }
+      ]
+    },
+    {
+      "id": "user-rules",
+      "op": "port-only",
+      "rationale": "r",
+      "owner_file": "adapter/port-only/user-rules.md",
+      "output": "skills/pstack-user-rules/SKILL.md"
+    }
+  ]
+}

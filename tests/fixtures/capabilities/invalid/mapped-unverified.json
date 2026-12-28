@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "capabilities": [
+    {
+      "mechanism": "Task",
+      "status": "mapped",
+      "evidence": "D",
+      "kiro": "spawn_run",
+      "note": "agent,tasks"
+    },
+    {
+      "mechanism": "/loop",
+      "status": "unsupported",
+      "evidence": "?"
+    },
+    {
+      "mechanism": "icon",
+      "status": "dropped",
+      "evidence": "D"
+    }
+  ]
+}

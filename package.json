@@ -1,0 +1,11 @@
+{
+  "name": "kiro-crew-pstack",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "validate": "node tools/validate.mjs"
+  }
+}

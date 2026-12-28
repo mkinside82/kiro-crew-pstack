@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "exclude": [
+    {
+      "path": "../**",
+      "reason": "Cursor Automations only"
+    }
+  ]
+}
