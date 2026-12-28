@@ -105,8 +105,8 @@
       "source": "skills/create-verification-skill/references/feature-map-example/search.md"
     },
     "skills/pstack-figure-it-out/SKILL.md": {
-      "sha256": "1ca5ac5d8bad440d4353fa123a08c7c83284be547f19eb082bb218fc40b40ad9",
-      "size": 4282,
+      "sha256": "d61aa47950b391ce7d6735c9dd8fd74cb41fa1724dbd7d6a169cbc8034210411",
+      "size": 4301,
       "owner": "rules",
       "source": "skills/figure-it-out/SKILL.md"
     },
@@ -159,8 +159,8 @@
       "source": "skills/no-prose/SKILL.md"
     },
     "skills/pstack-poteto-help/SKILL.md": {
-      "sha256": "2ad928dbf779be0345ffe3378ed6224e2f73916fc3ce128e97afd25de4acf19e",
-      "size": 13482,
+      "sha256": "ac20202c3322b4cf6348bdd995cc46e249de2c232b6c29423dc4cdb4693a8bcf",
+      "size": 13472,
       "owner": "rules",
       "source": "skills/poteto-help/SKILL.md"
     },
@@ -171,14 +171,14 @@
       "source": "skills/poteto-help/references/prompting.md"
     },
     "skills/pstack-poteto-help/references/recipes.md": {
-      "sha256": "ca9ba35666e7e3e6756033c4d7b78194e73e1e6b0afff1bcd1bd8ecd6e64db99",
-      "size": 4185,
+      "sha256": "b1b168f966f45cbe38683ef46adf29cb884991ba2fcef3ec7e7c3e959a941b31",
+      "size": 4170,
       "owner": "rules",
       "source": "skills/poteto-help/references/recipes.md"
     },
     "skills/pstack-poteto-mode/SKILL.md": {
-      "sha256": "3994049c6de7bfab8fdc3cf31c5700b4893a4dcae507823afed95de37f92c179",
-      "size": 12001,
+      "sha256": "693707c52822f5654824448a50e4dc8eb54e7467602b0c647ee93939ff970eb3",
+      "size": 12045,
       "owner": "append",
       "source": "skills/poteto-mode/SKILL.md"
     },
@@ -189,14 +189,14 @@
       "source": "skills/poteto-mode/playbooks/authoring-a-skill.md"
     },
     "skills/pstack-poteto-mode/playbooks/autonomous-run.md": {
-      "sha256": "07d18d038526392ec009fc41f908b61435ca9e1fd461fad8f929d4a649187e3a",
-      "size": 2212,
+      "sha256": "fe18ffb5b14ba2aab9ad6dc722eedbfdc15215dcbccaebddf00ebb75cdf1ae89",
+      "size": 2231,
       "owner": "rules",
       "source": "skills/poteto-mode/playbooks/autonomous-run.md"
     },
     "skills/pstack-poteto-mode/playbooks/autopilot-full.md": {
-      "sha256": "5fb643329e65fb24c8aa9552ea6ffce924409117307492a05bd3d7d2fa5bfdc5",
-      "size": 7099,
+      "sha256": "208c7686882d7726f7620cfc9b1da040a7790ba537d11b7a690b19ffc917de2e",
+      "size": 7118,
       "owner": "rules",
       "source": "skills/poteto-mode/playbooks/autopilot-full.md"
     },
@@ -213,26 +213,26 @@
       "source": "skills/poteto-mode/playbooks/babysit.md"
     },
     "skills/pstack-poteto-mode/playbooks/bug-fix.md": {
-      "sha256": "79fea8ed4c3178446abb31e053ada5e973233bf5b2b03edc4e85983cb4904e2d",
-      "size": 2443,
+      "sha256": "f2ecedea81f630a4592644a0d2277954392440c3592d0d6233a0a36c335a717c",
+      "size": 2454,
       "owner": "rules",
       "source": "skills/poteto-mode/playbooks/bug-fix.md"
     },
     "skills/pstack-poteto-mode/playbooks/eval.md": {
-      "sha256": "6994a0997e716a2b35e2b900d187086efc140c708d7befe0479a5d5aad58ec94",
-      "size": 4166,
+      "sha256": "50b654d4689d4416d3334ddf7333c2fcc8c870144085aca143397cb2fcb481b3",
+      "size": 4282,
       "owner": "rules",
       "source": "skills/poteto-mode/playbooks/eval.md"
     },
     "skills/pstack-poteto-mode/playbooks/feature.md": {
-      "sha256": "ac47852888b934915d56934703eede0552423b0c3ab391a787a80fd30f3c3c95",
-      "size": 2911,
+      "sha256": "7c9ca9b958dd841e83597cbd30f78a54cbd848bbb4999ccdeadf82f28bbb2e7d",
+      "size": 2903,
       "owner": "rules",
       "source": "skills/poteto-mode/playbooks/feature.md"
     },
     "skills/pstack-poteto-mode/playbooks/hillclimb.md": {
-      "sha256": "34a48f5ca8685da2cf81f79dcc4fcd2ceae379295cb4ba56ddefa0b33eadb5c1",
-      "size": 4577,
+      "sha256": "80ab07a385c181b9f3c91d275b7f0e8a84bd940d80ac90bedd987c43e62bec06",
+      "size": 4586,
       "owner": "rules",
       "source": "skills/poteto-mode/playbooks/hillclimb.md"
     },
@@ -261,26 +261,26 @@
       "source": "skills/poteto-mode/playbooks/pause-safely.md"
     },
     "skills/pstack-poteto-mode/playbooks/perf-issue.md": {
-      "sha256": "55ef152e37437deb25dbfeaa505e125a66003a0be53c2692ebf796983f8da8b5",
-      "size": 1643,
+      "sha256": "4d984f31615b2b7f897ce41b504e9465df8c5e67a876a3a563fb10e293dfcc7f",
+      "size": 1642,
       "owner": "rules",
       "source": "skills/poteto-mode/playbooks/perf-issue.md"
     },
     "skills/pstack-poteto-mode/playbooks/prototype.md": {
-      "sha256": "429dea28880787423ebec5c069c1e18363e03c38f00b9b2a26bff0d16ce5e763",
-      "size": 2258,
+      "sha256": "67716a6e5d055ca31d56d0fad140e6e37a9c3f400a3e53749392ffc0e26822ca",
+      "size": 2277,
       "owner": "rules",
       "source": "skills/poteto-mode/playbooks/prototype.md"
     },
     "skills/pstack-poteto-mode/playbooks/refactoring.md": {
-      "sha256": "577635903dd4ab248e6cb89f2e3b71a9aabf86115ab676a2a68fe415573fd61d",
-      "size": 3410,
+      "sha256": "a8b5a9ff1411163543b6d743eb1283c1a1b7fd3069f64b353564828df51a9c2a",
+      "size": 3398,
       "owner": "rules",
       "source": "skills/poteto-mode/playbooks/refactoring.md"
     },
     "skills/pstack-poteto-mode/playbooks/runtime-forensics.md": {
-      "sha256": "162dadff1c705e0d54db55846ded6c78d4bd75a31c1ae8ca5296d4185eda1a6c",
-      "size": 1384,
+      "sha256": "2d2b2b74e8ac577372dd1100273f9389bbb18ad7a3784a9b580f5c4990720dde",
+      "size": 1403,
       "owner": "rules",
       "source": "skills/poteto-mode/playbooks/runtime-forensics.md"
     },

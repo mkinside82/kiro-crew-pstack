@@ -4,38 +4,51 @@
 
 > **Unofficial, independent port.** This project is not affiliated with, endorsed by, or sponsored by Cursor, Kiro, or the author of the upstream project. It is a separate work that adapts [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT, by Lauren Tan) for [Kiro Crew](https://kiro.dev/docs/crew). A reference implementation for another runtime, [chhoumann/orca-pstack](https://github.com/chhoumann/orca-pstack) (MIT), informed the design; no code from it is copied here. See [NOTICE.md](NOTICE.md) for attribution.
 
-## Status: experimental, pre-release
+## Status: MVP, pre-release
 
-Version `0.1.0-dev`. The tooling works on a scratch machine, but nothing here has been verified on a real Kiro Crew install. Do not use it as a production harness.
+Version `0.1.0-dev`. The sync engine, the generated skills and agents, and the installer work on a scratch machine (`npm test`: 192 pass on Node v26). The port has **not** been run in a real Kiro Crew chat. See [Known limitations](#known-limitations).
 
-| Area | State |
-|---|---|
-| Sync engine (pin, fetch, classify, transform, generate) | Implemented, 120 unit tests pass (Node v26 locally) |
-| Generated skills | 38 skills (24 `pstack-principle-*` plus 14 others), committed under `generated/` |
-| Installer (install, update, status, doctor, uninstall, pin, rollback, prune) | Implemented, tested against temporary directories and a fake `kirocrew` binary |
-| Poteto Mode itself (`poteto-mode` skill, playbooks, worker contract) | **Not implemented.** Planned; see [known limitations](docs/known-limitations.md) |
-| Port agents (`pstack-*.json`) | **Not implemented** |
-| Install into a real Kiro Crew | **Not verified** |
-| Run on Node 20 | **Not verified** (only Node v26 was available) |
-| GitHub Actions workflows | Written, linted locally, **never run on GitHub** |
+## What you get
 
-## What it does
+- 57 `pstack-*` skills under `generated/skills/`: Poteto Mode (`pstack-poteto-mode`, 22 playbooks, worker contract), the principle skills and the other upstream skills listed in the [compatibility matrix](docs/compatibility-matrix.md).
+- 2 agents under `generated/agents/`: `pstack-poteto-agent` and `pstack-comment-sicko`. Neither pins a model.
+- Port-authored runtime text appended to `pstack-poteto-mode`: the Kiro Crew Conductor is the root orchestrator. Poteto Mode picks one playbook per task in one session and delegates with `spawn_run` (at most 3 helpers at once, depth 1, `max_turns` on every call). It runs no second orchestration layer. All helpers use the default model; another model only when you name one.
 
-1. Pins an upstream commit of `cursor/plugins` in `upstream/lock.json` (full SHA plus per-file blob hashes).
-2. Applies fixed text rules (`rules/`, `adapter/`) to produce Kiro Crew skills in `generated/`. No LLM is used; upstream content is treated as untrusted data and is never executed.
-3. Installs the result under a `pstack-` prefix, tracked by a manifest, never overwriting files it does not own, with backups and rollback.
+## Quick start
 
-## Quick start (from a clone)
-
-Requires Node.js 20 or newer and, for `sync`, the GitHub CLI (`gh`).
+Requires Node.js 20 or newer (only Node v26 has been run) and a Kiro Crew home directory.
 
 ```sh
-npm test                                  # unit tests
-npm run validate                          # schema checks on data files
-node tools/install.mjs install --dry-run  # show what an install would do
+git clone https://github.com/mkinside82/kiro-crew-pstack.git
+cd kiro-crew-pstack
+node tools/install.mjs install --dry-run   # show what would change; writes nothing
+node tools/install.mjs install             # install pstack-* skills and agents
+node tools/install.mjs status              # check the install
 ```
 
-See [installation](docs/installation.md) for the real install and the status of that path.
+Use it by naming it in a Kiro Crew chat, for example: `Use pstack-poteto-mode to fix this bug`. Poteto Mode starts only when named (there is no `disable-model-invocation` equivalent; generated descriptions carry an opt-in prefix, untested). The Conductor stays the root; Poteto Mode delegates to `pstack-poteto-agent` with `spawn_run`.
+
+Try the whole lifecycle in a temporary folder first: see [installation](docs/installation.md).
+
+## Updates and upstream tracking
+
+- `upstream/lock.json` pins one upstream commit of `cursor/plugins` (full SHA plus per-file blob hashes).
+- `.github/workflows/upstream-watch.yml` runs daily and reports when upstream is ahead of the lock. `.github/workflows/sync.yml` runs weekly (and on demand), regenerates `generated/` with fixed rules (no LLM), validates it, and opens a pull request for human review. It never merges automatically. An unexpected upstream change stops the run instead of writing files.
+- To update an install after merging a sync PR: `git pull`, then `node tools/install.mjs update`. `pin` and `rollback` are available.
+- Both workflows have never run on GitHub; the same sync was run locally against fake upstream commits. Repository settings the owner must apply: [docs/repo-settings.md](docs/repo-settings.md).
+
+## Known limitations
+
+Not verified:
+
+- Real Kiro Crew: delegation and parallel runs with `spawn_run`, selecting `pstack-poteto-agent`, and PR polling with `cron_add` / `monitor_*`.
+- GitHub Actions: no workflow has run on GitHub.
+- Node 20 (only Node v26 was used).
+- The opt-in description prefix (Crew has no `disable-model-invocation` equivalent), and the `.kiro/skills` project layout.
+
+Not supported: `show-me-your-work` and `setup-pstack` are not ported (playbooks point to a plain log file instead); per-role models, Cursor cloud agents, Automations and Cursor built-in skills are removed; Windows.
+
+Details: [docs/known-limitations.md](docs/known-limitations.md).
 
 ## Documentation
 

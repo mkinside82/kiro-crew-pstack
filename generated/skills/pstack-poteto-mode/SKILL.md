@@ -24,7 +24,7 @@ The remaining triggers live only here:
 - A number you measured → **pstack-benchmark-checklist**.
 - PR status → the **Babysit** playbook, not a generic PR skill. Landing a green stack → the **Shipping** playbook.
 - Bot review comments → judge each on its merits.
-- Long or unattended work → **pstack-show-me-your-work**.
+- Long or unattended work → keep a plain decision log file (no show-me-your-work skill in this port).
 
 ## Principles
 

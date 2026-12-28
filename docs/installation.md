@@ -2,7 +2,7 @@
 
 > Unofficial, independent port. Not affiliated with Cursor, Kiro, or the upstream author. Japanese: [docs/ja/installation.md](ja/installation.md).
 
-**Status: unverified on a real Kiro Crew.** The installer is tested only against temporary directories and a fake `kirocrew` binary. Nothing has touched a real `~/.kiro`. Whether a live Crew chat can select an installed `pstack-*` agent is open (and no port agents exist yet; see [known limitations](known-limitations.md)).
+**Status: unverified on a real Kiro Crew.** The installer is tested only against temporary directories and a fake `kirocrew` binary. Nothing has touched a real `~/.kiro`. Whether a live Crew chat can select an installed `pstack-*` agent is open (see [known limitations](known-limitations.md)).
 
 ## Requirements
 
@@ -52,7 +52,7 @@ node tools/install.mjs uninstall --prefix /tmp/kcp-try
 ## Where files go
 
 - Skills: `<crew-home>/skills/pstack-*/`. Crew home is `--crew-home`, else `KIROCREW_HOME`, else `~/.kiro/crew`.
-- Agents (none generated yet): `~/.kiro/agents/pstack-*.json`.
+- Agents (`pstack-poteto-agent`, `pstack-comment-sicko`): `~/.kiro/agents/pstack-*.json`.
 - Licenses: `skills/pstack-licenses/` (a plain directory without `SKILL.md`).
 - State: `${XDG_DATA_HOME:-~/.local/share}/kiro-crew-pstack/` holding `manifest.json`, `release.json`, `backups/`, `staging/` and `user-overrides/README.md`.
 - `--project <dir>` installs into `<dir>/.kiro/skills` and `<dir>/.kiro/agents` instead.

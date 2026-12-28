@@ -55,7 +55,7 @@ The default answer is `pstack-poteto-mode`, which runs most of the others when i
 | Know what a small diff could break outside itself | [`pstack-blast-radius`](../pstack-blast-radius/SKILL.md) |
 | Settle types and module shape before code that crosses a function boundary | [`pstack-architect`](../pstack-architect/SKILL.md) |
 | Get several attempts at one brief, merged into the best one | [`pstack-arena`](../pstack-arena/SKILL.md) |
-| Run parallel checks over slices, or race workers, as cloud agents | [`pstack-swarm`](../pstack-swarm/SKILL.md) |
+| Run parallel checks over slices, or race workers, as parallel helpers | [`pstack-swarm`](../pstack-swarm/SKILL.md) |
 | Have different models review a diff and try to break it | [`pstack-interrogate`](../pstack-interrogate/SKILL.md) |
 | Fix a bug test-first when a cheap local test exists | [`pstack-tdd`](../pstack-tdd/SKILL.md) |
 | Apply TypeScript rules to `.ts` or `.tsx` work | [`pstack-typescript-best-practices`](../pstack-typescript-best-practices/SKILL.md) |
@@ -116,7 +116,7 @@ Principles are one-rule skills that `pstack-poteto-mode` reads and cites in its 
 | A question got treated as the next step of the last task | Say "new task", or say the turn doesn't need the mode. |
 | Runs cost more than expected | See the cost paragraph under Get set up. |
 | A skill didn't load on its own | Name it, or let `pstack-poteto-mode` run it. Kiro Crew may also list pstack skills in its index, so a skill can load without being named. |
-| Parallel agents overwrote each other | Give each agent its own worktree, or run them as cloud agents, which each get their own machine. |
+| Parallel agents overwrote each other | Give each agent its own worktree, or start each helper with `isolate: "worktree"`. |
 | An overnight run moved but finished nothing | Write done as a check that can pass or fail, and let the Conductor own the loop. |
 | The reply claims success from a green build | Ask for the real command, flow, stored value, or profile. That's the prove-it-works principle. |
 

@@ -719,6 +719,87 @@
       "replacement": "review-bot",
       "rationale": "Cursor review bot name (denylist).",
       "status": "active"
+    },
+    {
+      "id": "f1-role-model",
+      "files": "^skills/poteto-mode/playbooks/[^/]+\\.md$",
+      "pattern": " using your configured [a-z-]+ model \\(default `[^`]+`\\)",
+      "regex": true,
+      "replacement": " using the default model (another model only if the user names one)",
+      "rationale": "Cursor per-role model slugs do not exist in Kiro Crew; consistent with runtime.md (no per-role model files).",
+      "status": "active"
+    },
+    {
+      "id": "f1-control-skill",
+      "files": "^skills/poteto-mode/playbooks/[^/]+\\.md$",
+      "pattern": " via the (?:matching )?control skill",
+      "regex": true,
+      "replacement": " with a browser tool or the app's own CLI",
+      "rationale": "pstack ships no control skill (SKILL.md).",
+      "status": "active"
+    },
+    {
+      "id": "f1-other-vendor",
+      "files": "^skills/poteto-mode/playbooks/eval\\.md$",
+      "pattern": "from a vendor other than yours",
+      "regex": true,
+      "replacement": "from a second model family only if the user names one (otherwise the default model)",
+      "rationale": "Second model family only when the user names one.",
+      "status": "active"
+    },
+    {
+      "id": "f1-diff-models",
+      "files": "^skills/poteto-mode/playbooks/eval\\.md$",
+      "pattern": "candidates\\*\\* on different models",
+      "regex": true,
+      "replacement": "candidates** on the default model (a different model per candidate only if the user names them)",
+      "rationale": "Per-candidate models only when the user names them.",
+      "status": "active"
+    },
+    {
+      "id": "f1-cloud-swarm",
+      "files": "^skills/poteto-help/SKILL\\.md$",
+      "pattern": "or race workers, as cloud agents",
+      "regex": true,
+      "replacement": "or race workers, as parallel helpers",
+      "rationale": "Cursor cloud agents are not available in Crew.",
+      "status": "active"
+    },
+    {
+      "id": "f1-cloud-isolation",
+      "files": "^skills/poteto-help/SKILL\\.md$",
+      "pattern": "or run them as cloud agents, which each get their own machine",
+      "regex": true,
+      "replacement": "or start each helper with `isolate: \"worktree\"`",
+      "rationale": "Cursor cloud agents are not available in Crew.",
+      "status": "active"
+    },
+    {
+      "id": "f2-smyw-skill",
+      "files": "^skills/.*\\.md$",
+      "pattern": "(?:via|per) the \\*\\*pstack-show-me-your-work\\*\\* skill",
+      "regex": true,
+      "replacement": "in a plain log file (no show-me-your-work skill in this port)",
+      "rationale": "show-me-your-work is not ported (MVP).",
+      "status": "active"
+    },
+    {
+      "id": "f2-smyw-route",
+      "files": "^skills/poteto-mode/SKILL\\.md$",
+      "pattern": "→ \\*\\*pstack-show-me-your-work\\*\\*\\.",
+      "regex": true,
+      "replacement": "→ keep a plain decision log file (no show-me-your-work skill in this port).",
+      "rationale": "show-me-your-work is not ported (MVP).",
+      "status": "active"
+    },
+    {
+      "id": "f2-smyw-recipe",
+      "files": "^skills/poteto-help/references/recipes\\.md$",
+      "pattern": "`pstack-show-me-your-work catch me up on what you did last night\\.` Read its Attention section first\\.",
+      "regex": true,
+      "replacement": "`catch me up on what you did last night.` Read the decision log first, if one exists.",
+      "rationale": "show-me-your-work is not ported (MVP).",
+      "status": "active"
     }
   ]
 }

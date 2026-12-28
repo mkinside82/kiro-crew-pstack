@@ -4,38 +4,51 @@
 
 > **非公式の独立した移植です。** 本プロジェクトは Cursor、Kiro、上流プロジェクトの作者とは無関係で、提携・推奨・後援を受けていません。[pstack](https://github.com/cursor/plugins/tree/main/pstack)(MIT、Lauren Tan 作)を [Kiro Crew](https://kiro.dev/docs/crew) 向けに適応した別の成果物です。別ランタイム向けの参考実装 [chhoumann/orca-pstack](https://github.com/chhoumann/orca-pstack)(MIT)を設計の参考にしましたが、そのコードはコピーしていません。帰属表示は [NOTICE.md](NOTICE.md) を参照してください。
 
-## 状態: 実験的・プレリリース
+## 状態: MVP・プレリリース
 
-バージョンは `0.1.0-dev` です。ツール類は検証用の一時環境で動作しますが、実際の Kiro Crew へのインストールは未検証です。本番環境では使わないでください。
+バージョンは `0.1.0-dev` です。同期エンジン、生成スキルとエージェント、インストーラは検証用の一時環境で動作します(`npm test`: Node v26 で 192 件成功)。実際の Kiro Crew のチャットでの動作は**未検証**です。[既知の制限](#既知の制限)を参照してください。
 
-| 領域 | 状態 |
-|---|---|
-| 同期エンジン(固定・取得・分類・変換・生成) | 実装済み。単体テスト 120 件が成功(ローカルは Node v26) |
-| 生成済みスキル | 38 個(`pstack-principle-*` 24 個とその他 14 個)。`generated/` にコミット済み |
-| インストーラ(install, update, status, doctor, uninstall, pin, rollback, prune) | 実装済み。一時ディレクトリと偽の `kirocrew` で試験 |
-| Poteto Mode 本体(`poteto-mode` スキル、プレイブック、worker 契約) | **未実装**(計画中)。[既知の制限](docs/ja/known-limitations.md)参照 |
-| 移植側エージェント(`pstack-*.json`) | **未実装** |
-| 実際の Kiro Crew へのインストール | **未検証** |
-| Node 20 での実行 | **未検証**(利用できたのは Node v26 のみ) |
-| GitHub Actions ワークフロー | 作成済み・ローカルで lint 済み。**GitHub 上では一度も実行していません** |
+## 含まれるもの
 
-## 何をするか
+- `generated/skills/` に `pstack-*` スキル 57 個: Poteto Mode(`pstack-poteto-mode`、プレイブック 22 本、worker 契約)、principle スキル、その他の上流スキル([互換性マトリクス](docs/compatibility-matrix.md)参照)。
+- `generated/agents/` にエージェント 2 つ: `pstack-poteto-agent` と `pstack-comment-sicko`。どちらもモデルを固定しません。
+- `pstack-poteto-mode` に追記した移植側のランタイム文: ルートのオーケストレータは Kiro Crew の Conductor です。Poteto Mode は 1 セッションで 1 タスクにつき 1 つのプレイブックを選び、`spawn_run` で委譲します(同時最大 3、深さ 1、`spawn_run` ごとに `max_turns`)。第二のオーケストレーション層は持ちません。ヘルパーは既定モデルを使い、別モデルは利用者が指名した場合のみです。
 
-1. `cursor/plugins` の上流コミットを `upstream/lock.json` に固定します(完全な SHA とファイルごとの blob ハッシュ)。
-2. 固定ルール(`rules/`、`adapter/`)でテキストを変換し、Kiro Crew 用スキルを `generated/` に生成します。LLM は使わず、上流の内容は信頼できないデータとして扱い、実行しません。
-3. 結果を `pstack-` 接頭辞付きでインストールします。マニフェストで管理し、自分のものではないファイルは上書きせず、バックアップとロールバックがあります。
+## クイックスタート
 
-## クイックスタート(クローンから)
-
-Node.js 20 以上が必要です。`sync` には GitHub CLI(`gh`)も必要です。
+Node.js 20 以上(実行確認は Node v26 のみ)と Kiro Crew のホームディレクトリが必要です。
 
 ```sh
-npm test                                  # 単体テスト
-npm run validate                          # データファイルのスキーマ検査
-node tools/install.mjs install --dry-run  # インストール内容の確認(書き込みなし)
+git clone https://github.com/mkinside82/kiro-crew-pstack.git
+cd kiro-crew-pstack
+node tools/install.mjs install --dry-run   # 変更内容の確認(書き込みなし)
+node tools/install.mjs install             # pstack-* のスキルとエージェントを導入
+node tools/install.mjs status              # 導入状況の確認
 ```
 
-実際のインストール手順と検証状況は[インストール](docs/ja/installation.md)を参照してください。
+使うときは Kiro Crew のチャットで名前を指定します。例: `pstack-poteto-mode でこのバグを直して`。Poteto Mode は名前を指定したときだけ起動する想定です(`disable-model-invocation` 相当がないため、生成した description に opt-in の接頭辞を付けていますが、効果は未検証です)。ルートは Conductor のままで、Poteto Mode は `spawn_run` で `pstack-poteto-agent` に委譲します。
+
+先に一時フォルダで一連の流れを試す方法は[インストール](docs/ja/installation.md)を参照してください。
+
+## 更新と上流への追従
+
+- `upstream/lock.json` が `cursor/plugins` の上流コミットを 1 つ固定します(完全な SHA とファイルごとの blob ハッシュ)。
+- `.github/workflows/upstream-watch.yml` が毎日実行され、上流がロックより進んでいれば報告します。`.github/workflows/sync.yml` は毎週(と手動で)実行され、固定ルール(LLM なし)で `generated/` を再生成して検証し、人が確認するためのプルリクエストを作ります。自動マージはしません。想定外の上流変更があると、ファイルを書かずに停止します。
+- 同期 PR をマージした後の更新は、`git pull` のあと `node tools/install.mjs update` です。`pin` と `rollback` も使えます。
+- どちらのワークフローも GitHub 上では一度も実行していません。同じ同期処理は、偽の上流コミットに対してローカルで実行済みです。オーナーが行うリポジトリ設定は [docs/repo-settings.md](docs/repo-settings.md)(英語)にあります。
+
+## 既知の制限
+
+未検証:
+
+- 実際の Kiro Crew: `spawn_run` による委譲と並列実行、`pstack-poteto-agent` の選択、`cron_add` / `monitor_*` による PR の監視。
+- GitHub Actions: どのワークフローも GitHub 上で実行していません。
+- Node 20(使えたのは Node v26 のみ)。
+- opt-in 接頭辞(Crew に `disable-model-invocation` 相当がない)と、`.kiro/skills` のプロジェクト配置。
+
+未対応: `show-me-your-work` と `setup-pstack` は移植していません(プレイブックは代わりに通常のログファイルを案内します)。モデルの役割別指定、Cursor のクラウドエージェント、Automations、Cursor 組み込みスキルは除去しました。Windows も対象外です。
+
+詳細: [docs/ja/known-limitations.md](docs/ja/known-limitations.md)
 
 ## ドキュメント
 

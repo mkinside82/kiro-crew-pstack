@@ -8,7 +8,7 @@ const gen = path.join(import.meta.dirname, "../../generated");
 const read = (p) => readFileSync(path.join(gen, p), "utf8");
 const skills = readdirSync(path.join(gen, "skills"));
 const agents = readdirSync(path.join(gen, "agents")).map((f) => f.replace(/\.json$/, ""));
-const KNOWN_NOT_GENERATED = new Set(["pstack-show-me-your-work", "pstack-setup-pstack"]);
+const KNOWN_NOT_GENERATED = new Set(["pstack-setup-pstack"]);
 
 function walk(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
@@ -68,4 +68,9 @@ test("skill index with all skills fits the Crew budget (name + description cut a
     total += `- **${d}**: ${desc.length > 300 ? `${desc.slice(0, 297)}...` : desc} → \`/x/.kiro/crew/skills/${d}/SKILL.md\`\n`.length;
   }
   assert.ok(total < 24750, `index rows total ${total}`);
+});
+
+test("no Cursor-only model slugs or unavailable-feature instructions remain in generated text", () => {
+  const re = /claude-opus-5-5|configured [a-z-]+ model|vendor other than yours|via the (matching )?control skill|run them as cloud agents/;
+  for (const f of walk(path.join(gen, "skills"))) assert.doesNotMatch(readFileSync(f, "utf8"), re, f);
 });
