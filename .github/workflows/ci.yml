@@ -1,0 +1,44 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Flip to "1" once tools/generate.mjs and tools/sync.mjs are on main.
+      REQUIRE_TOOLS: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Node version
+        run: |
+          node --version
+          node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 20 ? 0 : 1)'
+      - name: Unit tests
+        run: npm test
+      - name: Validate data files
+        run: npm run validate
+      - name: Generated artifacts match sources (generate --check)
+        run: .github/scripts/run-tool.sh generate --check
+      - name: Lock and generated agree at current pin (sync --dry-run)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/run-tool.sh sync --dry-run
+      - name: Lint (package script if present, workflow policy)
+        run: |
+          npm run --if-present lint
+          .github/scripts/lint-workflows.sh
+      - name: Path rule (generated/ needs a source change)
+        env:
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: .github/scripts/check-generated-path-rule.sh

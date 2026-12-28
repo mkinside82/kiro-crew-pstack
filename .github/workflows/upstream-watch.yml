@@ -7,18 +7,46 @@ permissions:
   contents: read
 concurrency:
   group: upstream-watch
+  # Report only; a newer run supersedes an older one (ADR-0013 rule 7, review m3).
   cancel-in-progress: true
 jobs:
   inspect:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Read latest upstream Pstack commit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare latest upstream Pstack commit with the lock
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          sha=$(gh api 'repos/cursor/plugins/commits?path=pstack&per_page=1' --jq '.[0].sha')
-          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
-          printf 'Latest upstream Pstack commit: %s\n' "$sha" >> "$GITHUB_STEP_SUMMARY"
-          printf 'Monitoring only; no code was downloaded or executed.\n' >> "$GITHUB_STEP_SUMMARY"
+          lock=$(jq -r '.last_pstack_commit' upstream/lock.json)
+          repo=$(jq -r '.repository' upstream/lock.json)
+          [[ "$lock" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$repo" == "cursor/plugins" ]]
+          commits=$(gh api "repos/$repo/commits?path=pstack&per_page=100" --jq '[.[].sha]')
+          latest=$(jq -r '.[0]' <<<"$commits")
+          [[ "$latest" =~ ^[0-9a-f]{40}$ ]]
+          idx=$(jq -r --arg l "$lock" 'index($l) // -1' <<<"$commits")
+          {
+            echo "## Upstream Pstack watch"
+            echo
+            echo "- Lock (last_pstack_commit): \`$lock\`"
+            echo "- Upstream latest touching pstack/: \`$latest\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$latest" == "$lock" ]]; then
+            echo "- Status: **up to date**" >> "$GITHUB_STEP_SUMMARY"
+          elif [[ "$idx" -ge 0 ]]; then
+            echo "- Status: **behind by $idx commit(s) touching pstack/**" >> "$GITHUB_STEP_SUMMARY"
+            echo "- Changed paths (from compare, capped at 300 files by the API):" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            gh api "repos/$repo/compare/$lock...$latest" --jq '.files[].filename | select(startswith("pstack/"))' \
+              | head -n 200 | tr -cd '[:print:]\n' >> "$GITHUB_STEP_SUMMARY" || true
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            echo "Run the **Sync** workflow to prepare a PR." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- Status: **lock commit not in the latest 100 pstack commits** (more than 100 behind, or upstream history was rewritten). Needs a human look." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "Monitoring only; no upstream code was downloaded or executed." >> "$GITHUB_STEP_SUMMARY"
