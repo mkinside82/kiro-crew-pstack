@@ -11,9 +11,22 @@
 ### Added (0)
 - none
 
-### Changed (2)
+### Changed (15)
 - `release.json`
+- `skills/pstack-figure-it-out/SKILL.md`
 - `skills/pstack-poteto-help/SKILL.md`
+- `skills/pstack-poteto-help/references/recipes.md`
+- `skills/pstack-poteto-mode/SKILL.md`
+- `skills/pstack-poteto-mode/playbooks/autonomous-run.md`
+- `skills/pstack-poteto-mode/playbooks/autopilot-full.md`
+- `skills/pstack-poteto-mode/playbooks/bug-fix.md`
+- `skills/pstack-poteto-mode/playbooks/eval.md`
+- `skills/pstack-poteto-mode/playbooks/feature.md`
+- `skills/pstack-poteto-mode/playbooks/hillclimb.md`
+- `skills/pstack-poteto-mode/playbooks/perf-issue.md`
+- `skills/pstack-poteto-mode/playbooks/prototype.md`
+- `skills/pstack-poteto-mode/playbooks/refactoring.md`
+- `skills/pstack-poteto-mode/playbooks/runtime-forensics.md`
 
 ### Removed (0)
 - none
@@ -195,13 +208,17 @@ These upstream components need compose rules, overrides or port-authored files t
 | g-proj-skills | 5 |
 | g-rules-dir | 1 |
 | g-bugbot | 13 |
+| f1-role-model | 5 |
+| f1-control-skill | 4 |
+| f1-other-vendor | 1 |
+| f1-diff-models | 1 |
+| f1-cloud-swarm | 1 |
+| f1-cloud-isolation | 1 |
+| f2-smyw-skill | 4 |
+| f2-smyw-route | 1 |
+| f2-smyw-recipe | 1 |
 
 ## References to skills that are not generated yet
 
-- `skills/pstack-figure-it-out/SKILL.md` -> pstack-show-me-your-work
-- `skills/pstack-poteto-help/references/recipes.md` -> pstack-show-me-your-work
-- `skills/pstack-poteto-mode/SKILL.md` -> pstack-show-me-your-work
-- `skills/pstack-poteto-mode/playbooks/autonomous-run.md` -> pstack-show-me-your-work
-- `skills/pstack-poteto-mode/playbooks/autopilot-full.md` -> pstack-show-me-your-work
-- `skills/pstack-poteto-mode/playbooks/hillclimb.md` -> pstack-show-me-your-work
+- none
 
