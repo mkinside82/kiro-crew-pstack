@@ -26,7 +26,7 @@ node tools/install.mjs install             # install pstack-* skills and agents
 node tools/install.mjs status              # check the install
 ```
 
-Use it by naming it in a Kiro Crew chat, for example: `Use pstack-poteto-mode to fix this bug`. Poteto Mode starts only when named (there is no `disable-model-invocation` equivalent; generated descriptions carry an opt-in prefix, untested). The Conductor stays the root; Poteto Mode delegates to `pstack-poteto-agent` with `spawn_run`.
+Use it by loading it explicitly in a Kiro Crew chat, for example: `$pstack-poteto-mode fix this bug` (naming it in plain words alone did not load it in one test). Poteto Mode starts only when named (there is no `disable-model-invocation` equivalent; generated descriptions carry an opt-in prefix, untested). The Conductor stays the root; Poteto Mode delegates to `pstack-poteto-agent` with `spawn_run`.
 
 Try the whole lifecycle in a temporary folder first: see [installation](docs/installation.md).
 
@@ -41,7 +41,7 @@ Try the whole lifecycle in a temporary folder first: see [installation](docs/ins
 
 Not verified:
 
-- Real Kiro Crew: loading Poteto Mode by name, repeated checks that it does not start unnamed (one sample so far), and PR polling with `cron_add` / `monitor_*`.
+- Real Kiro Crew: naming `pstack-poteto-mode` in a plain request did not load the skill in a `spawn_run` child (one sample); an explicit `$pstack-poteto-mode` load is untested. Unnamed requests did not load it (3 of 3). PR polling with `cron_add` / `monitor_*` is untested. See [live check 2](docs/reviews/live-verification-2.md).
 - GitHub Actions: sync PR creation (`open-pr`), which runs only when upstream changes.
 - Node 20 (only Node v26 was used).
 - The opt-in description prefix (Crew has no `disable-model-invocation` equivalent), and the `.kiro/skills` project layout.

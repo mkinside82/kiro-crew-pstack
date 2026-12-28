@@ -26,7 +26,7 @@ node tools/install.mjs install             # pstack-* のスキルとエージ�
 node tools/install.mjs status              # 導入状況の確認
 ```
 
-使うときは Kiro Crew のチャットで名前を指定します。例: `pstack-poteto-mode でこのバグを直して`。Poteto Mode は名前を指定したときだけ起動する想定です(`disable-model-invocation` 相当がないため、生成した description に opt-in の接頭辞を付けていますが、効果は未検証です)。ルートは Conductor のままで、Poteto Mode は `spawn_run` で `pstack-poteto-agent` に委譲します。
+使うときは Kiro Crew のチャットで明示的に読み込みます。例: `$pstack-poteto-mode このバグを直して`(普通の文で名前を書くだけでは、1回の確認で読み込まれませんでした)。Poteto Mode は名前を指定したときだけ起動する想定です(`disable-model-invocation` 相当がないため、生成した description に opt-in の接頭辞を付けていますが、効果は未検証です)。ルートは Conductor のままで、Poteto Mode は `spawn_run` で `pstack-poteto-agent` に委譲します。
 
 先に一時フォルダで一連の流れを試す方法は[インストール](docs/ja/installation.md)を参照してください。
 
@@ -41,7 +41,7 @@ node tools/install.mjs status              # 導入状況の確認
 
 未検証:
 
-- 実際の Kiro Crew: 名前指定での Poteto Mode の読み込み、名前なしで起動しないことの繰り返し確認(1回のみ)、`cron_add` / `monitor_*` による PR の監視。
+- 実際の Kiro Crew: 普通の文で `pstack-poteto-mode` と書くだけでは、`spawn_run` の子セッションでスキルが読み込まれませんでした(1回)。`$pstack-poteto-mode` での明示的な読み込みは未検証です。名前なしの依頼では読み込まれませんでした(3回中3回)。`cron_add` / `monitor_*` による PR の監視は未検証です。[確認結果2](docs/reviews/live-verification-2.md)(英語)。
 - GitHub Actions: 同期 PR の作成(`open-pr`)。上流が変わったときだけ動きます。
 - Node 20(使えたのは Node v26 のみ)。
 - opt-in 接頭辞(Crew に `disable-model-invocation` 相当がない)と、`.kiro/skills` のプロジェクト配置。
