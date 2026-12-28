@@ -1,6 +1,6 @@
 # Compatibility matrix: upstream pstack to Kiro Crew
 
-Status: draft 1, 2026-12-28. Implementation status of every row: `not-started`.
+Status: draft 2 (R2, 2026-12-28), revised per `docs/reviews/r1-design-review.md`; resolution table in `docs/reviews/r1-resolution.md`. Implementation status of every row: `not-started`.
 
 This matrix covers every file of upstream `cursor/plugins` `pstack/` at commit `3f7f415a493a0d5d42c8a178469f0146e8e7f6a1` (pstack 0.15.51, 643 files, MIT, Lauren Tan). Re-pin before porting; upstream churns quickly.
 
@@ -16,7 +16,21 @@ Inputs: `docs/research/upstream-pstack.md` (U), `docs/research/kiro-crew-native.
 | **C2** | Kiro Crew native replacement. Upstream mechanism is dropped and a native Crew feature does the job. |
 | **C3** | Adapter conversion. Upstream text or code is kept and a deterministic, rule-based rewrite (substitution rule with rationale) maps Cursor names to Kiro Crew names. |
 | **C4** | Kiro Crew specific implementation. New port-authored code or skill text, because nothing upstream or native covers it. |
-| **C5** | Not reproducible now. Dropped or deferred, with the reason recorded. |
+| **C5** | Not reproducible now. Dropped, or **C5-deferred** (may be shipped later through a reviewed route, ADR-0015), with the reason recorded. |
+
+### 1.1a Owner kinds (suffix in the Class column)
+
+The Class column also names who owns the generated file (ADR-0006, ADR-0001). A class without a suffix means `[rules]`.
+
+| Suffix | Meaning |
+|---|---|
+| `[rules]` | Upstream bytes plus substitution rules and adapter normalization. |
+| `[append]` | Upstream bytes plus an adapter-owned file appended or prepended (`adapter/append/*`). No `base_blob` stop. |
+| `[split]` | New generated skill derived from named upstream sections. |
+| `[port-only]` | No upstream source; owned by `adapter/port-only/*`. |
+| `[override]` | Full hand-authored replacement with `base_blob`; last resort. None is planned. |
+
+This matrix is the source of truth for class and owner. `rules/exclude.json` is checked against it (`tests/matrix-vs-rules`, ADR-0010).
 
 A row may carry two classes (for example `C3+C2`) when parts differ. The first is the dominant one.
 
@@ -25,6 +39,7 @@ A row may carry two classes (for example `C3+C2`) when parts differ. The first i
 | Tag | Meaning |
 |---|---|
 | **[V]** | Verified: seen on disk in K, or present in this worker session's tool list/schema (spawn, cron, monitor, workflow, ask_question, memory, work ledger tools). Presence of a tool is not proof it behaves as the port needs. |
+| **[V-schema]** | Tool and parameter named in a schema text. A mapping may be encoded on this evidence (ADR-0007). Run-time behavior stays [?] or [D]. Where a row below says [V] for a tool or parameter, it means this level only. |
 | **[D]** | Docs only (kiro.dev/docs/crew, as recorded in K). Not exercised. |
 | **[?]** | Unknown. Not found in docs or on disk. Must be tested before relying on it. |
 
@@ -48,7 +63,7 @@ Row-level "Verify" entries name the specific check beyond `V-lint`.
 |---|---|
 | Skills load from `~/.kiro/crew/skills/<name>/SKILL.md`; on-demand index by default, optional `triggers`/`always` frontmatter; startup index budget 24,750 chars; always-on body read up to 24,750 bytes. | [D] + frontmatter keys [V] (K 2.2) |
 | Agents are JSON in `~/.kiro/agents/` with keys `name, description, model, tools, allowedTools, resources, includeMcpJson, hooks, prompt, mcpServers, permissions`; `kirocrew agent validate` exists (0.13.0+). | keys [V]; validate command [D] (K 2.8) |
-| `kirocrew*` names are owned by Crew and rewritten by it. Same-name user skills are moved to `.superseded`/`.user-backup`. Install under a `pstack-` prefix. | [V] (K 2.8, 3) |
+| `kirocrew*` names are owned by Crew and rewritten by it. Same-name user skills are moved to `.superseded`/`.user-backup`. Install under a `pstack-` prefix. Japanese docs are created in round R4 under `docs/ja/`; this matrix and the ADRs stay English-only. | [V] (K 2.8, 3) |
 | Agent Plugins (and Powers) are not loaded by Crew 0.17.0; a plugin with hooks is invalid. No plugin-style packaging. | [D] (K 2.7) |
 | Subagent tool `spawn_run`: `agent`, `model`, `reasoning_effort`, `backend`, `cwd`, `isolate: "worktree"`, `tasks[]`, `silent`, `max_turns`, `keep`; plus `spawn_continue`, `spawn_status`, `spawn_steer`, `spawn_stop`. Results return as completion events. Concurrency ceiling is configurable (shown as 32 here; the effective cap can be lower). No `readonly` parameter. | [V] tool schema in this session |
 | Conductor: built-in, decomposes goal into work items, one session per item, checks acceptance per item, decides next round. Work items use `work_brief`/`work_report`; `accept_eval` exists. | loop behavior [D]; tools [V] |
@@ -72,11 +87,11 @@ Upstream pins Cursor slugs (`claude-opus-5-5-xhigh-fast`, `gemini-4-neon-xhigh`)
 
 ### 2.3 Denylist for derived files
 
-`Task`, `subagent_type`, `AskQuestion`, `run_in_background`, `readonly`, `environment: "cloud"`, `cloud_base_branch`, `.cursor`, `cursor-team-kit`, `pstack-models.mdc`, `/loop`, `agent-transcripts`, `Bugbot` (outside watch-pr policy), Cursor model slugs. A hit in a derived file fails `V-lint` unless the row is a declared fork (O proposals 2 to 5).
+`Task`, `subagent_type`, `AskQuestion`, `run_in_background`, `readonly`, `environment: "cloud"`, `cloud_base_branch`, `.cursor`, `cursor-team-kit`, `pstack-models.mdc`, `/loop`, `agent-transcripts`, `Bugbot` (outside watch-pr policy), Cursor model slugs. The list is `rules/denylist.json` (single source; this section only describes it). A hit in a derived file fails `V-lint` unless the file has a declared override entry that names the token. This includes `/loop`: there is no "unless mapped" exception (ADR-0006).
 
 ### 2.4 Orchestration boundary (proposal)
 
-See section 5.
+See section 5 (a summary; ADR-0009 is the policy and `adapter/append/runtime.md` is the text).
 
 ## 3. Priority rows (P1 to P7)
 
@@ -88,11 +103,11 @@ These come first. Each is a separate row because the whole port is judged on the
 |---|---|
 | Upstream files | `skills/poteto-mode/SKILL.md` (11,238 bytes), `skills/poteto-mode/worker.md`, `agents/poteto-agent.md`. Playbooks are P1a below. |
 | Function and duties | Main router. Restates goal, matches task to one of 22 playbooks, copies steps into the todo tool, enforces non-negotiable triggers (architect, swarm, arena, interrogate, unslop, no-comments, benchmark-checklist, ...), autonomy rules ("just do it" for reversible work; pause only for force-push to shared branch, deploy, data deletion, outside messages), subagent defaults and model roles, 24-principle index. `worker.md`: every started agent first reads it; no extra gates, PRs ready not draft, body at most 40 lines with fixed headings. `poteto-agent`: background code-writing subagent whose first duty is to read `poteto-mode/SKILL.md`. |
-| Class | **C3** for SKILL.md and worker.md text, **C2** for `poteto-agent` (Crew worker agents), **C4** for activation and the conductor boundary rule. |
-| Port method | Install as `pstack-poteto-mode` plus `pstack-worker-contract` (worker.md body). Substitutions: `Task` to `spawn_run`; todolist tool to an inline checklist in the reply (Crew todo tool unknown [?]); `AskQuestion` is already forbidden for workers and maps to `ask_question` only for the lead; model section replaced by pointer to the model data file; "put this file's absolute path in every poteto-agent prompt" becomes "name the skill `pstack-worker-contract` in the spawn task". `poteto-agent` becomes agent JSON `pstack-poteto-agent` with `model: "auto"`, prompt that loads the worker contract; no `is_background` (Crew spawn runs async by default [D]). Drop `disable-model-invocation` (Crew has no such key [?]); use explicit load by name and optional `triggers`. Section 5 boundary text is inserted as an anchored insert. |
+| Class | `poteto-mode/SKILL.md`: **C3 [rules]+[append]** (runtime and Conductor rule from `adapter/append/runtime.md` appended). `pstack-worker-contract` (from `worker.md`): **C3 [split]** (upstream `worker.md` body, adapter-owned frontmatter, helper-cap text appended). `poteto-agent`: **C2+C3**, agent JSON from the adapter template. Activation: documentation only, no code. |
+| Port method | Install as `pstack-poteto-mode` plus `pstack-worker-contract` (worker.md body). Substitutions: `Task` to `spawn_run` using only the parameters verified by schema text (see P2); todolist tool to an inline checklist in the reply (Crew todo tool unknown [?]); `AskQuestion` is already forbidden for workers and maps to `ask_question` only for the lead; model section replaced by pointer to the model data file; "put this file's absolute path in every poteto-agent prompt" becomes "name the skill `pstack-worker-contract` in the spawn task". `poteto-agent` becomes agent JSON `pstack-poteto-agent` with `model: "auto"`, prompt that loads the worker contract; no `is_background` (Crew spawn runs async by default [D]). `disable-model-invocation` is dropped (no Crew equivalent known [?]) and replaced by the control in ADR-0007: the generated description starts with a neutral opt-in phrase ("Use only when the user names pstack-poteto-mode") and an eval checks that an unrelated prompt does not trigger it (ADR-0010). Entry is by naming the skill. Section 5 boundary text is the `[append]`. The worker contract states a hard cap of 3 concurrent helpers by default (0 if the brief says so), depth 1, and `max_turns` on every spawn (ADR-0009 rule 8). |
 | Kiro Crew counterpart | Skills [V], agents JSON [V], `spawn_run` with `agent` [V], `kirocrew-worker` as the stock worker [V]. |
 | Constraints | (1) No slash command or custom mode known [?]; entry is by naming the skill or by `triggers` (only effective if `skills.max_triggered > 0`, default 0 [D]). (2) Size: 11 KB body fits the always-on limit, but making it always-on competes with Conductor/work-ledger prompts [?]; default on-demand. (3) The `kirocrew-worker` prompt already says to call `work_brief` first; the worker contract must not contradict it (see 5). (4) Cursor "agent mode vs readonly strips MCP" defaults have no equivalent. |
-| Verify | `V-lint`, `V-list`, `V-run`: in a Crew chat, name the skill with a "fix a typo" task and check the first reply restates the goal and that a spawned worker's first action cites the contract. |
+| Verify | `V-lint`, `V-list`, `V-run`: in a Crew chat, name the skill with a "fix a typo" task and check the first reply restates the goal and that a spawned worker's first action cites the contract; a second run with an unrelated prompt must not load the skill (M1); a third checks the helper cap. |
 | Status | not-started |
 | Evidence | Skill/agent formats [V]; activation [?]; todo tool [?] |
 
@@ -106,9 +121,9 @@ Poteto Mode depends on them. See 4.1 for each playbook; priority playbooks are P
 |---|---|
 | Upstream files | `skills/swarm/SKILL.md`; the "Subagents" section of `poteto-mode/SKILL.md`; `feature.md` "throughput checkpoint"; `arena` Phase A isolation. |
 | Function and duties | Spawn all workers in one message with background execution; workers return `PASS`/`ISSUES`/`BLOCKED`; the lead drops results that lack named SHAs/methods and respawns once; a gap is never a pass; each parallel candidate gets its own worktree or `/tmp` path. |
-| Class | **C2** for the mechanism (native `spawn_run`), **C3** for the skill text. |
-| Mapping of Task fields | `run_in_background: true` to default async [V]; `subagent_type: generalPurpose` to `agent: "kirocrew-worker"` (or omit); `poteto-agent` to `pstack-poteto-agent`; `comment-sicko` to `pstack-comment-sicko`; `model` to `model`/`reasoning_effort`/`backend` [V]; `environment: "cloud"` to `isolate: "worktree"` with `cwd` (git repo required) [V schema]; `resume` to `spawn_continue` [V tool] (state kept, unlike upstream's "new agent with pasted result" in the Claude Code map); `file_attachments` to paths in the brief; `readonly: true` has no field, so the brief says "do not edit files" and the lead checks `git status` afterwards (same workaround as upstream's Claude Code map); `cloud_base_branch` to "check out `<b>` first" in the brief. |
-| Constraints | Cap of concurrent subagents is adaptive and may be below the nominal ceiling [V schema text]. Worktree isolation: "detached at HEAD; uncommitted changes are not copied" [V schema], so a swarm over uncommitted work needs a commit or a patch first (upstream's interrogate copies uncommitted changes; see P4). Worktree isolation requires `cwd`. Subagents have "full memory injection" [D]; this can leak user memory into worker prompts, so briefs stay self-contained. If a Conductor is active, nested fan-out by a worker multiplies sessions (see 5). |
+| Class | **C2** for the mechanism (native `spawn_run`), **C3 [rules]** for the skill text. |
+| Mapping of Task fields | Encoded only where tool and parameter are verified by schema text [V-schema]: `agent`, `tasks`, `cwd`, `isolate: "worktree"`, `silent`, `max_turns`, `model`, `reasoning_effort`, `backend`, `keep`, and the tools `spawn_continue`/`spawn_status`/`spawn_steer`/`spawn_stop`. Run-time behavior (async default, return fields, worktree contents) is [?]/[D] and is written as a caveat, not a guarantee. `run_in_background: true` to default async [D]; `subagent_type: generalPurpose` to `agent: "kirocrew-worker"` (or omit); `poteto-agent` to `pstack-poteto-agent`; `comment-sicko` to `pstack-comment-sicko`; `model` to `model`/`reasoning_effort`/`backend` [V]; `environment: "cloud"` to `isolate: "worktree"` with `cwd` (git repo required) [V-schema]; `resume` to `spawn_continue` [V tool] (state kept, unlike upstream's "new agent with pasted result" in the Claude Code map); `file_attachments` to paths in the brief; `readonly: true` has no field, so the brief says "do not edit files" and the lead checks `git status` afterwards (same workaround as upstream's Claude Code map); `cloud_base_branch` to "check out `<b>` first" in the brief. |
+| Constraints | Cap of concurrent subagents is adaptive and may be below the nominal ceiling [V schema text]. Worktree isolation: "detached at HEAD; uncommitted changes are not copied" [V schema], so a swarm over uncommitted work starts with a WIP commit on a throwaway branch made by the lead (prose in the playbook; no helper script, ADR-0003). Upstream's interrogate copies uncommitted changes; see P4. Worktree isolation requires `cwd`. Subagents have "full memory injection" [D]; this can leak user memory into worker prompts, so briefs stay self-contained. If a Conductor is active, nested fan-out by a worker multiplies sessions, so the worker contract fixes a cap of 3 concurrent helpers (default; 0 when the brief says so), depth 1, `max_turns` on every `arena`/`interrogate`/`swarm` spawn, and a stop on any free-tier limit the user named (ADR-0009 rule 8; eval in ADR-0010). |
 | Alternative | `workflow_author`/`workflow_run` for fan-out/judge pipelines [V tools, format ?]. Not adopted in v1: format unknown. |
 | Verify | `V-run`: spawn 3 workers on a tiny partition task, one deliberately omitting the SHA, confirm the lead respawns once and reports a gap. |
 | Status | not-started |
@@ -120,8 +135,8 @@ Poteto Mode depends on them. See 4.1 for each playbook; priority playbooks are P
 |---|---|
 | Upstream files | `playbooks/shipping.md`, `playbooks/autopilot-full.md`, `playbooks/feature.md` (steps), `skills/arena/SKILL.md` (Phase C), swarm verdict. |
 | Function and duties | The lead owns design and verdicts; implementation is delegated; only a verdict from an agent that did not write the code counts; arena uses one read-only cross-judge from a different vendor than the parent; verdict is bound to a head SHA (`git patch-id` compare). |
-| Class | **C3+C2** (text rewrite, native spawn); cross-vendor part **C5** as a guarantee (best effort only). |
-| Port method | Verifier = a fresh `spawn_run` (never `spawn_continue` of the author), brief names the head SHA and the intent. Authorship is checked by session id: the port's text says "the verifier session id must differ from the author's". The Conductor's acceptance evaluator (`accept_eval`, runs after `work_report done`) is a second, native independent check on work items [V tool; semantics D]; it does not replace per-PR verifier verdicts, it sits above them. Cross-judge: pick the first available entry of the model data file whose vendor differs; if none, run a same-vendor judge and state "single vendor" in the verdict. |
+| Class | **C3+C2 [rules]** (text rewrite, native spawn); cross-vendor part **C5** as a guarantee (best effort only). |
+| Port method | Verifier = a fresh `spawn_run` (never `spawn_continue` of the author), brief names the head SHA and the intent. Authorship is checked by session id: the port's text says "the verifier session id must differ from the author's". This is prose only; whether `spawn_run` returns a session id is [?] and is on the spike list (ADR-0010). The Conductor's acceptance evaluator (`accept_eval`, runs after `work_report done`) is a second, native independent check on work items [V tool; semantics D]; it does not replace per-PR verifier verdicts, it sits above them. Cross-judge: pick the first available entry of the model data file whose vendor differs; if none, run a same-vendor judge and state "single vendor" in the verdict. |
 | Constraints | Whether the host exposes a second vendor depends on installed backends (`spawn_run` lists `claude`, `codex` as example backends [V text]; availability [?]). A verifier cannot be made read-only by tool; trust relies on the brief plus a `git status` check. |
 | Verify | `V-run`: author session makes a deliberate bug; verifier session on a different session id must find it; check the report quotes the head SHA. |
 | Status | not-started |
@@ -133,26 +148,26 @@ Poteto Mode depends on them. See 4.1 for each playbook; priority playbooks are P
 |---|---|
 | Upstream files | `skills/interrogate/SKILL.md` (no Cursor tokens, but depends on `arena` Phases A, B, F and on the model list), `agents/comment-sicko.md`, `skills/no-comments/SKILL.md`, `references` in arena. |
 | Function and duties | Adversaries each try to break a diff in their own worktree (uncommitted changes copied); the lead reruns every claimed finding; only reproduced findings survive; reports, never fixes. Default panel is three runners of different models/vendors. `comment-sicko` is a read-only comment reviewer; `no-comments` spawns it and applies accepted findings. |
-| Class | **C3** (interrogate, no-comments, comment-sicko), **C4** for the "copy uncommitted changes into the worktree" helper. |
-| Port method | Rewrite arena Phase A/B/F spawn steps to `spawn_run` with `isolate: "worktree"`. Because Crew worktrees start at HEAD without uncommitted changes [V schema text], add a small port script `pstack-snapshot-diff` (C4) that exports `git diff` + untracked files to a patch and has each adversary apply it first. Panel size comes from the model data file; with one vendor available the panel is N runs of that vendor with different reasoning effort, flagged in the report. `comment-sicko` becomes `pstack-comment-sicko.json` with a prompt that forbids edits; `readonly` is only prompt-enforced, and `permissions.rules` in the agent JSON may restrict writes [V key, semantics ?]. |
+| Class | **C3 [rules]** (interrogate, no-comments); `comment-sicko` agent JSON **C3** from the adapter template. No helper script (the former `pstack-snapshot-diff` is dropped, ADR-0003). |
+| Port method | Rewrite arena Phase A/B/F spawn steps to `spawn_run` with `isolate: "worktree"`. Because Crew worktrees start at HEAD without uncommitted changes [V-schema], the lead first makes a WIP commit on a throwaway branch (prose) so each adversary's worktree contains the change; no script is shipped. Panel size comes from the model data file; with one vendor available the panel is N runs of that vendor with different reasoning effort, flagged in the report. `comment-sicko` becomes `pstack-comment-sicko.json` with a prompt that forbids edits; `readonly` is only prompt-enforced, and `permissions.rules` in the agent JSON may restrict writes [V key, semantics ?]; added to the spike list. |
 | Constraints | Rerun discipline needs the adversary to print exact commands; unchanged. No known hard limits beyond P2. Multi-vendor diversity is the point of the skill, so a single-vendor panel is weaker. |
 | Verify | `V-run`: plant a boundary bug in a fixture repo with an uncommitted change; panel must find and the lead must rerun it; a bogus finding must be dropped. |
 | Status | not-started |
 | Evidence | spawn/worktree [V schema]; permissions semantics [?]; vendor availability [?] |
 
-### P5. Autopilot (`autopilot-full`, `autopilot-stack`)
+### P5. Autopilot (`autopilot-full`, `autopilot-stack`): prose only
 
 | Field | Content |
 |---|---|
 | Upstream files | `playbooks/autopilot-full.md`, `playbooks/autopilot-stack.md`, with `shipping.md`, `autonomous-run.md`, `swarm`. |
-| Function and duties | One owner per PR, in parallel off trunk. Each owner builds, opens a PR early, runs deslop and no-comments, rebases, proves on the real artifact, babysits to green, merges only after a swarm verdict at the code-ready head. Root layer arms `/loop 1h` to audit stuck owners. `-stack` stops at "verified" without merge and stacks PRs only when one builds on another. Each owner is a Cursor cloud agent. Forge-enforced approvals are never bypassed. |
-| Class | **C4** (a Crew-specific local autopilot) with **C3** text; the cloud-agent part is **C5**. |
-| Port method | Re-express as: Conductor is the root layer; each PR is a work item with acceptance "PR at verified head with green checks"; owner = a worker session in its own branch/worktree (Crew bots get a `crew/` branch prefix [D]; `spawn_run isolate: worktree` [V]). The hourly audit is the Conductor's own monitoring loop [D] plus a `cron_add` job for PR status (P7). Merge step stays gated by the per-PR verifier (P3) and by forge approvals. `--force-with-lease` on the owner's own branch stays. Cursor-cloud-only steps (VM can die, `environment: cloud`) are dropped with a note, as upstream itself says for non-cloud runs. Start default: `autopilot-stack` (stops at verified). `autopilot-full` merge needs an explicit per-run user go because this repo's security policy forbids `git push` from the Crew sandbox (user memory: push is done by the user in their terminal [V from memory record]); until that policy changes, the port can verify but not publish. |
-| Kiro Crew counterpart | Conductor [D], work ledger tools [V], `spawn_run`, `cron_add`, `monitor_*` [V tools]. |
-| Constraints | (1) No cloud VM workers. (2) Sandbox may block push and `gh` writes; actual permissions are per-install [?]. (3) A worker cannot start a Conductor round by itself; reporting is through `work_report` [V]. (4) Long-run durability across Crew restarts: Conductor loop "survives tab close" [D], not verified across app restart [?]. |
-| Verify | `V-run` on a throwaway GitHub repo with 2 independent trivial PRs: Conductor creates two items, both reach "verified", nothing merges; then a forge approval required case must stay unmerged. |
+| Function and duties | One owner per PR, in parallel off trunk. Each owner builds, opens a PR early, runs deslop and no-comments, rebases, proves on the real artifact, babysits to green, merges only after a swarm verdict at the code-ready head. Root layer arms `/loop 1h` to audit stuck owners. `-stack` stops at "verified" without merge. Each owner is a Cursor cloud agent. Forge-enforced approvals are never bypassed. |
+| Class | **C3 [rules]+[append]**, prose only. The cloud-agent part is **C5**. No code, no workflow, no cron job is encoded for autopilot, `autonomous-run`, or `babysit` drive mode (ADR-0009 rule 1). |
+| Port method | The playbook text tells the lead: "Ask the Conductor to create one work item per PR, with this acceptance template: PR at verified head, checks green, verifier verdict at that head SHA, nothing merged unless the user approved." The acceptance template is a documentation snippet in the playbook, not a mechanism. Hourly audit, loop and merge gating are the Conductor's own responsibilities [D]; the playbook does not arm a second loop. PR status polling is P7 (prose). Cursor-cloud-only steps are dropped with a visible note. `autopilot-stack` is the default text; `autopilot-full` merge text needs an explicit per-run user go. Because this project's policy forbids pushing from the Crew sandbox, the port can verify but not publish; the playbook says so. |
+| Kiro Crew counterpart | Conductor [D]; `work_report` and work-item tools [V] (workers cannot create items, only the Conductor can). |
+| Constraints | (1) No cloud VM workers. (2) Sandbox may block push and `gh` writes [?]. (3) Durability across Crew restarts is [?]. (4) Whether the Conductor honors an acceptance template written by a skill is [?]. |
+| Verify | `V-lint` (denylist; no `cron_add`/`spawn_run` sequence encoded). `V-run` (manual, with a Conductor): ask for two PR items and check that the Conductor's items carry the template; nothing merges. |
 | Status | not-started |
-| Evidence | Conductor [D]; tools [V]; cloud agents [C5 by absence] |
+| Evidence | Conductor behavior [D]; everything else prose |
 
 ### P6. Reflect (`reflect`, plus `correct`, `no-prose`, `automate-me`, `show-me-your-work` log)
 
@@ -160,25 +175,25 @@ Poteto Mode depends on them. See 4.1 for each playbook; priority playbooks are P
 |---|---|
 | Upstream files | `skills/reflect/SKILL.md` (and, as related, `skills/correct`, `skills/no-prose`, `skills/automate-me`, `skills/show-me-your-work`). |
 | Function and duties | Explicit-only. Reads the whole transcript, keeps learnings that will hold in six months, routes each to an existing skill the session used, presents Accepted/Rejected/Backlog, waits for approval, then edits. Never edits skills under the plugin cache; edits a copy under `.cursor/skills/` or `~/.cursor/skills/`. Never opens a PR or pushes. |
-| Class | **C3+C2**. |
-| Port method | Transcript source: this chat's history via `get_chat_session`/`search_chat_history` [V tools; returned format ?], not a jsonl path. Approval step: `ask_question` [V]. Where learnings go: (a) Crew lessons via `learn_add` for user preferences [V tool; native, preferred for cross-session rules], (b) an edit to a pstack skill, applied to a user override copy, not to the manifest-tracked file: `~/.kiro/crew/skills/pstack-<name>.user/` is proposed so the installer's hash check (K option A) never sees the file as user-edited [inference; collision rules need a test]. Crew's own `skills.auto_create_from_sessions`/`auto_refine_on_deviation` and pending-approval queue [V config keys] overlap; the port skill must say "leave Crew auto-refine alone". |
+| Class | **C3+C2 [rules]**, plus `pstack-user-rules` **[port-only]** (ADR-0011). |
+| Port method | Transcript source: this chat's history via `get_chat_session`/`search_chat_history` [V tools; returned format ?], not a jsonl path. Approval step: `ask_question` [V]. Where learnings go: (a) Crew lessons via `learn_add` for user preferences [V tool; native, preferred for cross-session rules], (b) a user rule written to the single user-override directory `<state>/user-overrides/` (outside Crew-managed directories), which the manifest-owned `pstack-user-rules` skill tells the agent to read in addition to the pstack skills (ADR-0011). `reflect` never edits installed `pstack-*` files and never creates a second skill directory; the rejected `pstack-<name>.user/` idea would add duplicate names or descriptions to the Crew index. Crew's own `skills.auto_create_from_sessions`/`auto_refine_on_deviation` and pending-approval queue [V config keys] overlap; the port skill must say "leave Crew auto-refine alone"; whether Crew rewrites or archives installed skills is a spike item and the installer reports it (ADR-0011). |
 | Constraints | Crew memory writes may be consolidated or capped (lessons max 50 [D]), so rules that must survive go into a skill edit, not only a lesson. Upstream's rule "never edit the plugin copy" maps to the manifest rule. `agent-transcripts` path text is dropped. |
-| Verify | `V-run`: give a session one correction; run reflect; confirm no file changed before approval, then exactly one `learn_add` or one override-file edit after approval. |
+| Verify | `V-run`: give a session one correction; run reflect; confirm no file changed before approval, then exactly one `learn_add` or one file in `user-overrides/` after approval, and no change under `pstack-*` skill directories. |
 | Status | not-started |
-| Evidence | tools [V]; transcript format [?]; override-dir behavior [inference] |
+| Evidence | tools [V]; transcript format [?]; `pstack-user-rules` reading the directory [?] until tested |
 
-### P7. PR monitoring (`watch-pr`, `babysit`, `shipping`, `opening-a-pr`, `bugbot-triage`)
+### P7. PR monitoring (`babysit`, `shipping`, `opening-a-pr`, `bugbot-triage`; `watch-pr` deferred)
 
 | Field | Content |
 |---|---|
-| Upstream files | `skills/poteto-mode/scripts/watch-pr/` (12 files: `watch-pr`, `cli.ts`, `github.ts`, `policy.ts`, `render.ts`, `types.ts`, `types.compile.ts`, `tsconfig.json`, 4 test/helper files), `scripts/bootstrap.ts`, `scripts/package.json`, `scripts/bun.lock`, `playbooks/babysit.md`, `playbooks/shipping.md`, `playbooks/opening-a-pr.md`, `references/bugbot-triage.md`. |
-| Function and duties | `watch-pr`: GitHub-only status watcher over `gh` (`--status-only`, `--queued-stack --stack-prs`): merge state, CI rollups, review threads, bot reviewers as automations. `bootstrap.ts`: one-time `bun install --frozen-lockfile` keyed by hash. `babysit`: modes `drive`/`threads-only`/`check`; order conflicts, threads, CI; never rebase/retarget/force-push; one fresh build for a flake; reply via `gh api` JSON payload, never shell built from comment text; owner approval is a wait. `shipping`: per-PR verifier, land verified run bottom-up, `patch-id` compare, read PR back after merge. `bugbot-triage`: Bugbot comment triage. |
-| Class | **C1** for `watch-pr` + `bootstrap.ts` + `package.json` + `bun.lock` (runs on Bun + `gh`, no Cursor API; the policy list matches author names containing "bugbot", which is data); **C3** for `babysit`, `shipping`, `opening-a-pr` text (`/loop`, `origin pr`, `cursor-team-kit`, Task); **C3** for `bugbot-triage` (rename scope to "review-bot comments"; Cursor Bugbot may be absent). |
-| Kiro Crew counterpart | Wake-up: `cron_add` (job runs `watch-pr --status-only`, notify on change) or `monitor_start`/`monitor_watch` [V tools; exact semantics ?]; `/loop` has no 1:1 equivalent. Notifications: `send_notification` [V tool]. Runtime: `bun` and `gh` present on this host [V]; elsewhere [?]. |
-| Constraints | (1) Bun is a new runtime dependency on the user's machine; installer must check for it and fail with a clear message. (2) `bootstrap.ts` runs `bun install`, which needs network and executes the lockfile's packages (`commander@14.0.0`); the Crew sandbox may block this [?]; keep the lock pinned and review dependency changes in sync PRs. (3) GitHub only; GitLab unsupported upstream too. (4) Sandbox policy may deny `gh` writes and push. (5) `origin` CLI branches are dropped (C5) unless the user has that CLI. (6) Code is upstream-executable code; per the security rule treat every sync that touches it as a human-review change. |
-| Verify | `V-unit`: upstream's own `*.test.ts` under `bun test` (does not run network). `V-run`: `watch-pr --status-only` against a public PR via `gh`; `cron_add` job fires and notifies once on a state change. |
+| Upstream files | `skills/poteto-mode/scripts/watch-pr/` (12 files), `scripts/bootstrap.ts`, `scripts/package.json`, `scripts/bun.lock`, `playbooks/babysit.md`, `playbooks/shipping.md`, `playbooks/opening-a-pr.md`, `references/bugbot-triage.md`. |
+| Function and duties | `watch-pr`: GitHub-only status watcher over `gh`. `bootstrap.ts`: one-time `bun install`. `babysit`: modes `drive`/`threads-only`/`check`; order conflicts, threads, CI; never rebase/retarget/force-push; one fresh build for a flake; reply via `gh api` JSON payload, never shell built from comment text; owner approval is a wait. `shipping`: per-PR verifier, land verified run bottom-up, `patch-id` compare, read PR back after merge. `bugbot-triage`: Bugbot comment triage. |
+| Class | `watch-pr/*`, `bootstrap.ts`, `package.json`, `bun.lock`: **C5-deferred** (ADR-0003, ADR-0015; excluded by `exclude.json`). PR monitoring: **C4 [append]**, port-authored prose in `adapter/append/` that tells the agent to call `gh pr view --json ...` and `gh pr checks --json ...` and to schedule re-checks with `cron_add` or `monitor_start`/`monitor_watch`; no code. `babysit`, `shipping`, `opening-a-pr`, `bugbot-triage`: **C3 [rules]**; `babysit` drive mode is prose that asks the Conductor (P5, ADR-0009 rule 1). `bugbot-triage` is renamed to review-bot comments because Cursor Bugbot may be absent. |
+| Kiro Crew counterpart | `cron_add`/`cron_trigger`/`monitor_*` and `send_notification` [V-schema]; `gh` on the user's machine [?]. Behavior of cron/monitor for polling is [?] and is on the spike list. |
+| Constraints | (1) No Bun dependency is introduced. (2) `watch-pr` features not reproduced by the prose: queued stacks (`--queued-stack`), bot-reviewer policy list, rendered status. (3) Sandbox may deny `gh` writes and push [?]. (4) GitHub only. (5) `origin` CLI branches are dropped (C5). (6) The prose never builds a shell command from comment text; replies use a JSON payload file. |
+| Verify | `V-lint` (no script files shipped; denylist). `V-run`: against a public PR, the agent reads status through `gh`, a `cron_add` or `monitor_*` job fires and notifies once on a state change (the spike decides whether this passes). |
 | Status | not-started |
-| Evidence | upstream behavior from U (not run); `bun`/`gh` present [V]; cron/monitor semantics [?] |
+| Evidence | tools [V-schema]; cron/monitor semantics [?]; upstream `watch-pr` behavior from U (not run) |
 
 ## 4. Full component matrix
 
@@ -191,7 +206,7 @@ Each playbook begins with an "You own X" line and its steps are copied into a to
 | Playbook | Upstream duty | Class | Port notes and Crew counterpart | Constraints | Verify |
 |---|---|---|---|---|---|
 | `investigation` | Find out; produce findings, no change | C1 | Pure reasoning; light Task wording | none known | `V-run` smoke |
-| `bug-fix` | Reproduce, confirm mechanism, fix root cause; invokes `interrogate` and `/loop` | C3 | `/loop` to cron/monitor; `control-*` and `deslop` references dropped or replaced | `/loop` equivalent [?] | `V-diff` |
+| `bug-fix` | Reproduce, confirm mechanism, fix root cause; invokes `interrogate` and `/loop` | C3 | `/loop` step becomes prose (re-check by hand or ask the Conductor); `control-*` and `deslop` references dropped or replaced | none encoded | `V-diff` |
 | `perf-issue` | Measure, explain the number, fix | C3 | Subagent wording; uses `benchmark-checklist` | none beyond P2 | `V-diff` |
 | `hillclimb` | Iterative metric improvement | C3 | Subagent/model wording | needs a measurable metric | `V-diff` |
 | `runtime-forensics` | Debug live runtime behavior | C3 | Subagent wording | tools of target app | `V-diff` |
@@ -199,32 +214,32 @@ Each playbook begins with an "You own X" line and its steps are copied into a to
 | `feature` | Own design; plan, review, verify; arena mandatory when shapes differ; throughput checkpoint; interrogate if contested | C3 | Task/arena/interrogate mapping from P2 to P4 | arena needs worktrees and multi-model (P3) | `V-run` |
 | `refactoring` | Behavior-preserving change | C3 | Subagent wording | none | `V-diff` |
 | `prototype` | Settle a fork by running something | C1 | Prose | none | `V-run` smoke |
-| `visual-parity` | Match a visual reference; uses `/loop` | C3+C5 | `/loop` mapped; visual diff tools (`control-ui`) not shipped | needs a UI driver; Crew has `browser` tool [V tool list; fitness ?] | `V-run` |
+| `visual-parity` | Match a visual reference; uses `/loop` | C3+C5 | `/loop` step becomes prose; visual diff tools (`control-ui`) not shipped | needs a UI driver; Crew has `browser` tool [V tool list; fitness ?] | `V-run` |
 | `authoring-a-skill` | Write a skill | C3 | Replace Cursor `/create-skill` with Crew skill layout and `skills` rules (frontmatter `name`, `description`, `triggers`, `always`) | Crew approval flow for skills [D] | `V-diff` |
 | `eval` | Evaluate agent behavior from transcripts | C3 | Transcript source mapped as in P6 | transcript format [?] | `V-run` |
 | `babysit` | See P7 | C3 | P7 | P7 | P7 |
 | `shipping` | See P7 and P3 | C3 | P7 | P7 | P7 |
-| `autonomous-run` | Exit predicate, loop iterations, `show-me-your-work` row per iteration | C3+C4 | Wake via `cron_add`/Conductor loop instead of `/loop`; ask-tool references (`ask_question` forbidden in workers) | unattended runs need approval settings [?] | `V-run` |
-| `autopilot-full` | See P5 | C4 | P5 | P5 | P5 |
-| `autopilot-stack` | See P5 | C4 | P5 | P5 | P5 |
+| `autonomous-run` | Exit predicate, loop iterations, `show-me-your-work` row per iteration | C3 [rules]+[append], prose only | Procedure tells the lead to ask the Conductor to schedule iterations (ADR-0009 rule 1); no `cron_add` sequence encoded; the TSV row is appended by hand (no `log.sh`) | unattended runs need approval settings [?] | `V-lint` |
+| `autopilot-full` | See P5 | C3, prose only [append] | P5 | P5 | P5 |
+| `autopilot-stack` | See P5 | C3, prose only [append] | P5 | P5 | P5 |
 | `session-pickup` | Resume from a trail written by `pause-safely`; reads transcripts | C3 | Chat-history tools [V]; or the trail file only | transcript format [?] | `V-run` |
 | `pause-safely` | Write a resumable trail | C1 | Prose; path text only | none | `V-diff` |
 | `multi-phase-plan` | Phased plan | C1 | Prose | none | `V-diff` |
-| `worktree-cleanup` | Use `worktree-audit.sh`; delete only on proof | C3 | Cursor path `.cursor/worktrees/...` to Crew worktree location [?] | location of Crew worktrees unknown | `V-run` read-only audit |
+| `worktree-cleanup` | Use `worktree-audit.sh`; delete only on proof | C3 [rules] with the audit step rewritten as prose (`git worktree list` plus `git status` checks); `worktree-audit.sh` itself is C5-deferred | Cursor path `.cursor/worktrees/...` dropped; Crew worktree location [?] | location of Crew worktrees unknown | `V-run` read-only audit |
 | `opening-a-pr` | Title/body rules, `/deslop` | C3 | `deslop` replaced by `pstack-unslop` plus `pstack-no-comments` (see 4.3) | push may be blocked by policy | `V-diff` |
 
-All 22 statuses: not-started. Class assignments for `investigation`, `prototype`, `pause-safely`, `multi-phase-plan` are from title-line reading only (U states these were read by title line); re-check by full read during implementation.
+All 22 statuses: not-started. Class assignments for 12 of the 22 playbooks (section 9) are from title-line reading or token greps only. **Round 2 work item "full read": read all 22 playbooks in full before any is marked C1**, since a C1 assignment skips the Cursor-token rules and the denylist would catch a miss only at lint time.
 
 ### 4.2 Agents (2)
 
 | Component | Upstream function | Class | Port method | Kiro Crew counterpart | Constraints | Verify | Status |
 |---|---|---|---|---|---|---|---|
-| `agents/poteto-agent.md` | Code-writing background subagent; first duty: read poteto-mode skill | C2+C3 | Agent JSON `pstack-poteto-agent.json`, `model: "auto"`, prompt = worker contract pointer. Do not use name `kirocrew-*` | `~/.kiro/agents` JSON [V] | Name collision handled by `kirocrew agent pin` [D]; Crew rewrites only `kirocrew*` as observed [V], others [?] | `kirocrew agent validate`; `V-run` spawn | not-started |
-| `agents/comment-sicko.md` | Read-only comment reviewer | C3 | `pstack-comment-sicko.json`; read-only by prompt; try `permissions.rules` [V key] | same | no enforced read-only [?] | validate; `V-run` on a file with narration comments | not-started |
+| `agents/poteto-agent.md` | Code-writing background subagent; first duty: read poteto-mode skill | C2+C3 [rules] (generated from the adapter agent template) | Agent JSON `pstack-poteto-agent.json`, `model: "auto"`, prompt = worker contract pointer. Do not use name `kirocrew-*` | `~/.kiro/agents` JSON [V] | Whether Crew loads non-`kirocrew*` agent JSON from `~/.kiro/agents/` is [?] and is the first spike item; fallback is `spawn_run` with an inline prompt from a skill. Name collision handled by `kirocrew agent pin` [D] | `kirocrew agent validate`; `V-run` spawn | not-started |
+| `agents/comment-sicko.md` | Read-only comment reviewer | C3 [rules] (adapter agent template) | `pstack-comment-sicko.json`; read-only by prompt; try `permissions.rules` [V key] | same | no enforced read-only [?] | validate; `V-run` on a file with narration comments | not-started |
 
 ### 4.3 Skills (60), by group
 
-Every row: install as `pstack-<name>`; default load mode on-demand; `disable-model-invocation: true` dropped [? Crew semantics]; Cursor-token grep counts (from the shallow clone, case-insensitive match of subagent/Task/AskQuestion/todolist/cursor//loop/run_in_background/pstack-models/transcript) are given where nonzero, as evidence for the class.
+Every row: install as `pstack-<name>`; default load mode on-demand; `disable-model-invocation: true` (set upstream on `poteto-mode` and `statechart`) dropped, with the neutral-description control of ADR-0007 [? Crew semantics]; Cursor-token grep counts (from the shallow clone, case-insensitive match of subagent/Task/AskQuestion/todolist/cursor//loop/run_in_background/pstack-models/transcript) are given where nonzero, as evidence for the class.
 
 #### 4.3.1 Principles (24 skills): C1
 
@@ -244,9 +259,9 @@ Risk: the Poteto Mode rule "cite only principles whose leaf SKILL.md you read th
 
 | Skill | Function | Class | Port method | Crew counterpart | Constraints | Verify | Status |
 |---|---|---|---|---|---|---|---|
-| `poteto-mode` | P1 | C3+C4 | P1 | P1 | P1 | P1 | not-started |
+| `poteto-mode` | P1 | C3 [rules]+[append]; `pstack-worker-contract` [split] | P1 | P1 | P1 | P1 | not-started |
 | `poteto-help` | Guide to skills/playbooks; `references/recipes.md`, `references/prompting.md` (14 Cursor-token hits: `/loop`, cloud, `cursor-team-kit`) | C3 | Substitutions; recipes that use cloud agents are marked unavailable | skills | recipes with cloud agents become C5 | `V-diff` | not-started |
-| `setup-pstack` | Detect models, ask budget, write always-applied `pstack-models.mdc` (fork upstream even in orca-pstack) | C4 | Rewrite as Crew setup: detect available models (spawn `backend`/`model` list [?]), ask budget via `ask_question` [V], write the port's model data file under the port's own dir (not `config.json`, which agents cannot write [V]); optionally propose `kirocrew config set --local` lines for the user to run [D] | Crew has `agent.role_models` for subagent roles [D]; use that instead of an mdc rule | Model enumeration API unknown [?]; the 24,750 always-on limit | `V-run` | not-started |
+| `setup-pstack` | Detect models, ask budget, write always-applied `pstack-models.mdc` (fork upstream even in orca-pstack) | C4 [port-only]; it writes only the port's own model data file and never `config.json` or Crew config (ADR-0007) | Rewrite as Crew setup: detect available models (spawn `backend`/`model` list [?]), ask budget via `ask_question` [V], write the port's model data file under the port's own dir (not `config.json`, which agents cannot write [V]); optionally propose `kirocrew config set --local` lines for the user to run [D] | Crew has `agent.role_models` for subagent roles [D]; use that instead of an mdc rule | Model enumeration API unknown [?]; the 24,750 always-on limit | `V-run` | not-started |
 | `figure-it-out` | Design an auditable playbook when none fits | C3 | Task/model wording | Workflows could host the result [?] | none | `V-diff` | not-started |
 | `automate-me` | Mine transcripts to draft a personal `<name>-mode` skill; 10 Cursor-token hits | C3+C2 | Transcript source = chat-history tools [V]; output = Crew skill, proposed through Crew's pending-skill approval [D] | Crew `skills.auto_create_from_sessions` overlaps [V key] | transcript format [?] | `V-run` | not-started |
 
@@ -262,7 +277,7 @@ Risk: the Poteto Mode rule "cite only principles whose leaf SKILL.md you read th
 
 | Skills | Function | Class | Port / Crew counterpart / constraints | Verify | Status |
 |---|---|---|---|---|---|
-| `how`, `why`, `teach` | Code walkthroughs; design rationale from commits/PRs; both woven. `how` has a subagent mention | C1 (`why`, `teach`), C3 (`how`) | Needs git and `gh` for `why`. Name clash: the skill catalogue of this session already lists `how`, `why`, `teach`, `recall`, `ketchup`, etc. as available skills [V observed in the session's catalogue], so the `pstack-` prefix is required to avoid duplicates | `V-list` for name clash | not-started |
+| `how`, `why`, `teach` | Code walkthroughs; design rationale from commits/PRs; both woven. `how` has a subagent mention | C1 (`why`, `teach`), C3 (`how`) | Needs git and `gh` for `why`. Name clash: the skill catalogue of this session already lists `how`, `why`, `teach`, `recall`, `ketchup`, etc. as available skills [V observed in the session's catalogue], so the `pstack-` prefix is required to avoid duplicates; descriptions still compete in the index, so `doctor` warns on near-duplicate descriptions (ADR-0007, ADR-0011) | `V-list` for name clash | not-started |
 | `recall` | Rebuild context from own chat history (6 hits, `agent-transcripts`) | C3+C2 | Chat-history tools [V]; Crew memory recall (`memory_recall`) [V tool] | `V-run` | not-started |
 | `ketchup` | Catch-up on this chat (2 hits) | C3 | Same chat-history source | `V-run` | not-started |
 | `ketchup-video` | `/ketchup` as a subtitled video (needs a renderer outside the repo) | C5 | No renderer verified for Crew; the skill requires slide/video rendering tools not present in the port; defer. Fallback: install `ketchup` only | not applicable | not-started |
@@ -274,7 +289,7 @@ Risk: the Poteto Mode rule "cite only principles whose leaf SKILL.md you read th
 | Skills | Function | Class | Port / constraints | Verify | Status |
 |---|---|---|---|---|---|
 | `architect`, `tdd`, `blast-radius`, `benchmark-checklist` | Types before code; TDD; find breakage outside a diff; vet a perf number | C1 | Prose; no Cursor tokens | `V-list` | not-started |
-| `typescript-best-practices` (+ `references/patterns.md`) | TS typing guidance; mentions model/subagent terms in references | C1 | Copy both files; check hit list shows terms generically | `V-lint` | not-started |
+| `typescript-best-practices` (+ `references/patterns.md`) | TS typing guidance; 3 Cursor-token hits (reviewer grep) | C1 provisional | Read the 3 hits in the full-read work item; becomes C3 if any is a Cursor mechanism | `V-lint` | not-started |
 | `no-comments` | Spawns `comment-sicko`, applies accepted findings | C3 | P4 | `V-run` | not-started |
 
 #### 4.3.6 Verification and proof (5 skills)
@@ -283,17 +298,17 @@ Risk: the Poteto Mode rule "cite only principles whose leaf SKILL.md you read th
 |---|---|---|---|---|---|
 | `create-verification-skill` (+`references/feature-map-example/` 3 files) | Generates a project-local skill that drives the app as a user does (4 hits) | C3 | Output location becomes `<proj>/.kiro/skills/` (needs folder trust [D]) | `V-run` on a sample app | not-started |
 | `maintain-verification-skill` | Periodic honesty pass over that skill | C3 | Parallel readers via P2 | `V-run` | not-started |
-| `create-formal-verification-skill`, `maintain-formal-verification-skill` | Same for formal verification | C1 (text), depends on `statechart` | Prose has no Cursor tokens; needs TLC/Lean toolchain (see statechart row) | `V-lint` | not-started |
-| `statechart` (`SKILL.md`, `references/render.md`, scripts) | TLA+/TLC and Lean 4 checker to Mermaid | C1 for code (497 files incl. 443 test fixtures), with C5 for environments lacking Java/`mise`/network | First TLA+ run installs TLC and Java via `mise` and needs network; Lean pinned `v4.34.1`; runs on Node 22.18+/Bun/Deno [U]. All of that executes downloaded tools, so install only after review; ship the code but do not auto-run | `V-run` on one TLA+ example with explicit user approval; skip the 443 fixtures in the installed copy and keep them in the repo for `V-unit` (decision D5) | not-started |
+| `create-formal-verification-skill`, `maintain-formal-verification-skill` | Same for formal verification | C3 [rules]+[append] | Prose needs the `statechart` toolchain, which v1 does not ship; an appended note says "requires statechart, not available in this port" so the skills are usable only for the text steps (ADR-0006 append) | `V-lint` | not-started |
+| `statechart` (`SKILL.md`, `references/render.md`, scripts) | TLA+/TLC and Lean 4 checker to Mermaid | **C5-deferred** (497 files incl. 443 test fixtures; excluded entirely, ADR-0003/0015). Earlier "C1 for code" is withdrawn | First TLA+ run installs TLC and Java via `mise` and needs network; Lean pinned `v4.34.1`; runs on Node 22.18+/Bun/Deno [U]. All of that executes downloaded tools, so nothing is shipped in v1 (decision D5). Revisit through ADR-0015 | `V-lint` (no `statechart` path in `generated/`) | not-started |
 
 #### 4.3.7 Process and learning (5 skills)
 
 | Skills | Function | Class | Port / Crew counterpart / constraints | Verify | Status |
 |---|---|---|---|---|---|
-| `reflect` | P6 | C3+C2 | P6 | P6 | not-started |
+| `reflect` | P6 | C3+C2 [rules] | P6 | P6 | not-started |
 | `correct` | Find repeated agent mistakes and make them impossible by structure first | C1 | Crew structure options: hooks.json [D], lessons [V tool]; text unchanged | `V-list` | not-started |
 | `no-prose` | Replace unstructured agent-facing prose with code/lint (3 hits) | C3 | Same | `V-diff` | not-started |
-| `show-me-your-work` (+`references/decision-log-template.tsv`, `scripts/log.sh`) | TSV decision log | C1 (bash script) | `log.sh` is a shell script, copy and review; 4 hits for `agent-transcripts` text only | `V-unit` run of `log.sh` in a temp dir | not-started |
+| `show-me-your-work` (+`references/decision-log-template.tsv`; `scripts/log.sh` not shipped) | TSV decision log | C3 [rules]; `log.sh` is C5-deferred | Decision: not shipped (ADR-0003). A rule rewrites the script step to "append one TSV row by hand using the template". Reviewer grep found 1 `agent-transcripts` hit (earlier note said 4); that line is rewritten by a rule | `V-diff` | not-started |
 | `make-bot-ui` | Build a UI that wakes a bot over a webhook (Cursor Automations) | C5 | Depends on Cursor Automations endpoints (`api2.cursor.sh`); no verified Crew webhook trigger [?] | none | not-started |
 
 Skill count check for 4.3: principles 24 + entry/setup 5 (`poteto-mode`, `poteto-help`, `setup-pstack`, `figure-it-out`, `automate-me`) + orchestration 3 + understanding 12 (`how`, `why`, `teach`, `recall`, `ketchup`, `ketchup-video`, `bro`, `in-your-own-words`, `sharpen`, `reframe`, `unslop`, `technical-writing`) + design 6 (`architect`, `tdd`, `blast-radius`, `benchmark-checklist`, `typescript-best-practices`, `no-comments`) + verification 5 + process 5 = 60. Matches the 60 skill directories.
@@ -302,17 +317,17 @@ Skill count check for 4.3: principles 24 + entry/setup 5 (`poteto-mode`, `poteto
 
 | Component | Function | Class | Port method / Crew counterpart / constraints | Verify | Status |
 |---|---|---|---|---|---|
-| `skills/poteto-mode/scripts/worktree-audit.sh` | Read-only audit of worktrees (size, merged, uncommitted, PR state) | C1 | Copy, review; bash+git(+`gh` [inference]); O says orca-pstack forks this file (reason not read) | `V-run` read-only on a repo with a worktree | not-started |
-| `skills/poteto-mode/scripts/watch-pr/*`, `bootstrap.ts`, `package.json`, `bun.lock` | P7 | C1 | P7 | P7 | not-started |
+| `skills/poteto-mode/scripts/worktree-audit.sh` | Read-only audit of worktrees (size, merged, uncommitted, PR state) | **C5-deferred** | Not shipped (ADR-0003). It reads `~/.cursor/projects/.../agent-transcripts` (lines 72 to 74), so it would be C3 if ever shipped. `worktree-cleanup` uses prose instead (4.1) | n/a | not-started |
+| `skills/poteto-mode/scripts/watch-pr/*`, `bootstrap.ts`, `package.json`, `bun.lock` | P7 | **C5-deferred** | P7: replaced by `gh` prose (C4); ADR-0015 | n/a | not-started |
 | `skills/poteto-mode/references/bugbot-triage.md` | Bugbot triage | C3 | P7 | `V-diff` | not-started |
 | `.cursor-plugin/plugin.json`, `plugin.json` | Cursor and generic plugin manifests | C5 | Crew does not load plugins [D, 0.17.0]; replaced by the port's own installer manifest (hash list + pin) | n/a | not-started |
-| `LICENSE` | MIT, (c) 2026 Lauren Tan | C1 | Ship verbatim in the install and a NOTICE table with the pinned SHA (O proposal 6). O notes orca-pstack excludes it from sync and GitHub API shows no license; the file itself is MIT per U | check file present in install | not-started |
+| `LICENSE` | MIT, (c) 2026 Lauren Tan | C1 [port-only] (generator copies the locked bytes into `generated/licenses/`, ADR-0014) | Ship verbatim in the install and a NOTICE table with the pinned SHA (O proposal 6). O notes orca-pstack excludes it from sync and GitHub API shows no license; the file itself is MIT per U | check file present in install | not-started |
 | `README.md`, `.gitignore`, `assets/logo.png` | Docs, ignore rules, logo | C5 (not installed) | Keep upstream README out of the install; link to the pinned upstream; logo not copied (no need) | n/a | not-started |
 | `automations/benny/` (12 files) | Slack triage + reproduce-and-fix automations, Cursor Automations | C5 | Cursor-only (Automations, Slack, "control adapter"). Upstream says skip with a one-line note. Reconsider only via Crew bots/schedules [D] as a separate project | n/a | not-started |
 | `docs/guide/` (11 md, 6 images) | User guide chapters | C5 for install; C1 as reference | Not installed into Crew. Keep the chapters in the repo as upstream reference only; port-specific guide is written separately | n/a | not-started |
 | `docs/harness/claude-code.md` | Upstream's Cursor to Claude Code mapping | C1 as design input | Template for `docs/harness/kiro-crew.md` (C4, port-authored); not installed | n/a | not-started |
 
-Port-only components with no upstream (C4): installer (`install`/`status`/`doctor`/`uninstall`, manifest, hash check), sync tooling (`upstream.json`, `substitutions.json`, `forks.json`, 3-way `sync`, `generate --check`), model data file, snapshot-diff helper (P4), optional opt-in hook entries for `hooks.json` (none needed for parity). Design proposals are in O section 3; they are not rows of this matrix because upstream has no counterpart.
+Port-only components with no upstream (C4 [port-only] or tooling): installer (`install`/`update`/`pin`/`status`/`doctor`/`uninstall`/`rollback`, manifest, hash check), sync tooling (`upstream/lock.json`, `rules/*.json`, 3-way `sync`, `generate --check`), model data file, `pstack-user-rules` skill, `pstack-doctor` notes, license notices. The earlier snapshot-diff helper and optional `hooks.json` entries are dropped. Design proposals are in O section 3; they are not rows of this matrix because upstream has no counterpart.
 
 ## 5. Responsibility boundary: Poteto Mode versus Conductor (proposal)
 
@@ -324,14 +339,16 @@ Proposal, by layer:
 |---|---|---|
 | Goal split into items, round control, retry/follow-up, acceptance of an item | **Conductor** | Poteto Mode never creates work items, never judges a round, never re-dispatches an item. |
 | How one item is done: playbook choice, principles, writing style, verification inside the item | **Poteto Mode**, inside the worker session | Applies to each worker session. The worker contract (P1) is loaded by the kickoff text. |
-| Fan-out inside an item (`swarm`, `arena`, `interrogate`) | **Poteto Mode**, but only when the item's acceptance asks for it or the playbook marks it mandatory | Max depth 1: a spawned helper never spawns further helpers. |
+| Fan-out inside an item (`swarm`, `arena`, `interrogate`) | **Poteto Mode**, but only when the item's acceptance asks for it or the playbook marks it mandatory | Max depth 1, default cap of 3 concurrent helpers (0 if the brief says so), `max_turns` on every spawn (ADR-0009 rule 8). |
 | Verification of an item | **Poteto Mode** produces a verdict from a session that did not write the code; **Conductor's `accept_eval`** then judges the acceptance bar | Two independent checks; neither replaces the other. A verifier's report is evidence in `work_report` artifacts. |
-| Reporting | `work_report` (Crew protocol) | The worker contract's "PR body at most 40 lines" applies to PR text only; status goes through `work_report`. Where the worker prompt (`kirocrew-worker`) and the pstack contract disagree, `kirocrew-worker` wins. |
+| Reporting | `work_report` (Crew protocol) | The worker contract's "PR body at most 40 lines" applies to PR text only; status goes through `work_report`. Precedence (ADR-0009 rule 4, one wording): Crew approvals and sandbox win over everything; the `kirocrew-worker` prompt and the item's acceptance win over the pstack contract; the pstack contract wins over upstream playbook text. |
 | Autonomy | The pstack rule "never ask, make undoable choices" aligns with Crew's "ask only for (a) to (e)" | Both permit stopping for deploy, deleted data, shared-branch force-push, outside messages; the Crew rule list is canonical. |
-| Playbooks that are themselves orchestration (`autopilot-full`, `autopilot-stack`, `autonomous-run`, `babysit` drive mode) | **Conductor owns the loop**; the playbook supplies the per-item acceptance text and gates | Do not arm a second loop (`cron_add`) for what the Conductor already monitors, except PR status polling (P7), which is external state. |
+| Playbooks that are themselves orchestration (`autopilot-full`, `autopilot-stack`, `autonomous-run`, `babysit` drive mode) | **Conductor owns the loop**; the playbook is prose that asks the Conductor for items and gives an acceptance template (P5) | Do not arm a second loop (`cron_add`) for what the Conductor already monitors, except PR status polling (P7, prose), which is external state. |
 | No Conductor active (plain chat) | Poteto Mode acts as the lead for the whole task | Same rules, with the lead's own `spawn_run` calls. |
 
 Detection rule for the port text: a session that has a `work_brief` (bound item) is a worker under a Conductor; one where `work_brief` answers `not_bound` is a plain chat. This reuses the Crew rule in the `kirocrew-worker` prompt ("If `work_brief` answers `not_bound`, no conductor dispatched you") and needs no new mechanism. Verify by `V-run` both modes.
+
+Section 5 is a summary of ADR-0009, which is the policy; the text itself lives in `adapter/append/runtime.md`. Do not edit the rules here without editing the ADR.
 
 Open point: whether the Conductor can inject the `pstack-worker-contract` into every worker kickoff automatically is [?]; otherwise Conductor kickoff text must name the skill. A `UserPromptSubmit`/`AgentSpawn` hook with the "load Skills" action [D] is a candidate but hooks stay opt-in.
 
@@ -339,11 +356,11 @@ Open point: whether the Conductor can inject the `pstack-worker-contract` into e
 
 | ID | Question | Recommendation |
 |---|---|---|
-| D1 | Pin upstream at `3f7f415` (tree) or `aa9d1df` (last pstack change)? Both have identical pstack content | Pin `aa9d1df` for `pstack/`, note `3f7f415` as the read tree |
+| D1 | Pin upstream at `3f7f415` (tree) or `aa9d1df` (last pstack change)? | **Decided (ADR-0004):** lock `commit` = tree commit `3f7f415a493a0d5d42c8a178469f0146e8e7f6a1`; keep `last_pstack_commit` = `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb` as a separate field that watch compares against |
 | D2 | Model enumeration for the data file | Default `auto`; add explicit lists only after a spike on what `spawn_run` accepts |
 | D3 | Replacement for `cursor-team-kit` `deslop`, `control-ui`, `control-cli` | `deslop` becomes `unslop` + `no-comments`; `control-*` dropped (C5) unless a Crew `browser` flow is specified later |
 | D4 | Slash/custom mode | Name-based entry plus doc line telling users to say "use pstack-poteto-mode"; revisit if Crew exposes custom modes |
-| D5 | Install `statechart` tests? | No: install 54 non-test files; 443 fixtures stay in the repo |
+| D5 | Ship `statechart`? | **Decided:** no. C5-deferred entirely (all 497 files), with `create/maintain-formal-verification-skill` carrying a "needs statechart" note; revisit via ADR-0015 |
 
 ## 7. Completeness proof: every upstream file is in a row
 
@@ -373,11 +390,12 @@ Counts to the matrix: 22 playbooks (4.1), 2 agents (4.2), 60 skills (4.3), `watc
 
 | Class | Components |
 |---|---|
-| C1 | 24 principles; `why`, `teach`, `bro`, `in-your-own-words`, `sharpen`, `reframe`, `unslop`, `technical-writing`, `architect`, `tdd`, `blast-radius`, `benchmark-checklist`, `typescript-best-practices`, `create-formal-verification-skill`, `maintain-formal-verification-skill`, `statechart` (code), `correct`, `show-me-your-work`; playbooks `investigation`, `prototype`, `pause-safely`, `multi-phase-plan`; `watch-pr` set; `worktree-audit.sh`; `LICENSE` |
+| C1 | 24 principles; `why`, `teach`, `bro`, `in-your-own-words`, `sharpen`, `reframe`, `unslop`, `technical-writing`, `architect`, `tdd`, `blast-radius`, `benchmark-checklist`, `correct`; `typescript-best-practices` (provisional); playbooks `investigation`, `prototype`, `pause-safely`, `multi-phase-plan` (provisional until the full read); `LICENSE` [port-only copy] |
 | C2 (dominant) | none dominant alone; used as part of `swarm`, P3, `recall`, `reflect`, `poteto-agent` |
-| C3 | `poteto-mode` (with C4), `poteto-help`, `figure-it-out`, `automate-me`, `arena`, `interrogate`, `how`, `ketchup`, `no-comments`, `create-verification-skill`, `maintain-verification-skill`, `no-prose`, `swarm`, `reflect`, `recall`, 14 playbooks, `comment-sicko`, `poteto-agent`, `bugbot-triage`, `babysit`/`shipping`/`opening-a-pr` text |
-| C4 | `setup-pstack`, `autopilot-full`, `autopilot-stack`, installer/sync/model data/snapshot helper |
+| C3 | `poteto-mode` [rules]+[append], `pstack-worker-contract` [split], `poteto-help`, `figure-it-out`, `automate-me`, `arena`, `interrogate`, `how`, `ketchup`, `no-comments`, `create-verification-skill`, `maintain-verification-skill`, `create/maintain-formal-verification-skill`, `no-prose`, `show-me-your-work`, `swarm`, `reflect`, `recall`, 14+ playbooks, `comment-sicko`, `poteto-agent`, `bugbot-triage`, `babysit`/`shipping`/`opening-a-pr`, `autopilot-full`, `autopilot-stack`, `autonomous-run` (prose only) |
+| C4 | `setup-pstack` [port-only], PR monitoring prose [append], `pstack-user-rules` [port-only], installer/sync/model data file |
 | C5 | `ketchup-video`, `make-bot-ui`, `automations/benny`, manifests, `docs/guide` (install), README/logo/.gitignore, cloud-agent steps, `control-ui`/`control-cli`, Cursor `/autopilot` |
+| C5-deferred | `watch-pr/*`, `bootstrap.ts`, `package.json`, `bun.lock`, `worktree-audit.sh`, `show-me-your-work/scripts/log.sh`, `statechart` (497 files); path back is ADR-0015 |
 
 Priority order for implementation (from the brief): P1, P2, P3, P4, P5, P6, P7, then the rest.
 
@@ -387,3 +405,5 @@ Priority order for implementation (from the brief): P1, P2, P3, P4, P5, P6, P7, 
 - Playbooks `hillclimb`, `eval`, `visual-parity`, `runtime-forensics`, `trace-forensics`, `perf-issue`, `prototype`, `refactoring`, `multi-phase-plan`, `worktree-cleanup`, `authoring-a-skill`, `investigation` were classified from titles and Cursor-token greps, not read in full (same gap as U).
 - Skill classes C1 versus C3 rest on a token grep plus U; a few skills may name Cursor tools in sentences the grep pattern did not cover.
 - `inject_on_trigger`, `skills.extra_paths`, agent templates, workflow script format, and slash-command modes are unknown ([?]).
+- Items on the Round 2 spike list (ADR-0010) that decide several rows: agent JSON discovery, skill selection by description, any `disable-model-invocation` equivalent, whether Crew rewrites or archives installed skills, `spawn_run` return fields, `cron_add`/`monitor_*` polling semantics.
+- Ownership suffixes ([rules], [append], [split], [port-only]) are assigned from this review round; `split` anchors need the full read of `worker.md` and `poteto-mode/SKILL.md` first.

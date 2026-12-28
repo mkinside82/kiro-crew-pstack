@@ -1,6 +1,6 @@
 # ADR-0001: Component boundaries and repository layout
 
-- Status: Proposed
+- Status: Accepted (R2, 2026-12-28; revised per review B3, M3, m8)
 - Date: 2026-12-28
 - Inputs: `docs/design.md`, `docs/research/upstream-pstack.md`, `docs/research/orca-pstack.md`, `docs/research/kiro-crew-native.md`
 
@@ -26,7 +26,7 @@ The system is split into ten components. Each has exactly one responsibility and
 | 4 | Transformation Rules | Data that says how upstream text becomes Kiro Crew text: substitutions, exclusions, denylist, and declared overrides. | `rules/` | 0006 |
 | 5 | Kiro Crew Adapter | Kiro-specific knowledge: name and path mapping, frontmatter normalization, agent JSON template, model mapping. Holds no upstream text. | `adapter/` | 0007 |
 | 6 | Generated Artifacts | The committed output (skills, agents, notices, manifest). Written only by the generator. | `generated/` | 0008 |
-| 7 | Runtime Integration | How Poteto Mode content cooperates with the Kiro Crew Conductor at run time. A design boundary, mostly expressed in rules and adapter data. | `adapter/runtime.md` (source), appears in `generated/` | 0009 |
+| 7 | Runtime Integration | How Poteto Mode content cooperates with the Kiro Crew Conductor at run time. A design boundary expressed as adapter-owned text that the generator appends to named skills (primitive `append`, 0006). | `adapter/append/runtime.md` (source), appears inside generated skills | 0009 |
 | 8 | Validation & Evaluation | Structural checks, reference checks, drift checks, and behavior evaluation. | `tools/validate.mjs`, `tests/`, `evals/` | 0010 |
 | 9 | Installer & Updater | User-run tool that copies `generated/` into Kiro Crew locations, records a manifest, updates, and rolls back. | `tools/install.mjs` | 0011, 0012 |
 | 10 | CI/CD | Workflows that run watch, sync, validation and release with least privilege. | `.github/workflows/` | 0013 |
@@ -45,14 +45,19 @@ Repository layout:
 ```
 upstream/lock.json
 rules/{substitutions.json,exclude.json,denylist.json,overrides.json,overrides/}
-adapter/{names.json,models.json,agent.template.json,runtime.md}
+adapter/{names.json,models.json,agent.template.json,capabilities.json,VERSION}
+adapter/append/        # adapter-owned text appended or prepended to named upstream files (0006 primitive `append`)
+adapter/port-only/     # files with no upstream source: pstack-user-rules skill, pstack-doctor notes, license notices (0006 primitive `port-only`)
 tools/{sync.mjs,generate.mjs,validate.mjs,install.mjs,lib/}
 generated/{skills/,agents/,licenses/,release.json}
 tests/  evals/
-docs/adr/  docs/research/
+docs/adr/  docs/research/  docs/reviews/
+docs/ja/   # Japanese translations of the user-facing docs; created in round R4, not before. English docs are the source of truth.
 NOTICE.md  LICENSE  LICENSE-upstream-pstack
 .github/workflows/
 ```
+
+Ownership of every generated file is one of four kinds, recorded per component in the `Class` column of `docs/compatibility-matrix.md`: `[rules]` (upstream bytes plus substitutions), `[append]` (upstream bytes plus an adapter-owned append/prepend), `[split]` (derived from named upstream sections), `[port-only]` (no upstream source). `[override]` (full replacement) is the last resort (0006). The matrix is the source of truth for class and owner; `rules/exclude.json` and `adapter/names.json` are checked against it by `tests/matrix-vs-rules` (0010).
 
 Dependency rule: `tools/` may read `rules/`, `adapter/`, `upstream/`; nothing reads `generated/` except the validator and installer. The adapter and rules never contain copied upstream prose except inside an explicit override file (0006).
 
@@ -68,3 +73,9 @@ Dependency rule: `tools/` may read `rules/`, `adapter/`, `upstream/`; nothing re
 - Copy upstream into the repo and edit it directly (`auaii/Pstack-kiro-harness` style): simplest, but upstream updates become manual merges with no drift detection.
 - Follow upstream `main` at install time without a repo layer (`pstack-for-kiro` style): no review point; rejected in 0004.
 - Copy orca-pstack's full multi-host structure: oversized for one host (research doc, "Avoid or defer" item 1).
+
+## Open items
+
+Unverified premises that remain open after acceptance. Each needs a Kiro Crew test or an owner action; none is assumed true.
+
+- Layout names may change during implementation; update this ADR and the index together.

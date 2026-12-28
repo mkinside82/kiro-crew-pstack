@@ -1,6 +1,6 @@
 # ADR-0005: Sync Engine: deterministic, fail closed, no LLM
 
-- Status: Proposed
+- Status: Accepted (R2, 2026-12-28; revised per review B3, m10, section 7)
 - Date: 2026-12-28
 
 ## Context
@@ -20,8 +20,9 @@ Facts:
 4. Derive new outputs: apply `rules/substitutions.json` then adapter normalization (0006, 0007) to the new upstream bytes.
 5. Three-way step per file, with these inputs: previous derived output (committed in `generated/`), new derived output, and any declared override (0006). Because the previous derived output is the committed generated file, old upstream does not need to be re-fetched.
    - Unchanged: nothing.
-   - Upstream changed, no override: replace with new derived output.
-   - Upstream changed, file has an override: stop unless the override declares a merge strategy that merges cleanly with `git merge-file`; a conflict stops the run.
+   - Upstream changed, no override: replace with new derived output. This includes files that use the `append`, `prepend` or `split` primitives (0006): they are re-derived from the new upstream bytes plus the current adapter-owned text, so an upstream edit does not stop the sync. The run stops only when an `append`/`split` anchor no longer matches.
+   - `port-only` files have no upstream input and are never touched by upstream changes.
+   - Upstream changed, file has a full-replacement override (`base_blob` differs): stop unless the override declares a merge strategy that merges cleanly with `git merge-file`; a conflict stops the run.
 6. Run the full validation suite (0010) on the staged result.
 7. Only if everything passes: write `generated/`, update `upstream/lock.json`, and emit a deterministic change report (`SYNC_REPORT.md` content for the PR body: file counts, changed paths, new URLs/tools/commands flagged by the scanner, rules that matched, overrides touched).
 
@@ -38,6 +39,10 @@ Stop conditions (exit non-zero, write nothing, print the reason). The default fo
 
 `--dry-run` at the current pin prints an ownership map (overrides, adapter-owned files) and must report zero diff. CI runs it to prove the lock and `generated/` agree.
 
+Exit codes and messages (one format for sync, generate, validate, install): exit `0` success; `2` stop on unsupported or unclassified input (fail closed); `3` validation failure; `4` network or API failure including rate limit; `1` internal error. Every stop prints one line `STOP <code-name>: <reason> [<path or rule id>]` to stderr and writes nothing.
+
+Token handling: the engine reads a GitHub token only from the `GH_TOKEN` environment variable (CI passes `GITHUB_TOKEN`). Without a token it uses unauthenticated public reads and stops with exit `4` on a rate limit.
+
 The engine uses no model and no network access other than the GitHub read endpoints. The only credential is the workflow's read-only `GITHUB_TOKEN` or none for public reads.
 
 ## Consequences
@@ -52,3 +57,9 @@ The engine uses no model and no network access other than the GitHub read endpoi
 - LLM-run sync SOP (`pstack-agent-plugin` approach): not deterministic, needs model credentials or quota, and reads hostile text. May be used by a human outside CI to draft explanations.
 - Plain `rsync`/copy with sed: no fail-closed semantics.
 - Git subtree merge from upstream: merges unclassified content automatically, the opposite of fail closed.
+
+## Open items
+
+Unverified premises that remain open after acceptance. Each needs a Kiro Crew test or an owner action; none is assumed true.
+
+- Exact GitHub API rate limits for unauthenticated archive downloads.
