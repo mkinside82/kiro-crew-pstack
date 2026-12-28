@@ -10,24 +10,24 @@
   },
   "lock_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "files": {
-    "skills/pstack-how/SKILL.md": {
-      "sha256": "8b5f70227bad9b202bae55ec843ba2d383580073ef094776707e7abb3fb62820",
-      "size": 64,
+    "skills/how/SKILL.md": {
+      "sha256": "7642493cf40d64bfcb85af1a6ec753b67558d701b275b7e30917a20669aa4696",
+      "size": 57,
       "owner": "port-only"
     },
-    "skills/pstack-why/SKILL.md": {
-      "sha256": "f8b102cf289ec0b6309a092509d1bbcfc02cd845c79652c21b96ac0978b0eeb7",
-      "size": 64,
+    "skills/why/SKILL.md": {
+      "sha256": "591fe52c01c469f7c65fc087c1d962a68ede34358d5c9b411bfcbcaba4fd6367",
+      "size": 57,
       "owner": "port-only"
     },
-    "skills/pstack-recall/SKILL.md": {
-      "sha256": "554ba6ad945190ba9b2ca96122ac5e31abc663d77e1191ebb8f84fa978d5e6e6",
-      "size": 73,
+    "skills/recall/SKILL.md": {
+      "sha256": "aef397e4f75ef62582110079aac32e55edb9edbdb7b767db071091ab705efb53",
+      "size": 66,
       "owner": "port-only"
     },
-    "agents/pstack-comment-sicko.json": {
-      "sha256": "fee8f026c9785fb89a92442d167ba8d3c86358484d347a5ed578a2f43a03ef73",
-      "size": 104,
+    "agents/comment-sicko.json": {
+      "sha256": "8d8096c820bfa6dd55637331840b5bf8dd495894429b219a4dea7983ef9e3593",
+      "size": 97,
       "owner": "port-only"
     }
   }

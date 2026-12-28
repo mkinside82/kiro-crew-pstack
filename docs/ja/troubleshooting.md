@@ -31,7 +31,7 @@
 | 延期クラスで終了コード 2 | 入力が compose/override の処理を要しますが未実装です。[既知の制限](known-limitations.md)を参照。 |
 | 終了コード 4 | ネットワークや GitHub API の失敗、または `gh` 未ログイン。`gh auth status` を確認するか、`--source git:<dir>` で `cursor/plugins` のローカルクローンを使ってください。 |
 | `npm run validate` が `STOP validation-failure` | データファイルが `schemas/` のスキーマに違反しています。メッセージに JSON ポインタが出ます。 |
-| スキルが `pstack-how` や `pstack-arena` を参照 | 現時点では想定どおりです。これらは未生成です。`SYNC_REPORT.md` に宙に浮いた参照が一覧されます。 |
+| スキルが `how` や `arena` を参照 | 現時点では想定どおりです。これらは未生成です。`SYNC_REPORT.md` に宙に浮いた参照が一覧されます。 |
 
 ## Node
 

@@ -31,7 +31,7 @@ Exit codes: `2` unsupported or unclassified input, `3` validation failure or dri
 2. Fetch the `pstack/` tree. Reject symlinks, submodules, odd modes, unsafe paths and case or Unicode collisions. At the locked commit, the tree must equal the lock exactly.
 3. Classify every upstream path exactly once: license, exclude, or include (`generate` or `defer`). A path with no match, or two matches, stops the run.
 4. For `generate` files: verify the blob hash, size cap (1 MiB), UTF-8 text, then apply `rules/substitutions.json` in order. A rule that matches fewer times than expected stops the run (upstream wording changed).
-5. Normalize `SKILL.md` frontmatter. Keep `name` and `description`; drop Cursor-only keys; stop on unknown keys. Names get the `pstack-` prefix.
+5. Normalize `SKILL.md` frontmatter. Keep `name` and `description`; drop Cursor-only keys; stop on unknown keys. Names stay as upstream.
 6. Check output: denylist tokens fail the run; references to skills that are neither generated nor known-deferred fail the run.
 7. Write `generated/`, then the lock (for `--update`), then `SYNC_REPORT.md`.
 
@@ -52,4 +52,4 @@ Known mismatch: the workflows call `tools/sync.mjs` and `tools/generate.mjs`, wh
 
 ## Not generated yet
 
-Skills in matrix classes C3/C4 (`poteto-mode`, `poteto-help`, `figure-it-out`, `automate-me`, `swarm`, `arena`, `interrogate`, `how`, `recall`, `ketchup`, `no-comments`, the four verification skills, `reflect`, `no-prose`, `show-me-your-work`, `setup-pstack`) and upstream `agents/`. `SYNC_REPORT.md` lists them. Some generated skills still name `pstack-how` and `pstack-arena`, which do not exist yet.
+Skills in matrix classes C3/C4 (`poteto-mode`, `poteto-help`, `figure-it-out`, `automate-me`, `swarm`, `arena`, `interrogate`, `how`, `recall`, `ketchup`, `no-comments`, the four verification skills, `reflect`, `no-prose`, `show-me-your-work`, `setup-pstack`) and upstream `agents/`. `SYNC_REPORT.md` lists them. Some generated skills still name `how` and `arena`, which do not exist yet.

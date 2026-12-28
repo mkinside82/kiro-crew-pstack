@@ -10,7 +10,7 @@ import { appendText, extractSection, prependText } from "./compose.mjs";
 
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const SKILL_MD = /^skills\/([^/]+)\/SKILL\.md$/;
-const SKILL_OUT = /^skills\/(pstack-[^/]+)\/SKILL\.md$/;
+const SKILL_OUT = /^skills\/([^/]+)\/SKILL\.md$/;
 
 /** Exactly one classification per upstream path; anything else stops the run. */
 export function classify(p, lock, rules) {
@@ -61,10 +61,10 @@ function normalizeSkillFrontmatter(text, dir, cfg, where) {
     if (l.key === "name") {
       if (l.value !== dir) throw new Stop("unsupported", `frontmatter name '${l.value}' differs from directory '${dir}'`, where);
       haveName = true;
-      out.push(`name: pstack-${dir}`);
+      out.push(`name: ${dir}`);
     } else if (l.key === "description") {
       haveDesc = true;
-      out.push(optIn ? `description: ${optInDescription(l.value, `pstack-${dir}`, cfg, where)}` : l.raw);
+      out.push(optIn ? `description: ${optInDescription(l.value, dir, cfg, where)}` : l.raw);
     } else out.push(l.raw);
   }
   if (!haveName || !haveDesc) throw new Stop("unsupported", "frontmatter lacks name or description", where);
@@ -114,7 +114,7 @@ function agentJson(text, name, where) {
   if (get("name") !== name) throw new Stop("unsupported", `agent name '${get("name")}' differs from file name '${name}'`, where);
   for (const l of fm.lines) if (!["name", "description", "model", "is_background"].includes(l.key)) throw new Stop("unsupported", `unknown agent frontmatter key '${l.key}'`, where);
   if (!get("description")) throw new Stop("unsupported", "agent lacks a description", where);
-  return { name: `pstack-${name}`, description: get("description"), prompt: fm.body.trim(), ...(READ_ONLY_AGENTS.has(name) ? { tools: ["read", "grep", "glob"], allowedTools: ["read", "grep", "glob"] } : { tools: ["read", "grep", "glob", "code", "write", "shell"], allowedTools: ["read", "grep", "glob", "code"] }) };
+  return { name, description: get("description"), prompt: fm.body.trim(), ...(READ_ONLY_AGENTS.has(name) ? { tools: ["read", "grep", "glob"], allowedTools: ["read", "grep", "glob"] } : { tools: ["read", "grep", "glob", "code", "write", "shell"], allowedTools: ["read", "grep", "glob", "code"] }) };
 }
 
 const marker = (release, from) => `<!-- generated-by: kiro-crew-pstack ${release} from ${from}, do not edit -->`;
@@ -130,7 +130,7 @@ export function buildGenerated({ lock, lockBytes, rules, getBlob }) {
   const files = new Map(); // outPath -> {bytes, owner, source}
   const counts = new Map();
   const overrides = new Map(rules.overrides.map((o) => [o.path, o]));
-  const outOf = (p) => { const m = /^skills\/([^/]+)\/(.+)$/.exec(p); return m ? `skills/pstack-${m[1]}/${m[2]}` : null; };
+  const outOf = (p) => { const m = /^skills\/([^/]+)\/(.+)$/.exec(p); return m ? `skills/${m[1]}/${m[2]}` : null; };
   const textOf = (p, raw) => {
     try { return new TextDecoder("utf-8", { fatal: true }).decode(raw); } catch { throw new Stop("unsupported", "not valid UTF-8", p); }
   };
@@ -161,7 +161,7 @@ export function buildGenerated({ lock, lockBytes, rules, getBlob }) {
     const agent = /^agents\/([^/]+)\.md$/.exec(p);
     if (agent) {
       const a = agentJson(render(p), agent[1], p);
-      files.set(`agents/pstack-${agent[1]}.json`, { bytes: Buffer.from(`${JSON.stringify(a, null, 2)}\n`, "utf8"), owner: "rules", source: p });
+      files.set(`agents/${agent[1]}.json`, { bytes: Buffer.from(`${JSON.stringify(a, null, 2)}\n`, "utf8"), owner: "rules", source: p });
       continue;
     }
     const skill = /^skills\/([^/]+)\/(.+)$/.exec(p);
@@ -200,7 +200,7 @@ export function buildGenerated({ lock, lockBytes, rules, getBlob }) {
       composed.add(out);
       continue;
     }
-    if (!/^skills\/pstack-[^/]+\//.test(e.output)) throw new Stop("validation", "compose output must live under skills/pstack-<name>/", where);
+    if (!/^skills\/[^/]+\//.test(e.output)) throw new Stop("validation", "compose output must live under skills/<name>/", where);
     if (files.has(e.output)) throw new Stop("validation", `compose output collides with an existing generated file (two owners): ${e.output}`, where);
     if (e.op === "port-only") {
       files.set(e.output, { bytes: Buffer.from(finalizeOwned(e.output, e.text, adapter.release, "port-only", adapter.frontmatter, where), "utf8"), owner: "port-only" });
@@ -235,21 +235,21 @@ export function buildGenerated({ lock, lockBytes, rules, getBlob }) {
     for (const t of rules.denylist) if (text.includes(t.token)) throw new Stop("validation", `denylisted token ${JSON.stringify(t.token)} survives`, out);
   }
 
-  // Reference check: every pstack-<name> token must be a generated skill or a deferred (known, not yet generated) one.
+  // Reference check: every skill reference (a relative link `](../<name>/SKILL.md)` or a `$<name>` load token naming an upstream skill) must be a generated skill or a deferred (known, not yet generated) one.
   const deferred = new Set(rules.include.filter((e) => e.action === "defer").map((e) => /^skills\/([^/*]+)\/\*\*$/.exec(e.path)?.[1]).filter(Boolean));
+  const upstreamSkills = new Set([...classes.keys()].map((p) => /^skills\/([^/]+)\//.exec(p)?.[1]).filter(Boolean));
   const pendingRefs = new Map(); // out path -> Set(skill)
   for (const [out, f] of files) {
     if (out.startsWith("licenses/")) continue;
-    for (const m of f.bytes.toString("utf8").matchAll(/pstack-([a-z0-9]+(?:-[a-z0-9]+)*)/g)) {
-      const n = m[1];
-      if (files.has(`skills/pstack-${n}/SKILL.md`) || files.has(`agents/pstack-${n}.json`)) continue;
+    const text = f.bytes.toString("utf8");
+    const refs = [...[...text.matchAll(/\]\(\.\.\/([a-z0-9]+(?:-[a-z0-9]+)*)\/SKILL\.md\)/g)].map((m) => m[1]), ...[...text.matchAll(/\$([a-z0-9]+(?:-[a-z0-9]+)*)/g)].map((m) => m[1]).filter((n) => upstreamSkills.has(n))];
+    for (const n of refs) {
+      if (files.has(`skills/${n}/SKILL.md`) || files.has(`agents/${n}.json`)) continue;
       if (deferred.has(n)) { (pendingRefs.get(out) ?? pendingRefs.set(out, new Set()).get(out)).add(n); continue; }
-      if (n === "for-kiro") continue;
-      throw new Stop("unsupported", `reference to unknown skill 'pstack-${n}'`, out);
+      throw new Stop("unsupported", `reference to unknown skill '${n}'`, out);
     }
   }
   // Unmapped slash commands naming an upstream skill are not guessed (ADR-0005 stop list).
-  const upstreamSkills = new Set([...classes.keys()].map((p) => /^skills\/([^/]+)\//.exec(p)?.[1]).filter(Boolean));
   for (const [out, f] of files) {
     if (out.startsWith("licenses/")) continue;
     for (const m of f.bytes.toString("utf8").matchAll(/(?<![\w/.<>)-])\/([a-z][a-z0-9-]*)(?![\w/.-])/g)) {
@@ -292,7 +292,7 @@ The upstream license text is in \`LICENSE-upstream-pstack\` next to this file, c
 - Upstream commit: ${lock.commit}
 - pstack version at that commit: ${lock.version}
 
-Changes: generated by kiro-crew-pstack with fixed substitution rules and an adapter (skill names get the \`pstack-\` prefix, Cursor-only frontmatter keys are dropped, a generated-by marker is added). No other edits.
+Changes: generated by kiro-crew-pstack with fixed substitution rules and an adapter (skill and agent names stay as upstream, Cursor-only frontmatter keys are dropped, a generated-by marker is added). No other edits.
 
 This project is independent. It is not affiliated with or endorsed by Cursor or Kiro.
 `;
@@ -317,7 +317,7 @@ The upstream license text is in \`LICENSE-upstream-pstack\`, copied byte for byt
 |---|---|---|---|
 | \`generated/skills/\` | [${lock.repository}/${lock.path}](${url}) | ${lock.license.spdx} | \`${lock.commit}\` (pstack ${lock.version}) |
 
-Changes: generated by kiro-crew-pstack ${release} with fixed substitution rules (\`rules/\`) and an adapter (\`adapter/\`). Skill names get the \`pstack-\` prefix, Cursor-only frontmatter keys are dropped, and a generated-by marker is added.
+Changes: generated by kiro-crew-pstack ${release} with fixed substitution rules (\`rules/\`) and an adapter (\`adapter/\`). Skill and agent names stay as upstream, Cursor-only frontmatter keys are dropped, and a generated-by marker is added.
 
 Port-authored files (adapter-owned text, not from upstream):
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Fake `kirocrew` for installer tests. FAKE_CREW_VERSION overrides the reported version.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
 const a = process.argv.slice(2);
 if (a[0] === "--version") { console.log(`kirocrew ${process.env.FAKE_CREW_VERSION ?? "0.17.0"}`); process.exit(0); }
 if (a[0] === "agent" && a[1] === "validate") {
@@ -8,5 +9,21 @@ if (a[0] === "agent" && a[1] === "validate") {
   const text = readFileSync(a[2], "utf8");
   if (text.includes("INVALID")) { console.error("bogus: unknown field"); process.exit(1); }
   console.log("Checked 1 agent spec(s): 0 problem(s)."); process.exit(0);
+}
+// `skills list --live --json`: every SKILL.md under $KIROCREW_HOME/skills (key = relative dir), plus FAKE_CREW_SKILLS (JSON array of extra keys, e.g. built-ins).
+if (a[0] === "skills" && a[1] === "list" && !process.env.FAKE_CREW_NO_LIST) {
+  const root = path.join(process.env.KIROCREW_HOME, "skills");
+  const keys = JSON.parse(process.env.FAKE_CREW_SKILLS ?? "[]");
+  const walk = (d, rel) => { if (!existsSync(d)) return; for (const e of readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) walk(path.join(d, e.name), rel ? `${rel}/${e.name}` : e.name); else if (e.name === "SKILL.md" && rel) keys.push(rel); } };
+  walk(root, "");
+  console.log(JSON.stringify({ live: keys.sort().map((key) => ({ key })), live_status: "complete" })); process.exit(0);
+}
+// `agent list`: a header, one built-in row, every $HOME/.kiro/agents/*.json, plus FAKE_CREW_AGENTS (comma separated).
+if (a[0] === "agent" && a[1] === "list" && !process.env.FAKE_CREW_NO_LIST) {
+  const dir = path.join(process.env.HOME, ".kiro/agents");
+  const names = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)) : [];
+  console.log("NAME                 KIRO_AGENT           WORKSPACE");
+  for (const n of ["default *", ...names, ...(process.env.FAKE_CREW_AGENTS ?? "").split(",").filter(Boolean)]) console.log(`${n.padEnd(20)} kirocrew             default`);
+  process.exit(0);
 }
 process.exit(2);

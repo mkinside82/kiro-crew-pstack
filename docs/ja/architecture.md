@@ -14,7 +14,7 @@ flowchart LR
   S -->|決定的な変換| G[generated/<br/>スキル・ライセンス・release.json]
   G -->|npm run validate, sync:check| V[検証]
   G --> I[インストーラ]
-  I -->|pstack- 接頭辞・マニフェスト・バックアップ| C[Kiro Crew ホーム]
+  I -->|pstack/ フォルダ・マニフェスト・バックアップ| C[Kiro Crew ホーム]
   W[GitHub Actions] -.->|同期 PR・自動マージなし| S
 ```
 
@@ -28,7 +28,7 @@ flowchart LR
 | 0004 | 上流は完全なコミット SHA とファイルごとの blob ハッシュで固定。更新は別モード |
 | 0005 | 同期は決定的で、未対応または失敗があれば何も書かず非ゼロ終了で停止 |
 | 0006 | 生成ファイルは手で編集しない。変更は規則、アダプタ、宣言済みオーバーライドへ |
-| 0007 | Kiro 向けの命名(`pstack-` 接頭辞)、frontmatter 正規化、エージェント JSON、モデル対応 |
+| 0007 | Kiro 向けの命名(上流と同じ名前。`pstack-` 接頭辞は撤回)、frontmatter 正規化、エージェント JSON、モデル対応 |
 | 0008 | 生成物はコミットし、再現可能で、CI で検査 |
 | 0009 | Conductor が実行を調整し、Poteto Mode はプレイブックと品質基準を選ぶ。二重の指揮はしない |
 | 0010 | 静的検査は CI、Crew 適合性はローカル、挙動評価は手動 |

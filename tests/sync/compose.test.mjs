@@ -15,14 +15,14 @@ const rules = () => { const r = BASE_RULES(); r.include.push({ path: "skills/rou
 const OWNED = {
   "adapter/append/runtime.md": "Runtime rule: use the Conductor.\n",
   "adapter/append/head.md": "Head note.\n",
-  "adapter/split/worker.md": "---\nname: pstack-worker-contract\ndescription: \"Worker contract.\"\n---\n\n# Worker contract\n",
-  "adapter/port-only/user-rules.md": "---\nname: pstack-user-rules\ndescription: \"User rules.\"\n---\n\n# User rules\n\nAuthored by the port.\n",
+  "adapter/split/worker.md": "---\nname: worker-contract\ndescription: \"Worker contract.\"\n---\n\n# Worker contract\n",
+  "adapter/port-only/user-rules.md": "---\nname: user-rules\ndescription: \"User rules.\"\n---\n\n# User rules\n\nAuthored by the port.\n",
 };
 const COMPOSE = [
   { id: "runtime", op: "append", rationale: "r", owner_file: "adapter/append/runtime.md", target: "skills/router/SKILL.md" },
   { id: "head", op: "prepend", rationale: "r", owner_file: "adapter/append/head.md", target: "skills/alpha/SKILL.md" },
-  { id: "worker", op: "split", rationale: "r", owner_file: "adapter/split/worker.md", source: "skills/router/SKILL.md", output: "skills/pstack-worker-contract/SKILL.md", sections: [{ heading: "## Worker" }, { start: "<!-- contract:start -->", end: "<!-- contract:end -->" }] },
-  { id: "user-rules", op: "port-only", rationale: "r", owner_file: "adapter/port-only/user-rules.md", output: "skills/pstack-user-rules/SKILL.md" },
+  { id: "worker", op: "split", rationale: "r", owner_file: "adapter/split/worker.md", source: "skills/router/SKILL.md", output: "skills/worker-contract/SKILL.md", sections: [{ heading: "## Worker" }, { start: "<!-- contract:start -->", end: "<!-- contract:end -->" }] },
+  { id: "user-rules", op: "port-only", rationale: "r", owner_file: "adapter/port-only/user-rules.md", output: "skills/user-rules/SKILL.md" },
 ];
 COMPOSE[2].sections = [{ heading: "## Worker" }, { heading: "## Tail" }];
 
@@ -41,19 +41,19 @@ const gen = (w, p) => w.read(`generated/${p}`).toString();
 test("append, prepend, split and port-only produce files with the right owners", () => {
   const w = cworld();
   run(w);
-  const router = gen(w, "skills/pstack-router/SKILL.md");
+  const router = gen(w, "skills/router/SKILL.md");
   assert.ok(router.endsWith("<!-- adapter:append runtime -->\nRuntime rule: use the Conductor.\n"));
   assert.match(router, /Tail text\.\n\n<!-- adapter:append runtime -->/);
-  const alpha = gen(w, "skills/pstack-alpha/SKILL.md");
+  const alpha = gen(w, "skills/alpha/SKILL.md");
   assert.match(alpha, /do not edit -->\n<!-- adapter:prepend head -->\nHead note\.\n\n\n?# alpha/);
-  const worker = gen(w, "skills/pstack-worker-contract/SKILL.md");
-  assert.match(worker, /^---\nname: pstack-worker-contract\ndescription: "Worker contract\."\n---\n<!-- generated-by: kiro-crew-pstack 0\.0\.1 from cursor\/plugins@aaaaaaaaaaaa, do not edit -->\n\n# Worker contract\n\n## Worker\n\nWorker text\.\n\n### Detail\n\nDetail text\.\n\n## Tail\n\nTail text\.\n$/);
+  const worker = gen(w, "skills/worker-contract/SKILL.md");
+  assert.match(worker, /^---\nname: worker-contract\ndescription: "Worker contract\."\n---\n<!-- generated-by: kiro-crew-pstack 0\.0\.1 from cursor\/plugins@aaaaaaaaaaaa, do not edit -->\n\n# Worker contract\n\n## Worker\n\nWorker text\.\n\n### Detail\n\nDetail text\.\n\n## Tail\n\nTail text\.\n$/);
   assert.ok(!worker.includes("Intro line") && !worker.includes("Rule one"));
-  assert.match(gen(w, "skills/pstack-user-rules/SKILL.md"), /from port-only, do not edit -->\n\n# User rules/);
+  assert.match(gen(w, "skills/user-rules/SKILL.md"), /from port-only, do not edit -->\n\n# User rules/);
   const rel = JSON.parse(w.read("generated/release.json"));
   assert.deepEqual(validateRelease(rel), []);
   assert.deepEqual(
-    ["skills/pstack-router/SKILL.md", "skills/pstack-alpha/SKILL.md", "skills/pstack-worker-contract/SKILL.md", "skills/pstack-user-rules/SKILL.md", "skills/pstack-router/worker.md"].map((p) => [rel.files[p].owner, rel.files[p].source]),
+    ["skills/router/SKILL.md", "skills/alpha/SKILL.md", "skills/worker-contract/SKILL.md", "skills/user-rules/SKILL.md", "skills/router/worker.md"].map((p) => [rel.files[p].owner, rel.files[p].source]),
     [["append", "skills/router/SKILL.md"], ["append", "skills/alpha/SKILL.md"], ["split", "skills/router/SKILL.md"], ["port-only", undefined], ["rules", "skills/router/worker.md"]],
   );
   for (const [p, e] of Object.entries(rel.files)) assert.equal(sha256(w.read(`generated/${p}`)), e.sha256);
@@ -63,7 +63,7 @@ test("append, prepend, split and port-only produce files with the right owners",
 test("a heading section ends at the next heading of the same or higher level and ignores fenced headings", () => {
   const w = cworld({ compose: [COMPOSE[2]].map((e) => ({ ...e, sections: [{ heading: "## Rules" }] })) });
   run(w);
-  const out = gen(w, "skills/pstack-worker-contract/SKILL.md");
+  const out = gen(w, "skills/worker-contract/SKILL.md");
   assert.match(out, /## Rules\n\nRule one\.\n\n```\n## Rules\n```\n$/);
   assert.ok(!out.includes("Worker text"));
 });
@@ -72,7 +72,7 @@ test("start and end markers select the lines between them", () => {
   const e = { ...COMPOSE[2], source: "skills/router/worker.md", sections: [{ start: "<!-- contract:start -->", end: "<!-- contract:end -->" }] };
   const w = cworld({ compose: [e] });
   run(w);
-  assert.match(gen(w, "skills/pstack-worker-contract/SKILL.md"), /# Worker contract\n\nContract line one\.\nContract line two\.\n$/);
+  assert.match(gen(w, "skills/worker-contract/SKILL.md"), /# Worker contract\n\nContract line one\.\nContract line two\.\n$/);
 });
 
 test("idempotent, deterministic and --check clean", () => {
@@ -94,7 +94,7 @@ test("idempotent, deterministic and --check clean", () => {
 test("--check detects a hand edit of a composed file", () => {
   const w = cworld();
   run(w);
-  writeFileSync(path.join(w.root, "generated/skills/pstack-user-rules/SKILL.md"), "edited\n");
+  writeFileSync(path.join(w.root, "generated/skills/user-rules/SKILL.md"), "edited\n");
   stops(() => run(w, "check"), "drift", /generated-drift/);
 });
 
@@ -117,14 +117,14 @@ bad("owner file is missing", (w) => rmSync(path.join(w.root, "adapter/append/run
 bad("owner file is empty", (w) => put(w.root, "adapter/append/runtime.md", "\n"), "validation", /empty/);
 bad("owner file has CRLF", (w) => put(w.root, "adapter/append/runtime.md", "a\r\nb\r\n"), "validation", /CR/);
 bad("owner file is a symlink", (w) => { rmSync(path.join(w.root, "adapter/append/runtime.md")); symlinkSync("/etc/hosts", path.join(w.root, "adapter/append/runtime.md")); }, "validation", /symlink|not a regular|owner file/);
-bad("output collides with a rules-owned file", (w) => setCompose(w, (c) => { c[3].output = "skills/pstack-router/SKILL.md"; return c; }), "validation", /collides/);
+bad("output collides with a rules-owned file", (w) => setCompose(w, (c) => { c[3].output = "skills/router/SKILL.md"; return c; }), "validation", /collides/);
 bad("two compose entries write one output", (w) => setCompose(w, (c) => { c[3].output = c[2].output; return c; }), "validation", /collides/);
-bad("output outside skills/pstack-*", (w) => setCompose(w, (c) => { c[3].output = "release.json"; return c; }), "validation", /skills\/pstack-/);
-bad("port-only frontmatter name differs from its directory", (w) => put(w.root, "adapter/port-only/user-rules.md", OWNED["adapter/port-only/user-rules.md"].replace("pstack-user-rules", "other")), "validation", /must equal the output directory/);
+bad("output outside skills/*", (w) => setCompose(w, (c) => { c[3].output = "release.json"; return c; }), "validation", /skills\//);
+bad("port-only frontmatter name differs from its directory", (w) => put(w.root, "adapter/port-only/user-rules.md", OWNED["adapter/port-only/user-rules.md"].replace("user-rules", "other")), "validation", /must equal the output directory/);
 bad("port-only frontmatter has a dropped key", (w) => put(w.root, "adapter/port-only/user-rules.md", OWNED["adapter/port-only/user-rules.md"].replace("description", "model: x\ndescription")), "validation", /keep list/);
 bad("port-only SKILL.md without frontmatter", (w) => put(w.root, "adapter/port-only/user-rules.md", "# no frontmatter\n"), "validation", /no frontmatter/);
 bad("appended text carries a denylisted token", (w) => put(w.root, "adapter/append/runtime.md", "See .cursor/rules now.\n"), "validation", /denylisted/);
-bad("appended text names an unknown skill", (w) => put(w.root, "adapter/append/runtime.md", "Call pstack-nothing.\n"), "unsupported", /unknown skill/);
+bad("appended text names an unknown skill", (w) => put(w.root, "adapter/append/runtime.md", "See [x](../nothing/SKILL.md).\n"), "unsupported", /unknown skill/);
 bad("compose entry fails the schema", (w) => setCompose(w, (c) => { delete c[0].target; return c; }), "validation", /requires 'target'/);
 bad("split source is excluded", (w) => setCompose(w, (c) => { c[2].source = "README.md"; return c; }), "unsupported", /excluded/);
 
@@ -142,9 +142,9 @@ test("upstream edits inside the target and inside a section flow through without
   const up2 = makeUpstream(f2);
   const source = fakeSource({ [COMMIT_A]: w.up.entries, [COMMIT_B]: up2.entries }, new Map([...w.up.blobs, ...up2.blobs]));
   runSync({ root: w.root, source, update: COMMIT_B });
-  assert.match(gen(w, "skills/pstack-worker-contract/SKILL.md"), /Worker text, edited\./);
-  assert.match(gen(w, "skills/pstack-router/SKILL.md"), /Intro edited\.[\s\S]*Runtime rule/);
-  assert.match(gen(w, "skills/pstack-alpha/SKILL.md"), /Head note\.[\s\S]*New body/);
+  assert.match(gen(w, "skills/worker-contract/SKILL.md"), /Worker text, edited\./);
+  assert.match(gen(w, "skills/router/SKILL.md"), /Intro edited\.[\s\S]*Runtime rule/);
+  assert.match(gen(w, "skills/alpha/SKILL.md"), /Head note\.[\s\S]*New body/);
 });
 
 test("an upstream edit that removes a split section stops the --update and writes nothing", () => {
@@ -160,14 +160,14 @@ test("an upstream edit that removes a split section stops the --update and write
 });
 
 const OV = (blob) => [{ path: "skills/alpha/SKILL.md", kind: "policy", why: "test", since: "0.0.1", upstream_status: "none", base_blob: blob }];
-const OV_TEXT = "---\nname: pstack-alpha\ndescription: \"Replaced alpha.\"\n---\n\n# Replaced alpha\n";
+const OV_TEXT = "---\nname: alpha\ndescription: \"Replaced alpha.\"\n---\n\n# Replaced alpha\n";
 
 test("override replaces the file while base_blob matches, with owner override", () => {
   const w = cworld({ compose: null, owned: { "rules/overrides/skills/alpha/SKILL.md": OV_TEXT } });
   w.rewrite(w.root, "rules/overrides.json", { schema: 1, overrides: OV(w.up.entries.find((e) => e.path === "skills/alpha/SKILL.md").blob) });
   run(w);
-  assert.match(gen(w, "skills/pstack-alpha/SKILL.md"), /^---\nname: pstack-alpha\ndescription: "Replaced alpha\."\n---\n<!-- generated-by[^\n]*-->\n\n# Replaced alpha\n$/);
-  assert.equal(JSON.parse(w.read("generated/release.json")).files["skills/pstack-alpha/SKILL.md"].owner, "override");
+  assert.match(gen(w, "skills/alpha/SKILL.md"), /^---\nname: alpha\ndescription: "Replaced alpha\."\n---\n<!-- generated-by[^\n]*-->\n\n# Replaced alpha\n$/);
+  assert.equal(JSON.parse(w.read("generated/release.json")).files["skills/alpha/SKILL.md"].owner, "override");
   run(w, "check");
 });
 
@@ -197,7 +197,7 @@ test("root NOTICE.md and LICENSE-upstream-pstack are generated, listed and check
   const n = w.read("NOTICE.md").toString();
   assert.match(n, /\| `generated\/skills\/` \| \[cursor\/plugins\/pstack\]\(https:\/\/github\.com\/cursor\/plugins\/tree\/a{40}\/pstack\) \| MIT \| `a{40}`/);
   assert.match(n, /\| `adapter\/append\/runtime\.md` \| append \| `skills\/router\/SKILL\.md` \|/);
-  assert.match(n, /\| `adapter\/port-only\/user-rules\.md` \| port-only \| `skills\/pstack-user-rules\/SKILL\.md` \|/);
+  assert.match(n, /\| `adapter\/port-only\/user-rules\.md` \| port-only \| `skills\/user-rules\/SKILL\.md` \|/);
   assert.match(n, /not affiliated with or endorsed by Cursor or Kiro/);
   run(w, "check");
   writeFileSync(path.join(w.root, "NOTICE.md"), "edited\n");

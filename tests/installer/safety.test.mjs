@@ -13,7 +13,7 @@ const manifestObj = (files) => ({
 test("partial state: crash mid-run -> doctor says partial-install, install refuses, rollback restores", () => {
   const s = sandbox();
   assert.equal(s.run(["install"], { source: s.rel1 }).code, 0);
-  const before = readFileSync(path.join(s.skills, "pstack-how/SKILL.md"), "utf8");
+  const before = readFileSync(path.join(s.skills, "pstack/how/SKILL.md"), "utf8");
   const r = s.run(["update"], { source: s.rel2, env: { PSTACK_TEST_CRASH_AFTER: "2" } });
   assert.equal(r.code, 99);
   assert.ok(!readFileSync(path.join(s.state, "manifest.json"), "utf8").includes("1.1.0"), "manifest is written last");
@@ -22,7 +22,7 @@ test("partial state: crash mid-run -> doctor says partial-install, install refus
   assert.match(d.out, /partial-install/);
   assert.equal(s.run(["update"], { source: s.rel2 }).code, 2);
   assert.equal(s.run(["rollback"]).code, 0);
-  assert.equal(readFileSync(path.join(s.skills, "pstack-how/SKILL.md"), "utf8"), before);
+  assert.equal(readFileSync(path.join(s.skills, "pstack/how/SKILL.md"), "utf8"), before);
   assert.equal(s.run(["doctor"]).code, 0);
   assert.equal(s.run(["update"], { source: s.rel2 }).code, 0, "works again after rollback");
 });
@@ -33,7 +33,7 @@ test("crash during a fresh install leaves no manifest; rollback removes the left
   assert.ok(!existsSync(path.join(s.state, "manifest.json")));
   assert.match(s.run(["doctor"]).out, /partial-install/);
   assert.equal(s.run(["rollback"]).code, 0);
-  assert.ok(!existsSync(path.join(s.skills, "pstack-how")));
+  assert.ok(!existsSync(path.join(s.skills, "pstack/how")));
   assert.equal(s.run(["doctor"]).code, 0);
 });
 
@@ -42,23 +42,24 @@ test("failure mid-run restores automatically and exits non-zero", () => {
   const r = s.run(["install"], { source: s.rel1, env: { PSTACK_TEST_FAIL_AFTER: "2" } });
   assert.equal(r.code, 1);
   assert.match(r.err, /restored from backup/);
-  assert.ok(!existsSync(path.join(s.skills, "pstack-how")));
+  assert.ok(!existsSync(path.join(s.skills, "pstack/how")));
   assert.ok(!existsSync(path.join(s.state, "manifest.json")));
   assert.equal(s.run(["install"], { source: s.rel1 }).code, 0);
 });
 
 test("malicious release: traversal, absolute, backslash, symlink, bad hash, stray root, wide agent", () => {
   const cases = {
-    traversal: { "skills/pstack-x/../../evil": "x" },
+    traversal: { "skills/x/../../evil": "x" },
     absolute: { "/etc/evil": "x" },
-    backslash: { "skills/pstack-x\\SKILL.md": "x" },
-    "no prefix": { "skills/how/SKILL.md": "x" },
+    backslash: { "skills/x\\SKILL.md": "x" },
+    "skill file outside a name directory": { "skills/SKILL.md": "x" },
+    "bad skill name": { "skills/Bad_Name/SKILL.md": "x" },
     "outside roots": { "docs/readme.md": "x" },
-    "agent in subdir": { "agents/sub/pstack-a.json": "{}" },
+    "agent in subdir": { "agents/sub/a.json": "{}" },
     "wildcard tools": { "agents/pstack-a.json": JSON.stringify({ name: "pstack-a", allowedTools: ["*"] }) },
     "resources escape": { "agents/pstack-a.json": JSON.stringify({ name: "pstack-a", resources: ["file://../../.ssh/*"] }) },
     "name mismatch": { "agents/pstack-a.json": JSON.stringify({ name: "other" }) },
-    collision: { "skills/pstack-a/SKILL.md": "x", "skills/pstack-A/SKILL.md": "y" },
+    collision: { "skills/a/SKILL.md": "x", "skills/A/SKILL.md": "y" },
   };
   for (const [name, spec] of Object.entries(cases)) {
     const s = sandbox();
@@ -82,7 +83,7 @@ test("malicious release: symlinked file and hash mismatch", () => {
   const s = sandbox();
   const dir = path.join(s.root, "sym");
   buildRelease(dir, "9.0.0", SPEC_V1);
-  const target = path.join(dir, "skills/pstack-why/SKILL.md");
+  const target = path.join(dir, "skills/why/SKILL.md");
   writeFileSync(path.join(s.root, "secret"), "secret");
   rmSync(target);
   symlinkSync(path.join(s.root, "secret"), target);
@@ -99,12 +100,12 @@ test("malicious release: symlinked file and hash mismatch", () => {
 
 test("malicious manifest: bad paths, symlink target, wrong schema, scope mismatch", () => {
   const cases = {
-    traversal: manifestObj({ "pstack-x/../../etc/passwd": { root: "skills", sha256: hash(), mode: "0444" } }),
+    traversal: manifestObj({ "pstack/x/../../etc/passwd": { root: "skills", sha256: hash(), mode: "0444" } }),
     absolute: manifestObj({ "/etc/passwd": { root: "skills", sha256: hash(), mode: "0444" } }),
     "no prefix": manifestObj({ "my-skill/SKILL.md": { root: "skills", sha256: hash(), mode: "0444" } }),
-    "agent path": manifestObj({ "pstack-a/b.json": { root: "agents", sha256: hash(), mode: "0444" } }),
-    "bad root": manifestObj({ "pstack-a/x": { root: "state", sha256: hash(), mode: "0444" } }),
-    "bad sha": manifestObj({ "pstack-a/x": { root: "skills", sha256: "zz", mode: "0444" } }),
+    "agent path": manifestObj({ "pstack/a/b.json": { root: "agents", sha256: hash(), mode: "0444" } }),
+    "bad root": manifestObj({ "pstack/a/x": { root: "state", sha256: hash(), mode: "0444" } }),
+    "bad sha": manifestObj({ "pstack/a/x": { root: "skills", sha256: "zz", mode: "0444" } }),
     scope: { ...manifestObj({}), scope: "project" },
   };
   for (const [name, m] of Object.entries(cases)) {
@@ -116,7 +117,7 @@ test("malicious manifest: bad paths, symlink target, wrong schema, scope mismatc
       const r = s.run(cmd, { source: s.rel2 });
       assert.ok([2, 3].includes(r.code), `${name} ${cmd[0]}: code ${r.code}`);
     }
-    assert.ok(existsSync(path.join(s.skills, "pstack-why/SKILL.md")), `${name}: installed files untouched`);
+    assert.ok(existsSync(path.join(s.skills, "pstack/why/SKILL.md")), `${name}: installed files untouched`);
     assert.ok(orig.length);
   }
 });
@@ -127,8 +128,8 @@ test("a symlink where a manifest file should be is refused, target untouched", (
   const outside = path.join(s.root, "outside");
   mkdirSync(outside);
   writeFileSync(path.join(outside, "SKILL.md"), "victim");
-  rmSync(path.join(s.skills, "pstack-why"), { recursive: true, force: true });
-  symlinkSync(outside, path.join(s.skills, "pstack-why"));
+  rmSync(path.join(s.skills, "pstack/why"), { recursive: true, force: true });
+  symlinkSync(outside, path.join(s.skills, "pstack/why"));
   const r = s.run(["uninstall"]);
   assert.notEqual(r.code, 0);
   assert.equal(readFileSync(path.join(outside, "SKILL.md"), "utf8"), "victim");
@@ -149,5 +150,5 @@ test("--prefix ignores the HOME environment (tests cannot reach a real ~/.kiro)"
   const s = sandbox();
   const r = s.run(["install"], { source: s.rel1, env: { HOME: "/nonexistent-home", KIROCREW_HOME: "/nonexistent-crew", XDG_DATA_HOME: "/nonexistent-data" } });
   assert.equal(r.code, 0, r.err);
-  assert.ok(existsSync(path.join(s.skills, "pstack-how/SKILL.md")));
+  assert.ok(existsSync(path.join(s.skills, "pstack/how/SKILL.md")));
 });

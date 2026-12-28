@@ -2,7 +2,7 @@
 
 > Unofficial, independent port. Not affiliated with Cursor, Kiro, or the upstream author. Japanese: [docs/ja/installation.md](ja/installation.md).
 
-**Status: unverified on a real Kiro Crew.** The installer is tested only against temporary directories and a fake `kirocrew` binary. A real `~/.kiro` install run from inside a Crew chat stopped with `EPERM` on `~/.kiro/agents` (the chat sandbox protects agent definitions) and was rolled back automatically; run `install` from your own terminal instead ([real-env check](reviews/real-env-check.md)). Whether a live Crew chat can select an installed `pstack-*` agent is open (see [known limitations](known-limitations.md)).
+**Status: unverified on a real Kiro Crew.** The installer is tested only against temporary directories and a fake `kirocrew` binary. A real `~/.kiro` install run from inside a Crew chat stopped with `EPERM` on `~/.kiro/agents` (the chat sandbox protects agent definitions) and was rolled back automatically; run `install` from your own terminal instead ([real-env check](reviews/real-env-check.md)). Whether a live Crew chat can select an installed `pstack/` agent is open (see [known limitations](known-limitations.md)).
 
 ## Requirements
 
@@ -51,15 +51,17 @@ node tools/install.mjs uninstall --prefix /tmp/kcp-try
 
 ## Where files go
 
-- Skills: `<crew-home>/skills/pstack-*/`. Crew home is `--crew-home`, else `KIROCREW_HOME`, else `~/.kiro/crew`.
-- Agents (`pstack-poteto-agent`, `pstack-comment-sicko`): `~/.kiro/agents/pstack-*.json`.
-- Licenses: `skills/pstack-licenses/` (a plain directory without `SKILL.md`).
+- Skills: `<crew-home>/skills/pstack/<name>/` (upstream names; Crew lists them as `pstack/<name>`, so `$poteto-mode` loads one, and `$pstack/poteto-mode` works when another skill shares the name). Crew home is `--crew-home`, else `KIROCREW_HOME`, else `~/.kiro/crew`.
+- Agents (`poteto-agent`, `comment-sicko`): `~/.kiro/agents/<name>.json` (upstream names).
+- Licenses: `skills/pstack/licenses/` (a plain directory without `SKILL.md`).
 - State: `${XDG_DATA_HOME:-~/.local/share}/kiro-crew-pstack/` holding `manifest.json`, `release.json`, `backups/`, `staging/` and `user-overrides/README.md`.
 - `--project <dir>` installs into `<dir>/.kiro/skills` and `<dir>/.kiro/agents` instead.
 
 ## Safety behavior
 
 - A target file that exists but is not in the manifest aborts the whole run before any write.
+- Names are checked before every `install` and `update`: if any skill Crew lists (any folder, built-in or imported) or any agent already uses a name this release installs, the run stops, prints every colliding name, and writes nothing. Your files are never overwritten.
+- Upgrading from 0.1.x (names with a `pstack-` prefix): `node tools/install.mjs update` removes the old `pstack-*` files listed in the old manifest (edited ones are kept, exit 5) and installs the new names. Files not in the manifest are never touched.
 - Files you edited are kept on update; the new version is written next to it as `<file>.pstack-new` (exit 5).
 - Crew's `config.json`, `config.local.json` and hooks are never opened.
 - Every run is backed up and restored automatically on error.

@@ -8,21 +8,21 @@ import { validateRelease } from "../../tools/lib/validators.mjs";
 import { runSync } from "../../tools/sync/index.mjs";
 import { BASE_FILES, BASE_RULES, LICENSE, SKILL, stops, tree, world } from "./helpers.mjs";
 
-test("generates prefixed skills, marker, opt-in description, licenses and a valid release.json", () => {
+test("generates skills under upstream names, marker, opt-in description, licenses and a valid release.json", () => {
   const w = world();
   runSync({ root: w.root, source: w.source });
-  const alpha = w.read("generated/skills/pstack-alpha/SKILL.md").toString();
-  assert.match(alpha, /^---\nname: pstack-alpha\ndescription: "Use only when the user names pstack-alpha\. Do the thing\."\n---\n<!-- generated-by: kiro-crew-pstack 0\.0\.1 from cursor\/plugins@aaaaaaaaaaaa, do not edit -->\n/);
+  const alpha = w.read("generated/skills/alpha/SKILL.md").toString();
+  assert.match(alpha, /^---\nname: alpha\ndescription: "Use only when the user names alpha\. Do the thing\."\n---\n<!-- generated-by: kiro-crew-pstack 0\.0\.1 from cursor\/plugins@aaaaaaaaaaaa, do not edit -->\n/);
   assert.ok(!alpha.includes("disable-model-invocation"));
-  assert.match(w.read("generated/skills/pstack-beta/SKILL.md").toString(), /Use for pstack-beta now\./);
-  assert.match(w.read("generated/skills/pstack-beta/references/notes.md").toString(), /\n\nNotes\. See \[pstack-alpha\]\(\.\.\/pstack-alpha\/SKILL\.md\)\./);
+  assert.match(w.read("generated/skills/beta/SKILL.md").toString(), /Use for \$beta now\./);
+  assert.match(w.read("generated/skills/beta/references/notes.md").toString(), /\n\nNotes\. See \[alpha\]\(\.\.\/alpha\/SKILL\.md\)\./);
   assert.equal(w.read("generated/licenses/LICENSE-upstream-pstack").toString(), LICENSE);
   const rel = JSON.parse(w.read("generated/release.json"));
   assert.deepEqual(validateRelease(rel), []);
   assert.equal(rel.lock_sha256, sha256(w.read("upstream/lock.json")));
-  assert.equal(rel.files["skills/pstack-alpha/SKILL.md"].owner, "rules");
+  assert.equal(rel.files["skills/alpha/SKILL.md"].owner, "rules");
   assert.equal(rel.files["licenses/NOTICE.md"].owner, "port-only");
-  assert.equal(existsSync(path.join(w.root, "generated/skills/pstack-later")), false);
+  assert.equal(existsSync(path.join(w.root, "generated/skills/later")), false);
   for (const [p, f] of Object.entries(rel.files)) assert.equal(sha256(w.read(`generated/${p}`)), f.sha256);
   assert.match(w.read("SYNC_REPORT.md").toString(), /skills\/later\/\*\*/);
 });
@@ -55,7 +55,7 @@ test("--check reports drift after a hand edit, an extra file, a missing file and
   runSync({ root: w.root, source: w.source });
   const g = (p) => path.join(w.root, "generated", p);
   const check = () => runSync({ root: w.root, source: w.source, mode: "check" });
-  writeFileSync(g("skills/pstack-alpha/SKILL.md"), "edited\n");
+  writeFileSync(g("skills/alpha/SKILL.md"), "edited\n");
   stops(check, "drift", /generated-drift/);
   runSync({ root: w.root, source: w.source });
   writeFileSync(g("extra.md"), "x");
@@ -118,6 +118,6 @@ adversarial("nested frontmatter", { kind: "unsupported", re: /flat/, files: alph
 adversarial("a name that differs from its directory", { kind: "unsupported", re: /differs from directory/, files: alphaWith(SKILL("gamma")) });
 adversarial("a denylisted token in a derived file", { kind: "validation", re: /denylisted token "\.cursor"/, files: alphaWith(SKILL("alpha", "see .cursor/rules")) });
 adversarial("an unclassified upstream file", { kind: "unsupported", re: /unclassified/, files: withFile("skills/gamma/SKILL.md", SKILL("gamma")) });
-adversarial("a reference to an unknown skill", { kind: "unsupported", re: /unknown skill 'pstack-ghost'/, files: alphaWith(SKILL("alpha", "call pstack-ghost")) });
+adversarial("a reference to an unknown skill", { kind: "unsupported", re: /unknown skill 'ghost'/, files: alphaWith(SKILL("alpha", "call [ghost](../ghost/SKILL.md)")) });
 adversarial("an unmapped slash command naming an upstream skill", { kind: "unsupported", re: /slash command '\/later'/, files: alphaWith(`${SKILL("alpha")}\nRun /later first.\n`) });
 adversarial("a live tree that differs from the lock", { kind: "validation", re: /not in lock|differs from lock/, mutateEntries: (e) => dup(e, "README.md", "extra.md") });

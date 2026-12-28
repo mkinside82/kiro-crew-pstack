@@ -27,8 +27,8 @@ export const BASE_FILES = () => ({
 
 export const BASE_RULES = () => ({
   substitutions: [
-    { id: "slash", files: "^skills/[^/]+/SKILL\\.md$", pattern: "Use for /([a-z]+)", regex: true, replacement: "Use for pstack-$1", rationale: "slash command to skill name", status: "active" },
-    { id: "link", files: "^skills/.*\\.md$", pattern: "\\[([a-z]+)\\]\\(\\.\\./\\1/SKILL\\.md\\)", regex: true, replacement: "[pstack-$1](../pstack-$1/SKILL.md)", rationale: "prefix links", status: "active" },
+    { id: "slash", files: "^skills/[^/]+/SKILL\\.md$", pattern: "Use for /([a-z]+)", regex: true, replacement: "Use for $$$1", rationale: "slash command to skill name", status: "active" },
+    { id: "link", files: "^skills/.*\\.md$", pattern: "\\[([a-z]+)\\]\\(\\.\\./\\1/SKILL\\.md\\)", regex: true, replacement: "[$1](../$1/SKILL.md)", rationale: "identity rewrite that keeps the rule live", status: "active" },
   ],
   exclude: [{ path: "README.md", reason: "docs" }, { path: "plugin.json", reason: "manifest" }, { path: "**/scripts/**", reason: "scripts are not shipped" }],
   denylist: [{ token: ".cursor", reason: "cursor dir" }],

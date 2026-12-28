@@ -46,7 +46,7 @@ export function renderReport({ oldLock, lock, upstreamDiff, genDiff, build, rule
     out.push("");
   }
 
-  out.push("## Generated skills", "", skills.map((s) => `- pstack-${s}`).join("\n") || "- none", "");
+  out.push("## Generated skills", "", skills.map((s) => `- ${s}`).join("\n") || "- none", "");
 
   out.push("## Unsupported: not generated in this run", "");
   out.push("These upstream components need compose rules, overrides or port-authored files that this engine version does not implement. They are listed, not guessed.", "");
@@ -64,6 +64,6 @@ export function renderReport({ oldLock, lock, upstreamDiff, genDiff, build, rule
 
   out.push("## References to skills that are not generated yet", "");
   const refs = [...pendingRefs].sort((a, b) => (a[0] < b[0] ? -1 : 1));
-  out.push(refs.length ? refs.map(([p, s]) => `- \`${p}\` -> ${[...s].sort().map((n) => `pstack-${n}`).join(", ")}`).join("\n") : "- none", "");
+  out.push(refs.length ? refs.map(([p, s]) => `- \`${p}\` -> ${[...s].sort().map((n) => `${n}`).join(", ")}`).join("\n") : "- none", "");
   return `${out.join("\n")}\n`;
 }

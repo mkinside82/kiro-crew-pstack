@@ -6,7 +6,7 @@
 
 ## 未検証
 
-- **実際の Kiro Crew チャットでの委譲。** `pstack-poteto-agent` への `spawn_run`、ヘルパー同時 3 の上限、`isolate: "worktree"`、Conductor の起動文が `pstack-worker-contract` を指すこと。インストール前の `spawn_run` はエージェント未登録で拒否されただけで、それ以上は分かっていません。
+- **実際の Kiro Crew チャットでの委譲。** `poteto-agent` への `spawn_run`、ヘルパー同時 3 の上限、`isolate: "worktree"`、Conductor の起動文が `worker-contract` を指すこと。インストール前の `spawn_run` はエージェント未登録で拒否されただけで、それ以上は分かっていません。
 - **`gh` と `cron_add` / `monitor_start` による PR の監視。**
 - **実際の Kiro Crew(`~/.kiro`)へのインストール。** 一時ディレクトリと偽の `kirocrew` のみ。`kirocrew agent validate` は 2 つのエージェントで通っています。
 - **GitHub Actions。** GitHub 上で `ci.yml`(push と手動)と `upstream-watch.yml`(手動)は成功しました。`sync.yml` の初回手動実行は PR 作成前のアーティファクト収集で失敗し、修正待ちです。未確認: sync の成功実行、 アーティファクト用スクリプトの GNU 固有フラグ、`GITHUB_TOKEN` で作った PR が CI を起動するか(起動しない想定。`sync/*` では手動で CI を実行)、[repo-settings.md](../repo-settings.md) のルールセットと environment の設定。

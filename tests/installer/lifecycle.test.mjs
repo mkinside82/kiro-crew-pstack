@@ -16,8 +16,8 @@ test("install -> status -> update -> pin -> rollback -> uninstall on a temp HOME
 
   r = s.run(["install"], { source: s.rel1 });
   assert.equal(r.code, 0, r.err);
-  assert.equal(read(path.join(s.skills, "pstack-why/SKILL.md")).includes("pstack-why"), true);
-  assert.equal(statSync(path.join(s.skills, "pstack-how/SKILL.md")).mode & 0o777, 0o444);
+  assert.equal(read(path.join(s.skills, "pstack/why/SKILL.md")).includes("name: why"), true);
+  assert.equal(statSync(path.join(s.skills, "pstack/how/SKILL.md")).mode & 0o777, 0o444);
   assert.equal(statSync(path.join(s.state, "manifest.json")).isFile(), true);
   assert.ok(existsSync(path.join(s.state, "user-overrides/README.md")));
   assert.equal(r.err, "");
@@ -32,8 +32,8 @@ test("install -> status -> update -> pin -> rollback -> uninstall on a temp HOME
 
   r = s.run(["update"], { source: s.rel2 });
   assert.equal(r.code, 0, r.err);
-  assert.ok(!existsSync(path.join(s.skills, "pstack-how/ref/notes.md")), "removed upstream file deleted");
-  assert.ok(existsSync(path.join(s.skills, "pstack-recall/SKILL.md")));
+  assert.ok(!existsSync(path.join(s.skills, "pstack/how/ref/notes.md")), "removed upstream file deleted");
+  assert.ok(existsSync(path.join(s.skills, "pstack/recall/SKILL.md")));
   assert.equal(status(s).release, "1.1.0");
 
   // pin to 1.1.0, then the 1.0.0 source is refused; unpin allows it
@@ -54,14 +54,14 @@ test("install -> status -> update -> pin -> rollback -> uninstall on a temp HOME
   assert.equal(r.code, 0, r.err);
   st = status(s);
   assert.equal(st.release, "1.0.0");
-  assert.ok(existsSync(path.join(s.skills, "pstack-how/ref/notes.md")));
-  assert.ok(!existsSync(path.join(s.skills, "pstack-recall")), "created dir removed by rollback");
+  assert.ok(existsSync(path.join(s.skills, "pstack/how/ref/notes.md")));
+  assert.ok(!existsSync(path.join(s.skills, "pstack/recall")), "created dir removed by rollback");
   assert.equal(s.run(["doctor"]).code, 0);
 
   r = s.run(["uninstall"]);
   assert.equal(r.code, 0, r.err);
-  assert.ok(!existsSync(path.join(s.skills, "pstack-how")));
-  assert.ok(!existsSync(path.join(s.agents, "pstack-comment-sicko.json")));
+  assert.ok(!existsSync(path.join(s.skills, "pstack/how")));
+  assert.ok(!existsSync(path.join(s.agents, "comment-sicko.json")));
   assert.ok(!existsSync(path.join(s.state, "manifest.json")));
   assert.ok(existsSync(path.join(s.state, "user-overrides/README.md")), "user overrides stay");
   assert.equal(status(s).installed, false);
@@ -71,14 +71,14 @@ test("install -> status -> update -> pin -> rollback -> uninstall on a temp HOME
   assert.equal(status(s).counts.ok, 4);
 });
 
-test("licenses/ files install under pstack-licenses/ and uninstall with the rest", () => {
+test("licenses/ files install under pstack/licenses/ and uninstall with the rest", () => {
   const s = sandbox();
   const dir = path.join(s.root, "lic");
   buildRelease(dir, "1.0.0", { ...SPEC_V1, "licenses/NOTICE.md": "notice\n" });
   assert.equal(s.run(["install"], { source: dir }).code, 0);
-  assert.equal(read(path.join(s.skills, "pstack-licenses/NOTICE.md")), "notice\n");
+  assert.equal(read(path.join(s.skills, "pstack/licenses/NOTICE.md")), "notice\n");
   assert.equal(s.run(["uninstall"]).code, 0);
-  assert.ok(!existsSync(path.join(s.skills, "pstack-licenses")));
+  assert.ok(!existsSync(path.join(s.skills, "pstack/licenses")));
 });
 
 test("rollback --to undoes every later run", () => {
@@ -89,7 +89,7 @@ test("rollback --to undoes every later run", () => {
   assert.equal(runs.length, 2);
   assert.equal(s.run(["rollback", "--to", runs[0]]).code, 0);
   assert.equal(status(s).installed, false);
-  assert.ok(!existsSync(path.join(s.skills, "pstack-why")));
+  assert.ok(!existsSync(path.join(s.skills, "pstack/why")));
 });
 
 test("install --release must match the source; prune keeps N", () => {
@@ -117,19 +117,19 @@ test("foreign files: coexist untouched, conflicts abort before any write", () =>
 
   const t = sandbox();
   mkdirSync(t.agents, { recursive: true });
-  writeFileSync(path.join(t.agents, "pstack-comment-sicko.json"), "user agent\n");
+  writeFileSync(path.join(t.agents, "comment-sicko.json"), "user agent\n");
   const r = t.run(["install"], { source: t.rel1 });
   assert.equal(r.code, 2);
   assert.match(r.err, /STOP foreign-file/);
-  assert.equal(read(path.join(t.agents, "pstack-comment-sicko.json")), "user agent\n");
-  assert.ok(!existsSync(path.join(t.skills, "pstack-how")), "nothing else written");
+  assert.equal(read(path.join(t.agents, "comment-sicko.json")), "user agent\n");
+  assert.ok(!existsSync(path.join(t.skills, "pstack/how")), "nothing else written");
   assert.ok(!existsSync(path.join(t.state, "manifest.json")));
 });
 
 test("locally modified file survives update and uninstall; new version lands beside it", () => {
   const s = sandbox();
   s.run(["install"], { source: s.rel1 });
-  const f = path.join(s.skills, "pstack-how/SKILL.md");
+  const f = path.join(s.skills, "pstack/how/SKILL.md");
   chmodSync(f, 0o644); writeFileSync(f, "my edit\n");
   assert.equal(s.run(["doctor"]).code, 3);
   const r = s.run(["update"], { source: s.rel2 });
@@ -145,28 +145,28 @@ test("locally modified file survives update and uninstall; new version lands bes
 test("missing file is restored by update; archived file is left alone", () => {
   const s = sandbox();
   s.run(["install"], { source: s.rel1 });
-  const why = path.join(s.skills, "pstack-why/SKILL.md");
-  writeFileSync(path.join(s.skills, ".pstack-how.superseded"), "x");
+  const why = path.join(s.skills, "pstack/why/SKILL.md");
+  writeFileSync(path.join(s.skills, ".how.superseded"), "x");
   rmSync(why);
-  rmSync(path.join(s.skills, "pstack-how"), { recursive: true });
+  rmSync(path.join(s.skills, "pstack/how"), { recursive: true });
   const d = s.run(["doctor"]);
   assert.equal(d.code, 3);
-  assert.match(d.out, /missing: skills\/pstack-why/);
-  assert.match(d.out, /archived\/moved by Crew: skills\/pstack-how/);
+  assert.match(d.out, /missing: skills\/pstack\/why/);
+  assert.match(d.out, /archived\/moved by Crew: skills\/pstack\/how/);
   assert.equal(s.run(["update"], { source: s.rel1 }).code, 0);
   assert.ok(existsSync(why));
-  assert.ok(!existsSync(path.join(s.skills, "pstack-how")), "archived skill not re-created");
+  assert.ok(!existsSync(path.join(s.skills, "pstack/how")), "archived skill not re-created");
 });
 
 test("doctor: extra files, unmerged .pstack-new, agent validate failure, validate unavailable", () => {
   const s = sandbox();
   s.run(["install"], { source: s.rel1 });
-  writeFileSync(path.join(s.skills, "pstack-how/extra.md"), "x");
+  writeFileSync(path.join(s.skills, "pstack/how/extra.md"), "x");
   let d = s.run(["doctor"]);
   assert.equal(d.code, 0);
-  assert.match(d.out, /warn\s+extra: skills\/pstack-how\/extra.md/);
+  assert.match(d.out, /warn\s+extra: skills\/pstack\/how\/extra.md/);
 
-  const agent = path.join(s.agents, "pstack-comment-sicko.json");
+  const agent = path.join(s.agents, "comment-sicko.json");
   const orig = read(agent);
   chmodSync(agent, 0o644); writeFileSync(agent, orig.replace('"test"', '"INVALID"'));
   d = s.run(["doctor"]);

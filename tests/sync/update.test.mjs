@@ -36,9 +36,9 @@ test("--update advances the lock, regenerates, and reports added/modified/remove
   assert.equal(lock.commit, COMMIT_B);
   assert.equal(lock.last_pstack_commit, "e".repeat(40));
   assert.equal(lock.version, "9.9.10");
-  assert.match(w.read("generated/skills/pstack-alpha/SKILL.md").toString(), /Do the new thing/);
-  assert.equal(existsSync(path.join(w.root, "generated/skills/pstack-beta/references/notes.md")), false);
-  assert.ok(existsSync(path.join(w.root, "generated/skills/pstack-beta/references/moved.md")));
+  assert.match(w.read("generated/skills/alpha/SKILL.md").toString(), /Do the new thing/);
+  assert.equal(existsSync(path.join(w.root, "generated/skills/beta/references/notes.md")), false);
+  assert.ok(existsSync(path.join(w.root, "generated/skills/beta/references/moved.md")));
   assert.equal(JSON.parse(w.read("generated/release.json")).lock_sha256, sha256(w.read("upstream/lock.json")));
   assert.match(w.read("SYNC_REPORT.md").toString(), /### Renamed \(1\)/);
   // the new lock is a fixed point: regenerating at it is a no-op

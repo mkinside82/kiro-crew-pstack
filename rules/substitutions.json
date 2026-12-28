@@ -6,52 +6,8 @@
       "files": "^skills/[^/]+/SKILL\\.md$",
       "pattern": "Use for /([a-z][a-z0-9-]*)",
       "regex": true,
-      "replacement": "Use for pstack-$1",
-      "rationale": "Upstream names a Cursor slash command in descriptions. No verified Crew slash mapping exists, so the text names the installed skill instead (matrix 2.1).",
-      "status": "active"
-    },
-    {
-      "id": "c1-link-prefix",
-      "files": "^skills/.*\\.md$",
-      "pattern": "\\[([a-z][a-z0-9-]*)\\]\\(\\.\\./\\1/SKILL\\.md\\)",
-      "regex": true,
-      "replacement": "[pstack-$1](../pstack-$1/SKILL.md)",
-      "rationale": "Installed skill directories carry the pstack- prefix (matrix 2.1), so relative links and their text must follow.",
-      "status": "active"
-    },
-    {
-      "id": "c1-principle-bold-ref",
-      "files": "^skills/.*\\.md$",
-      "pattern": "\\*\\*(type-system-discipline|boundary-discipline)\\*\\*",
-      "regex": true,
-      "replacement": "**pstack-principle-$1**",
-      "rationale": "Principle skills are installed as pstack-principle-<name>; upstream cites the short name.",
-      "status": "active"
-    },
-    {
-      "id": "c1-skill-bold-ref",
-      "files": "^skills/.*\\.md$",
-      "pattern": "\\*\\*(typescript-best-practices|unslop|arena)\\*\\* skill",
-      "regex": true,
-      "replacement": "**pstack-$1** skill",
-      "rationale": "Skill references use the installed name (matrix 2.1).",
-      "status": "active"
-    },
-    {
-      "id": "c1-skill-code-ref",
-      "files": "^skills/(teach|blast-radius)/SKILL\\.md$",
-      "pattern": "`(how|why|unslop|arena)`",
-      "regex": true,
-      "replacement": "`pstack-$1`",
-      "rationale": "Skill references use the installed name (matrix 2.1).",
-      "status": "active"
-    },
-    {
-      "id": "c1-why-desc-how",
-      "files": "^skills/why/SKILL\\.md$",
-      "pattern": "Use how for runtime behavior.",
-      "replacement": "Use pstack-how for runtime behavior.",
-      "rationale": "Description names the sibling skill; installed name has the prefix.",
+      "replacement": "Use for $$$1",
+      "rationale": "Upstream names a Cursor slash command in descriptions. Crew loads a skill by `$<name>` (resolve_dollar_skills, live-verification-3 section 6), so the text names the skill in that notation.",
       "status": "active"
     },
     {
@@ -59,7 +15,7 @@
       "files": "^skills/poteto-mode/SKILL\\.md$",
       "pattern": "\\*\\*Use `subagent_type: \"poteto-agent\"`[\\s\\S]*?(?=\\*\\*Fresh subagents by default)",
       "regex": true,
-      "replacement": "**Delegate with `spawn_run`.** For any subagent you start directly inside a playbook step, call `spawn_run` with `agent: \"pstack-poteto-agent\"` and put the absolute path of this file in the task. The chat that runs the playbook is the lead. Routed workflow skills (**interrogate**, **swarm**) set their own agent. Respect it.\n\n**Defaults for every `spawn_run` call.** Pass file pointers, not inlined context. Set `max_turns`. Leave `model` unset unless the user or the work item names one, and never pass a slug you have not seen listed. Use `reasoning_effort` to match the job: higher for the hardest or subtlest work, lower for judgment and routine edits. The `spawn_run` parameters verified by schema text are `agent`, `tasks`, `cwd`, `isolate` (`\"worktree\"`), `silent`, `max_turns`, `model`, `reasoning_effort`, `backend` and `keep`. There is no read-only parameter: a helper that must not write is told so in its brief. Upstream pstack picks a model per role from a rule file. That file does not exist in Kiro Crew, so every role uses the default model.\n\nAt most 3 helpers run at the same time, helpers do not start helpers, and the work item or the user may lower the cap to 0 (see **pstack-worker-contract**). Verification always runs in a helper that did not write the code. A second opinion from another model family is available only when the user names a `backend` or `model` for it.\n\n",
+      "replacement": "**Delegate with `spawn_run`.** For any subagent you start directly inside a playbook step, call `spawn_run` with `agent: \"poteto-agent\"` and put the absolute path of this file in the task. The chat that runs the playbook is the lead. Routed workflow skills (**interrogate**, **swarm**) set their own agent. Respect it.\n\n**Defaults for every `spawn_run` call.** Pass file pointers, not inlined context. Set `max_turns`. Leave `model` unset unless the user or the work item names one, and never pass a slug you have not seen listed. Use `reasoning_effort` to match the job: higher for the hardest or subtlest work, lower for judgment and routine edits. The `spawn_run` parameters verified by schema text are `agent`, `tasks`, `cwd`, `isolate` (`\"worktree\"`), `silent`, `max_turns`, `model`, `reasoning_effort`, `backend` and `keep`. There is no read-only parameter: a helper that must not write is told so in its brief. Upstream pstack picks a model per role from a rule file. That file does not exist in Kiro Crew, so every role uses the default model.\n\nAt most 3 helpers run at the same time, helpers do not start helpers, and the work item or the user may lower the cap to 0 (see **worker-contract**). Verification always runs in a helper that did not write the code. A second opinion from another model family is available only when the user names a `backend` or `model` for it.\n\n",
       "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
       "status": "active"
     },
@@ -68,7 +24,7 @@
       "files": "^skills/poteto-mode/SKILL\\.md$",
       "pattern": "- Starting any agent, whether a Task subagent[^\\n]*",
       "regex": true,
-      "replacement": "- Starting any helper agent (a `spawn_run` subagent) → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `pstack-poteto-agent`.",
+      "replacement": "- Starting any helper agent (a `spawn_run` subagent) → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `poteto-agent`.",
       "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
       "status": "active"
     },
@@ -149,7 +105,7 @@
       "files": "^agents/poteto-agent\\.md$",
       "pattern": "With no path, before any other work, search[\\s\\S]*?stop and tell your parent\\.",
       "regex": true,
-      "replacement": "With no path, look for `pstack-poteto-mode/SKILL.md` under `~/.kiro/crew/skills/` before any other work. If it is missing, stop and tell your parent.",
+      "replacement": "With no path, look for `poteto-mode/SKILL.md` under `~/.kiro/crew/skills/pstack/` before any other work. If it is missing, stop and tell your parent.",
       "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
       "status": "active"
     },
@@ -158,7 +114,7 @@
       "files": "^skills/poteto-mode/playbooks/authoring-a-skill\\.md$",
       "pattern": "1\\. Use the \\*\\*create-skill\\*\\* skill \\(Cursor's built-in for authoring SKILL\\.md files\\)\\.",
       "regex": true,
-      "replacement": "1. Write the skill as `<name>/SKILL.md` with flat frontmatter `name` and `description` (optional `triggers`), in `~/.kiro/crew/skills/<name>/` for a user skill. Never write under `pstack-*`.",
+      "replacement": "1. Write the skill as `<name>/SKILL.md` with flat frontmatter `name` and `description` (optional `triggers`), in `~/.kiro/crew/skills/<name>/` for a user skill. Never write under `~/.kiro/crew/skills/pstack/`.",
       "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
       "status": "active"
     },
@@ -347,7 +303,7 @@
       "files": "^skills/reflect/SKILL\\.md$",
       "pattern": "Never edit a skill under `plugins/cache/`\\.[^\\n]*",
       "regex": true,
-      "replacement": "Never edit a `pstack-*` skill (it is overwritten on update). Before approval, show the destination: a rule saved with `learn_add`, or a user skill under `~/.kiro/crew/skills/<skill>/`. After approval, write exactly that. Never open a PR or push.",
+      "replacement": "Never edit a skill under `~/.kiro/crew/skills/pstack/` (it is overwritten on update). Before approval, show the destination: a rule saved with `learn_add`, or a user skill under `~/.kiro/crew/skills/<skill>/`. After approval, write exactly that. Never open a PR or push.",
       "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
       "status": "active"
     },
@@ -410,7 +366,7 @@
       "files": "^skills/automate-me/SKILL\\.md$",
       "pattern": "- Path: preserve an existing mode skill's category\\.[^\\n]*",
       "regex": true,
-      "replacement": "- Path: `~/.kiro/crew/skills/<handle>-mode/SKILL.md`. Never write under `pstack-*`.",
+      "replacement": "- Path: `~/.kiro/crew/skills/<handle>-mode/SKILL.md`. Never write under `~/.kiro/crew/skills/pstack/`.",
       "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
       "status": "active"
     },
@@ -437,7 +393,7 @@
       "files": "^skills/no-comments/SKILL\\.md$",
       "pattern": "Spawn `Task` with `subagent_type: \"comment-sicko\"`\\.",
       "regex": true,
-      "replacement": "Spawn `spawn_run` with `agent: \"pstack-comment-sicko\"`.",
+      "replacement": "Spawn `spawn_run` with `agent: \"comment-sicko\"`.",
       "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
       "status": "active"
     },
@@ -536,7 +492,7 @@
       "files": "^skills/poteto-help/SKILL\\.md$",
       "pattern": "(?<=## Get set up\\n)[\\s\\S]*?(?=\\n## Start a task)",
       "regex": true,
-      "replacement": "\npstack installs as skills named `pstack-*` and the agents `pstack-poteto-agent` and `pstack-comment-sicko`. Nothing runs until the user names a skill, for example `/poteto-mode` with a goal and a check that can pass or fail. Kiro Crew has no per-role model setup, so helpers use the default model unless the user or the work item names one. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).\n",
+      "replacement": "\npstack installs its skills under `~/.kiro/crew/skills/pstack/` and the agents `poteto-agent` and `comment-sicko`. Nothing runs until the user names a skill, for example `/poteto-mode` with a goal and a check that can pass or fail. Kiro Crew has no per-role model setup, so helpers use the default model unless the user or the work item names one. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).\n",
       "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
       "status": "active"
     },
@@ -545,7 +501,7 @@
       "files": "^skills/poteto-help/SKILL\\.md$",
       "pattern": "Whether `/poteto-mode` stays on depends[\\s\\S]*?spawn it with `subagent_type: .poteto-agent.`\\.",
       "regex": true,
-      "replacement": "Name `/poteto-mode` at the start of each new task. It does not stay on by itself. Say \"new task\" mid-chat to match a fresh playbook. `/poteto-mode` uses `pstack-poteto-agent` through `spawn_run` for the steps its playbooks delegate. Under a Conductor item, the item's acceptance stays the definition of done.",
+      "replacement": "Name `/poteto-mode` at the start of each new task. It does not stay on by itself. Say \"new task\" mid-chat to match a fresh playbook. `/poteto-mode` uses `poteto-agent` through `spawn_run` for the steps its playbooks delegate. Under a Conductor item, the item's acceptance stays the definition of done.",
       "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
       "status": "active"
     },
@@ -649,48 +605,12 @@
       "status": "active"
     },
     {
-      "id": "g-skill-link",
-      "files": "^(skills/(poteto-mode|poteto-help|figure-it-out|automate-me|swarm|arena|interrogate|how|recall|ketchup|no-comments|create-verification-skill|maintain-verification-skill|create-formal-verification-skill|maintain-formal-verification-skill|reflect|no-prose)/.*\\.md|agents/[^/]+\\.md)$",
-      "pattern": "\\]\\(\\.\\./(?!pstack-)([a-z][a-z0-9-]*)/",
-      "regex": true,
-      "replacement": "](../pstack-$1/",
-      "rationale": "Installed skill directories carry the pstack- prefix.",
-      "status": "active"
-    },
-    {
-      "id": "g-bold-skill",
-      "files": "^(skills/(poteto-mode|poteto-help|figure-it-out|automate-me|swarm|arena|interrogate|how|recall|ketchup|no-comments|create-verification-skill|maintain-verification-skill|create-formal-verification-skill|maintain-formal-verification-skill|reflect|no-prose)/.*\\.md|agents/[^/]+\\.md)$",
-      "pattern": "\\*\\*(poteto-mode|poteto-help|figure-it-out|automate-me|swarm|arena|interrogate|how|why|teach|recall|ketchup|no-comments|create-verification-skill|maintain-verification-skill|create-formal-verification-skill|maintain-formal-verification-skill|reflect|no-prose|show-me-your-work|bro|in-your-own-words|sharpen|reframe|unslop|technical-writing|architect|tdd|blast-radius|benchmark-checklist|correct|typescript-best-practices)\\*\\*",
-      "regex": true,
-      "replacement": "**pstack-$1**",
-      "rationale": "Skill references use the installed name (matrix 2.1).",
-      "status": "active"
-    },
-    {
       "id": "g-slash-skill",
       "files": "^(skills/(poteto-mode|poteto-help|figure-it-out|automate-me|swarm|arena|interrogate|how|recall|ketchup|no-comments|create-verification-skill|maintain-verification-skill|create-formal-verification-skill|maintain-formal-verification-skill|reflect|no-prose)/.*\\.md|agents/[^/]+\\.md)$",
       "pattern": "(?<![\\w/.<>)-])/(poteto-mode|poteto-help|figure-it-out|automate-me|swarm|arena|interrogate|how|why|teach|recall|ketchup|no-comments|create-verification-skill|maintain-verification-skill|create-formal-verification-skill|maintain-formal-verification-skill|reflect|no-prose|show-me-your-work|bro|in-your-own-words|sharpen|reframe|unslop|technical-writing|architect|tdd|blast-radius|benchmark-checklist|correct|typescript-best-practices)(?![\\w/.-])",
       "regex": true,
-      "replacement": "pstack-$1",
-      "rationale": "Cursor slash commands have no verified Kiro Crew mapping; name the installed skill instead (matrix 2.1).",
-      "status": "active"
-    },
-    {
-      "id": "g-principle",
-      "files": "^(skills/(poteto-mode|poteto-help|figure-it-out|automate-me|swarm|arena|interrogate|how|recall|ketchup|no-comments|create-verification-skill|maintain-verification-skill|create-formal-verification-skill|maintain-formal-verification-skill|reflect|no-prose)/.*\\.md|agents/[^/]+\\.md)$",
-      "pattern": "(?<![\\w-])(principle-[a-z]+(?:-[a-z]+)*)(?![\\w<-])",
-      "regex": true,
-      "replacement": "pstack-$1",
-      "rationale": "Principle skills are installed as pstack-principle-<name>.",
-      "status": "active"
-    },
-    {
-      "id": "g-principle-tpl",
-      "files": "^(skills/(poteto-mode|poteto-help|figure-it-out|automate-me|swarm|arena|interrogate|how|recall|ketchup|no-comments|create-verification-skill|maintain-verification-skill|create-formal-verification-skill|maintain-formal-verification-skill|reflect|no-prose)/.*\\.md|agents/[^/]+\\.md)$",
-      "pattern": "the \\*\\*principle-<title>\\*\\* skill, with the title in kebab case",
-      "regex": true,
-      "replacement": "the installed skill named `pstack-` + `principle-` + the title in kebab case",
-      "rationale": "Template text names the installed prefix.",
+      "replacement": "$$$1",
+      "rationale": "Cursor slash commands have no verified Kiro Crew mapping; name the installed skill instead (matrix 2.1). Skill names are the upstream names; Crew loads a skill with `$<name>`, not `/<name>`.",
       "status": "active"
     },
     {
@@ -777,7 +697,7 @@
     {
       "id": "f2-smyw-skill",
       "files": "^skills/.*\\.md$",
-      "pattern": "(?:via|per) the \\*\\*pstack-show-me-your-work\\*\\* skill",
+      "pattern": "(?:via|per) the \\*\\*show-me-your-work\\*\\* skill",
       "regex": true,
       "replacement": "in a plain log file (no show-me-your-work skill in this port)",
       "rationale": "show-me-your-work is not ported (MVP).",
@@ -786,7 +706,7 @@
     {
       "id": "f2-smyw-route",
       "files": "^skills/poteto-mode/SKILL\\.md$",
-      "pattern": "→ \\*\\*pstack-show-me-your-work\\*\\*\\.",
+      "pattern": "→ \\*\\*show-me-your-work\\*\\*\\.",
       "regex": true,
       "replacement": "→ keep a plain decision log file (no show-me-your-work skill in this port).",
       "rationale": "show-me-your-work is not ported (MVP).",
@@ -795,7 +715,7 @@
     {
       "id": "f2-smyw-recipe",
       "files": "^skills/poteto-help/references/recipes\\.md$",
-      "pattern": "`pstack-show-me-your-work catch me up on what you did last night\\.` Read its Attention section first\\.",
+      "pattern": "`\\$show-me-your-work catch me up on what you did last night\\.` Read its Attention section first\\.",
       "regex": true,
       "replacement": "`catch me up on what you did last night.` Read the decision log first, if one exists.",
       "rationale": "show-me-your-work is not ported (MVP).",

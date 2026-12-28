@@ -2,7 +2,7 @@
 
 This section is added by the Kiro Crew port. It wins over the upstream text above wherever they differ.
 
-Precedence, highest first: Kiro Crew approvals and sandbox rules; the `kirocrew-worker` prompt and the work item's `title` and `acceptance`; **pstack-worker-contract**; the playbook text.
+Precedence, highest first: Kiro Crew approvals and sandbox rules; the `kirocrew-worker` prompt and the work item's `title` and `acceptance`; **worker-contract**; the playbook text.
 
 - The Conductor is the root orchestrator. This skill selects one playbook for one task inside one session and delegates with `spawn_run`. It never runs its own queue, scheduler or ledger, and never starts a second orchestration layer next to the Conductor.
 - When `work_brief` returns an item, its `title` and `acceptance` are the definition of done. Do not widen scope, add acceptance gates, or replace `work_report` reporting. If the item is already one unit, do not split it again.

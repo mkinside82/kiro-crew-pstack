@@ -6,4 +6,4 @@ CI should default to contents: read. Never execute upstream scripts during monit
 
 ## Scope notes
 
-This is an unofficial, independent project and is not affiliated with Cursor or Kiro. Report vulnerabilities in this repository privately to the maintainer. Problems in upstream pstack or in Kiro Crew itself belong to their own maintainers. The installer writes only `pstack-*` paths it tracks in a manifest and never reads Crew's `config.json`, `config.local.json` or hooks. Required GitHub repository settings are listed in [docs/repo-settings.md](docs/repo-settings.md); they are not yet applied.
+This is an unofficial, independent project and is not affiliated with Cursor or Kiro. Report vulnerabilities in this repository privately to the maintainer. Problems in upstream pstack or in Kiro Crew itself belong to their own maintainers. The installer writes only `pstack/` paths it tracks in a manifest and never reads Crew's `config.json`, `config.local.json` or hooks. Required GitHub repository settings are listed in [docs/repo-settings.md](docs/repo-settings.md); they are not yet applied.

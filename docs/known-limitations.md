@@ -6,7 +6,7 @@ Each item is **Not verified** (code or config exists, never run in the real envi
 
 ## Not verified
 
-- **Delegation in a real Kiro Crew chat.** `spawn_run` with `pstack-poteto-agent`, the helper cap of 3, `isolate: "worktree"`, and the Conductor kickoff naming `pstack-worker-contract`. A `spawn_run` call before install was refused because the agent did not exist yet; nothing more was learned.
+- **Delegation in a real Kiro Crew chat.** `spawn_run` with `poteto-agent`, the helper cap of 3, `isolate: "worktree"`, and the Conductor kickoff naming `worker-contract`. A `spawn_run` call before install was refused because the agent did not exist yet; nothing more was learned.
 - **PR polling** with `gh` plus `cron_add` / `monitor_start`.
 - **Install into a real Kiro Crew** (`~/.kiro`). Only temporary directories and a fake `kirocrew` were used; `kirocrew agent validate` passes on both agents.
 - **GitHub Actions.** `ci.yml` (push and manual) and `upstream-watch.yml` (manual) succeeded on GitHub. The first manual `sync.yml` run failed in artifact collection before opening a PR; a fix is pending. Unverified: a successful sync run, GNU-specific flags in the artifact scripts, whether PRs created with `GITHUB_TOKEN` trigger CI (assumed not; run CI by hand on `sync/*`), and the ruleset and environment settings in [repo-settings.md](repo-settings.md).

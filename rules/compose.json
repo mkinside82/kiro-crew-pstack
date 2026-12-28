@@ -13,14 +13,14 @@
       "op": "port-only",
       "rationale": "Helper cap and worker rules as a named skill (ADR-0009 rule 8)",
       "owner_file": "adapter/port-only/worker-contract.md",
-      "output": "skills/pstack-worker-contract/SKILL.md"
+      "output": "skills/worker-contract/SKILL.md"
     },
     {
       "id": "user-rules",
       "op": "port-only",
       "rationale": "Where reflect output goes in Kiro Crew (ADR-0011)",
       "owner_file": "adapter/port-only/user-rules.md",
-      "output": "skills/pstack-user-rules/SKILL.md"
+      "output": "skills/user-rules/SKILL.md"
     }
   ]
 }

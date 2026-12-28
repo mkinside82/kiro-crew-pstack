@@ -21,7 +21,7 @@ ADRs 0001 to 0014 are **Accepted** (R2, 2026-12-28), revised per the independent
 | [0004](0004-upstream-version-lock.md) | Upstream pinned by full commit SHA with per-file blob hashes | Upstream Version Lock |
 | [0005](0005-sync-engine.md) | Deterministic sync that stops on anything unsupported or failing | Sync Engine |
 | [0006](0006-transformation-rules-and-overrides.md) | No hand edits to generated files; changes go to rules, adapter or declared overrides | Transformation Rules |
-| [0007](0007-kiro-crew-adapter.md) | Kiro-specific naming (`pstack-` prefix), frontmatter, agent JSON, model mapping | Kiro Crew Adapter |
+| [0007](0007-kiro-crew-adapter.md) | Kiro-specific naming (upstream names; prefix withdrawn), frontmatter, agent JSON, model mapping | Kiro Crew Adapter |
 | [0008](0008-generated-artifacts.md) | Generated output committed, reproducible, checked in CI | Generated Artifacts |
 | [0009](0009-runtime-integration-poteto-mode-and-conductor.md) | Conductor orchestrates; Poteto Mode selects playbooks and quality bar | Runtime Integration |
 | [0010](0010-validation-and-evaluation.md) | Static checks in CI, Crew conformance locally, behavior evals manual | Validation & Evaluation |
@@ -68,7 +68,7 @@ Adopted from review section 8. Steps 2 and later that depend on spike facts wait
 3. **Sync engine** against fixture trees under `tests/fixtures/`, with hostile fixtures (symlink, `..`, case collision, oversize, hash mismatch, reworded anchor). Dry-run at the pin must produce zero diff.
 4. **Rules and adapter for the C1 set** (24 principles and the prose-only skills): lowest risk, proves the pipeline end to end.
 5. **Installer** (install, update, pin, status, doctor, uninstall, rollback) tested in a temp `HOME` with a pre-existing foreign file. Independent of step 4 once the manifest schema exists, so it can run in parallel with 3 and 4.
-6. **Poteto Mode core**: `poteto-mode` with `append`, `pstack-worker-contract` with `split`, the 22 playbooks, `pstack-poteto-agent`. Needs spike results.
+6. **Poteto Mode core**: `poteto-mode` with `append`, `worker-contract` with `split`, the 22 playbooks, `poteto-agent`. Needs spike results.
 7. **P2, P3, P4** (swarm, verifier, arena, interrogate, comment-sicko); then **P6 reflect**; then **P7 monitoring (prose version)**; then **P5 (prose only)**.
 8. **CI workflows** (ci, extended watch, sync, release) can start after step 3 and run in parallel with 4 to 7. Write permissions stay in the `open-pr` job only.
 9. **Evals and release checklist**, then the first `v0.1.0` after an owner-run install on a clean machine.

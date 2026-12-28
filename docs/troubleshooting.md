@@ -31,7 +31,7 @@ Errors from the tools print one line: `STOP <name>: <reason> [<where>]` on stder
 | Exit 2 for a deferred class | The input needs compose or override handling, which is not implemented. See [known limitations](known-limitations.md). |
 | Exit 4 | Network or GitHub API failure, or `gh` not signed in. Check `gh auth status`, or use `--source git:<dir>` with a local clone of `cursor/plugins`. |
 | `npm run validate` prints `STOP validation-failure` | A data file breaks its schema in `schemas/`. The message names the JSON pointer. |
-| A skill mentions `pstack-how` or `pstack-arena` | Expected for now. Those skills are not generated yet. `SYNC_REPORT.md` lists dangling references. |
+| A skill mentions `how` or `arena` | Expected for now. Those skills are not generated yet. `SYNC_REPORT.md` lists dangling references. |
 
 ## Node
 

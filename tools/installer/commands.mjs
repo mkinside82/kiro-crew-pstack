@@ -3,7 +3,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, wr
 import path from "node:path";
 import { resolveInside } from "../lib/safe-path.mjs";
 import {
-  INSTALLER_VERSION, checkNode, crewValidateAgent, crewVersion, loadManifest, loadRelease, requireCrewVersion,
+  INSTALLER_VERSION, checkNode, crewAgentNames, crewSkillKeys, crewValidateAgent, crewVersion, loadManifest, loadRelease, requireCrewVersion,
 } from "./context.mjs";
 import { execute, listRuns, pendingRun, readRun, undoRun, withLock } from "./engine.mjs";
 import { EXIT, readDisk, sha256, stableJson, stop } from "./util.mjs";
@@ -15,7 +15,8 @@ const fileOps = (list) => list; // readability only
 
 /** Where Crew might have moved a skill/agent (shape is a guess, ADR-0011 open item). */
 function archivedAt(ctx, root, rel) {
-  const top = rel.split("/")[0];
+  const segs = rel.split("/");
+  const top = root === "skills" && segs[0] === "pstack" ? segs[1] : segs[0]; // skill directory name (0.1.x installs used pstack-<name>)
   const base = ctx.roots[root];
   const cands = root === "skills"
     ? [`.${top}.superseded`, `.${top}.user-backup`, `auto/${top}`, `archive/${top}`, `auto/archive/${top}`, `auto/.archive/${top}`]
@@ -53,8 +54,12 @@ export function inspect(ctx, manifest) {
     else res.ok.push(id);
   }
   const listed = new Set(Object.keys(files));
+  // Ours by location: everything under skills/pstack/, anything pstack-* (0.1.x layout), and our own leftovers
+  // (`*.pstack-new`, `.*.pstack-tmp-*`) next to a managed agent. Other files in the agents folder are the user's.
+  const mine = (root, r) => r.startsWith("pstack/") || r.startsWith("pstack-")
+    || (root === "agents" && (r.endsWith(NEW_SUFFIX) || r.includes(".pstack-tmp-")) && !r.includes("/"));
   for (const root of ["skills", "agents"]) {
-    for (const rel of walk(ctx.roots[root]).filter((r) => r.startsWith("pstack-"))) {
+    for (const rel of walk(ctx.roots[root]).filter((r) => mine(root, r))) {
       if (rel.endsWith(NEW_SUFFIX)) { res.pendingNew.push(`${root}/${rel}`); continue; }
       if (rel.includes(".pstack-tmp-")) { res.extra.push(`${root}/${rel} (temporary file of an interrupted run)`); continue; }
       if (!(listed.has(rel) && files[rel].root === root)) res.extra.push(`${root}/${rel}`);
@@ -136,6 +141,29 @@ function printReport(report, log) {
   for (const [k, v] of Object.entries(report)) if (v.length) { log(`${k}: ${v.length}`); for (const x of v) log(`  ${x}`); }
 }
 
+/**
+ * Names must stay unique: Crew resolves `$<name>` by the last path segment of a skill key and ignores the name
+ * when two skills share it. Lists every skill (any location Crew enumerates) or agent that already uses a name
+ * this release would install and that this installer does not own. Reads only.
+ */
+function nameConflicts(ctx, { files }, manifest) {
+  const own = Object.entries(manifest?.files ?? {});
+  const ownSkillKeys = new Set(own.filter(([r, m]) => m.root === "skills" && r.endsWith("/SKILL.md")).map(([r]) => path.posix.dirname(r)));
+  const ownAgents = new Set(own.filter(([, m]) => m.root === "agents").map(([r]) => r.replace(/\.json$/, "")));
+  const skillNames = new Set(), agentNames = new Set();
+  for (const f of files.values()) {
+    if (f.root === "skills" && f.rel.endsWith("/SKILL.md")) skillNames.add(f.rel.split("/")[1]);
+    if (f.root === "agents") agentNames.add(f.rel.replace(/\.json$/, ""));
+  }
+  const out = [];
+  for (const key of crewSkillKeys(ctx)) {
+    const leaf = key.split("/").pop();
+    if (!ownSkillKeys.has(key) && skillNames.has(leaf.toLowerCase())) out.push(`skill name '${leaf.toLowerCase()}' is already used by the skill '${key}'`);
+  }
+  for (const a of crewAgentNames(ctx)) if (!ownAgents.has(a) && agentNames.has(a)) out.push(`agent name '${a}' is already used by an existing agent`);
+  return out;
+}
+
 function applyRelease(ctx, cmd, opts, log) {
   const rel = loadRelease(ctx);
   requireCrewVersion(ctx, rel.release.min_crew_version);
@@ -152,9 +180,10 @@ function applyRelease(ctx, cmd, opts, log) {
   if (cmd === "update" && manifest.pinned && manifest.pinned !== rel.release.release)
     stop(2, "pinned", `pinned to ${manifest.pinned}; source is ${rel.release.release} (use 'pin --unpin' to move)`, ctx.manifestPath);
   const { ops, next, report } = plan(ctx, rel, manifest);
+  report.conflicts.push(...nameConflicts(ctx, rel, manifest));
   if (report.conflicts.length) {
     printReport({ conflicts: report.conflicts }, log);
-    stop(2, "foreign-file", `${report.conflicts.length} target(s) exist and are not managed by pstack; nothing was written`, report.conflicts[0]);
+    stop(2, "foreign-file", `${report.conflicts.length} conflict(s) with files or names that are not managed by pstack; nothing was written`, report.conflicts[0]);
   }
   const all = order([...ops, ...manifestOps(ctx, next, rel.release)]);
   log(`${opts.dryRun ? "[dry-run] " : ""}${cmd}: ${manifest?.release ?? "(none)"} -> ${rel.release.release} (${ctx.scope} scope)`);
@@ -284,7 +313,7 @@ function doctor(ctx, opts, log) {
   if (pend) problems.push(`partial-install: run ${pend.run_id} (${pend.command}) did not finish; run 'rollback'`);
   if (existsSync(ctx.lockPath)) warnings.push(`lock file present: ${ctx.lockPath}`);
   const ins = inspect(ctx, manifest);
-  if (!manifest && !pend && ins.extra.length) warnings.push(`pstack-* files exist but no manifest: ${ins.extra.join(", ")}`);
+  if (!manifest && !pend && ins.extra.length) warnings.push(`pstack files exist but no manifest: ${ins.extra.join(", ")}`);
   if (manifest) {
     for (const x of ins.modified) problems.push(`modified: ${x}`);
     for (const x of ins.missing) problems.push(`missing: ${x}`);
@@ -314,14 +343,27 @@ function doctor(ctx, opts, log) {
   // near-duplicate descriptions (ADR-0007). shortcut: threshold 0.8 is a guess; measure on a real index.
   const descs = [];
   for (const [rel, meta] of Object.entries(manifest?.files ?? {})) {
-    if (meta.root !== "skills" || !rel.endsWith("/SKILL.md") || rel.split("/").length !== 2) continue;
-    try { descs.push([rel.split("/")[0], new Set(frontmatterDescription(readFileSync(path.join(ctx.roots.skills, rel), "utf8")).toLowerCase().split(/\W+/).filter(Boolean))]); } catch {}
+    if (meta.root !== "skills" || !rel.endsWith("/SKILL.md") || rel.split("/").length > 3) continue;
+    try { descs.push([rel.split("/").at(-2), new Set(frontmatterDescription(readFileSync(path.join(ctx.roots.skills, rel), "utf8")).toLowerCase().split(/\W+/).filter(Boolean))]); } catch {}
   }
   for (let i = 0; i < descs.length; i++) for (let j = i + 1; j < descs.length; j++) {
     const [a, b] = [descs[i][1], descs[j][1]];
     if (!a.size || !b.size) continue;
     const inter = [...a].filter((t) => b.has(t)).length;
     if (inter / (a.size + b.size - inter) > 0.8) warnings.push(`near-duplicate descriptions: ${descs[i][0]} and ${descs[j][0]}`);
+  }
+  // `$<name>` loads nothing when two skills end in the same name (Crew leaves an ambiguous leaf unresolved).
+  if (manifest) {
+    let keys = null;
+    try { keys = crewSkillKeys(ctx); } catch (e) { if (!e.stopName) throw e; notes.push(`skill list unavailable; name check skipped (${e.message})`); }
+    if (keys) {
+      const ours = Object.entries(manifest.files).filter(([r, m]) => m.root === "skills" && r.endsWith("/SKILL.md")).map(([r]) => path.posix.dirname(r));
+      for (const k of ours) {
+        const leaf = k.split("/").pop();
+        const others = keys.filter((x) => x !== k && x.split("/").pop().toLowerCase() === leaf.toLowerCase());
+        if (others.length) problems.push(`ambiguous name: '$${leaf}' matches ${[k, ...others].join(", ")}, so Crew loads none of them`);
+      }
+    }
   }
   if (opts.json) log(JSON.stringify({ ok: !problems.length, problems, warnings, notes }, null, 2));
   else {

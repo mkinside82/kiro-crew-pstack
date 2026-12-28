@@ -10,7 +10,7 @@ export const fixtures = path.join(repo, "tests/fixtures/installer");
 export const fakeCrew = path.join(fixtures, "bin/kirocrew");
 const sha = (s) => createHash("sha256").update(s).digest("hex");
 
-/** Write a release dir: spec = { "skills/pstack-x/SKILL.md": "text", ... }. Extra release.json fields via `over`. */
+/** Write a release dir: spec = { "skills/x/SKILL.md": "text", ... }. Extra release.json fields via `over`. */
 export function buildRelease(dir, version, spec, over = {}) {
   const files = {};
   for (const [rel, text] of Object.entries(spec)) {
@@ -33,16 +33,16 @@ const skill = (name, desc, extra = "") => `---\nname: ${name}\ndescription: ${de
 const agent = (name, extra = {}) => JSON.stringify({ name, description: "test", prompt: "x", tools: ["read"], allowedTools: ["read"], ...extra });
 
 export const SPEC_V1 = {
-  "skills/pstack-how/SKILL.md": skill("pstack-how", "Explain how code works", "v1"),
-  "skills/pstack-how/ref/notes.md": "notes v1\n",
-  "skills/pstack-why/SKILL.md": skill("pstack-why", "Explain design rationale"),
-  "agents/pstack-comment-sicko.json": agent("pstack-comment-sicko"),
+  "skills/how/SKILL.md": skill("how", "Explain how code works", "v1"),
+  "skills/how/ref/notes.md": "notes v1\n",
+  "skills/why/SKILL.md": skill("why", "Explain design rationale"),
+  "agents/comment-sicko.json": agent("comment-sicko"),
 };
 export const SPEC_V2 = {
-  "skills/pstack-how/SKILL.md": skill("pstack-how", "Explain how code works", "v2"),
-  "skills/pstack-why/SKILL.md": SPEC_V1["skills/pstack-why/SKILL.md"],
-  "skills/pstack-recall/SKILL.md": skill("pstack-recall", "Rebuild recent working context"),
-  "agents/pstack-comment-sicko.json": agent("pstack-comment-sicko", { description: "v2" }),
+  "skills/how/SKILL.md": skill("how", "Explain how code works", "v2"),
+  "skills/why/SKILL.md": SPEC_V1["skills/why/SKILL.md"],
+  "skills/recall/SKILL.md": skill("recall", "Rebuild recent working context"),
+  "agents/comment-sicko.json": agent("comment-sicko", { description: "v2" }),
 };
 
 /** Fresh sandbox: a temp prefix acting as HOME + Crew home, and release dirs beside it. */

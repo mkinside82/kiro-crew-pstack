@@ -9,7 +9,7 @@ test("unsafePathReason rejects traversal, absolute, backslash, NUL, empty segmen
   for (const p of ["", "..", "a/../b", "/etc/passwd", "C:/x", "a\\b", "a\0b", "a//b", "a/", "./a", "e\u0301"]) {
     assert.ok(unsafePathReason(p), `should reject ${JSON.stringify(p)}`);
   }
-  for (const p of ["a", "skills/pstack-how/SKILL.md", "a.b/c-d_e"]) assert.equal(unsafePathReason(p), null);
+  for (const p of ["a", "skills/how/SKILL.md", "a.b/c-d_e"]) assert.equal(unsafePathReason(p), null);
 });
 
 test("checkPathSet reports case collisions", () => {

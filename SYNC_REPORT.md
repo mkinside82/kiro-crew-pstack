@@ -8,94 +8,257 @@
 
 ## Generated changes (vs generated/ on disk before this run)
 
-### Added (0)
-- none
+### Added (89)
+- `agents/comment-sicko.json`
+- `agents/poteto-agent.json`
+- `skills/architect/SKILL.md`
+- `skills/arena/SKILL.md`
+- `skills/automate-me/SKILL.md`
+- `skills/benchmark-checklist/SKILL.md`
+- `skills/blast-radius/SKILL.md`
+- `skills/bro/SKILL.md`
+- `skills/correct/SKILL.md`
+- `skills/create-formal-verification-skill/SKILL.md`
+- `skills/create-verification-skill/SKILL.md`
+- `skills/create-verification-skill/references/feature-map-example/README.md`
+- `skills/create-verification-skill/references/feature-map-example/create-note.md`
+- `skills/create-verification-skill/references/feature-map-example/search.md`
+- `skills/figure-it-out/SKILL.md`
+- `skills/how/SKILL.md`
+- `skills/in-your-own-words/SKILL.md`
+- `skills/interrogate/SKILL.md`
+- `skills/ketchup/SKILL.md`
+- `skills/maintain-formal-verification-skill/SKILL.md`
+- `skills/maintain-verification-skill/SKILL.md`
+- `skills/no-comments/SKILL.md`
+- `skills/no-prose/SKILL.md`
+- `skills/poteto-help/SKILL.md`
+- `skills/poteto-help/references/prompting.md`
+- `skills/poteto-help/references/recipes.md`
+- `skills/poteto-mode/SKILL.md`
+- `skills/poteto-mode/playbooks/authoring-a-skill.md`
+- `skills/poteto-mode/playbooks/autonomous-run.md`
+- `skills/poteto-mode/playbooks/autopilot-full.md`
+- `skills/poteto-mode/playbooks/autopilot-stack.md`
+- `skills/poteto-mode/playbooks/babysit.md`
+- `skills/poteto-mode/playbooks/bug-fix.md`
+- `skills/poteto-mode/playbooks/eval.md`
+- `skills/poteto-mode/playbooks/feature.md`
+- `skills/poteto-mode/playbooks/hillclimb.md`
+- `skills/poteto-mode/playbooks/investigation.md`
+- `skills/poteto-mode/playbooks/multi-phase-plan.md`
+- `skills/poteto-mode/playbooks/opening-a-pr.md`
+- `skills/poteto-mode/playbooks/pause-safely.md`
+- `skills/poteto-mode/playbooks/perf-issue.md`
+- `skills/poteto-mode/playbooks/prototype.md`
+- `skills/poteto-mode/playbooks/refactoring.md`
+- `skills/poteto-mode/playbooks/runtime-forensics.md`
+- `skills/poteto-mode/playbooks/session-pickup.md`
+- `skills/poteto-mode/playbooks/shipping.md`
+- `skills/poteto-mode/playbooks/trace-forensics.md`
+- `skills/poteto-mode/playbooks/visual-parity.md`
+- `skills/poteto-mode/playbooks/worktree-cleanup.md`
+- `skills/poteto-mode/references/bugbot-triage.md`
+- `skills/poteto-mode/worker.md`
+- `skills/principle-attack-the-premise/SKILL.md`
+- `skills/principle-boundary-discipline/SKILL.md`
+- `skills/principle-build-the-lever/SKILL.md`
+- `skills/principle-encode-lessons-in-structure/SKILL.md`
+- `skills/principle-exhaust-the-design-space/SKILL.md`
+- `skills/principle-experience-first/SKILL.md`
+- `skills/principle-explain-the-number/SKILL.md`
+- `skills/principle-fix-root-causes/SKILL.md`
+- `skills/principle-foundational-thinking/SKILL.md`
+- `skills/principle-guard-the-context-window/SKILL.md`
+- `skills/principle-laziness-protocol/SKILL.md`
+- `skills/principle-make-operations-idempotent/SKILL.md`
+- `skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md`
+- `skills/principle-minimize-reader-load/SKILL.md`
+- `skills/principle-model-the-domain/SKILL.md`
+- `skills/principle-never-block-on-the-human/SKILL.md`
+- `skills/principle-outcome-oriented-execution/SKILL.md`
+- `skills/principle-prove-it-works/SKILL.md`
+- `skills/principle-redesign-from-first-principles/SKILL.md`
+- `skills/principle-separate-before-serializing-shared-state/SKILL.md`
+- `skills/principle-sequence-verifiable-units/SKILL.md`
+- `skills/principle-subtract-before-you-add/SKILL.md`
+- `skills/principle-test-behavior-not-implementation/SKILL.md`
+- `skills/principle-type-system-discipline/SKILL.md`
+- `skills/recall/SKILL.md`
+- `skills/reflect/SKILL.md`
+- `skills/reframe/SKILL.md`
+- `skills/sharpen/SKILL.md`
+- `skills/swarm/SKILL.md`
+- `skills/tdd/SKILL.md`
+- `skills/teach/SKILL.md`
+- `skills/technical-writing/SKILL.md`
+- `skills/typescript-best-practices/SKILL.md`
+- `skills/typescript-best-practices/references/patterns.md`
+- `skills/unslop/SKILL.md`
+- `skills/user-rules/SKILL.md`
+- `skills/why/SKILL.md`
+- `skills/worker-contract/SKILL.md`
 
-### Changed (15)
+### Changed (2)
+- `licenses/NOTICE.md`
 - `release.json`
+
+### Removed (89)
+- `agents/pstack-comment-sicko.json`
+- `agents/pstack-poteto-agent.json`
+- `skills/pstack-architect/SKILL.md`
+- `skills/pstack-arena/SKILL.md`
+- `skills/pstack-automate-me/SKILL.md`
+- `skills/pstack-benchmark-checklist/SKILL.md`
+- `skills/pstack-blast-radius/SKILL.md`
+- `skills/pstack-bro/SKILL.md`
+- `skills/pstack-correct/SKILL.md`
+- `skills/pstack-create-formal-verification-skill/SKILL.md`
+- `skills/pstack-create-verification-skill/SKILL.md`
+- `skills/pstack-create-verification-skill/references/feature-map-example/README.md`
+- `skills/pstack-create-verification-skill/references/feature-map-example/create-note.md`
+- `skills/pstack-create-verification-skill/references/feature-map-example/search.md`
 - `skills/pstack-figure-it-out/SKILL.md`
+- `skills/pstack-how/SKILL.md`
+- `skills/pstack-in-your-own-words/SKILL.md`
+- `skills/pstack-interrogate/SKILL.md`
+- `skills/pstack-ketchup/SKILL.md`
+- `skills/pstack-maintain-formal-verification-skill/SKILL.md`
+- `skills/pstack-maintain-verification-skill/SKILL.md`
+- `skills/pstack-no-comments/SKILL.md`
+- `skills/pstack-no-prose/SKILL.md`
 - `skills/pstack-poteto-help/SKILL.md`
+- `skills/pstack-poteto-help/references/prompting.md`
 - `skills/pstack-poteto-help/references/recipes.md`
 - `skills/pstack-poteto-mode/SKILL.md`
+- `skills/pstack-poteto-mode/playbooks/authoring-a-skill.md`
 - `skills/pstack-poteto-mode/playbooks/autonomous-run.md`
 - `skills/pstack-poteto-mode/playbooks/autopilot-full.md`
+- `skills/pstack-poteto-mode/playbooks/autopilot-stack.md`
+- `skills/pstack-poteto-mode/playbooks/babysit.md`
 - `skills/pstack-poteto-mode/playbooks/bug-fix.md`
 - `skills/pstack-poteto-mode/playbooks/eval.md`
 - `skills/pstack-poteto-mode/playbooks/feature.md`
 - `skills/pstack-poteto-mode/playbooks/hillclimb.md`
+- `skills/pstack-poteto-mode/playbooks/investigation.md`
+- `skills/pstack-poteto-mode/playbooks/multi-phase-plan.md`
+- `skills/pstack-poteto-mode/playbooks/opening-a-pr.md`
+- `skills/pstack-poteto-mode/playbooks/pause-safely.md`
 - `skills/pstack-poteto-mode/playbooks/perf-issue.md`
 - `skills/pstack-poteto-mode/playbooks/prototype.md`
 - `skills/pstack-poteto-mode/playbooks/refactoring.md`
 - `skills/pstack-poteto-mode/playbooks/runtime-forensics.md`
-
-### Removed (0)
-- none
+- `skills/pstack-poteto-mode/playbooks/session-pickup.md`
+- `skills/pstack-poteto-mode/playbooks/shipping.md`
+- `skills/pstack-poteto-mode/playbooks/trace-forensics.md`
+- `skills/pstack-poteto-mode/playbooks/visual-parity.md`
+- `skills/pstack-poteto-mode/playbooks/worktree-cleanup.md`
+- `skills/pstack-poteto-mode/references/bugbot-triage.md`
+- `skills/pstack-poteto-mode/worker.md`
+- `skills/pstack-principle-attack-the-premise/SKILL.md`
+- `skills/pstack-principle-boundary-discipline/SKILL.md`
+- `skills/pstack-principle-build-the-lever/SKILL.md`
+- `skills/pstack-principle-encode-lessons-in-structure/SKILL.md`
+- `skills/pstack-principle-exhaust-the-design-space/SKILL.md`
+- `skills/pstack-principle-experience-first/SKILL.md`
+- `skills/pstack-principle-explain-the-number/SKILL.md`
+- `skills/pstack-principle-fix-root-causes/SKILL.md`
+- `skills/pstack-principle-foundational-thinking/SKILL.md`
+- `skills/pstack-principle-guard-the-context-window/SKILL.md`
+- `skills/pstack-principle-laziness-protocol/SKILL.md`
+- `skills/pstack-principle-make-operations-idempotent/SKILL.md`
+- `skills/pstack-principle-migrate-callers-then-delete-legacy-apis/SKILL.md`
+- `skills/pstack-principle-minimize-reader-load/SKILL.md`
+- `skills/pstack-principle-model-the-domain/SKILL.md`
+- `skills/pstack-principle-never-block-on-the-human/SKILL.md`
+- `skills/pstack-principle-outcome-oriented-execution/SKILL.md`
+- `skills/pstack-principle-prove-it-works/SKILL.md`
+- `skills/pstack-principle-redesign-from-first-principles/SKILL.md`
+- `skills/pstack-principle-separate-before-serializing-shared-state/SKILL.md`
+- `skills/pstack-principle-sequence-verifiable-units/SKILL.md`
+- `skills/pstack-principle-subtract-before-you-add/SKILL.md`
+- `skills/pstack-principle-test-behavior-not-implementation/SKILL.md`
+- `skills/pstack-principle-type-system-discipline/SKILL.md`
+- `skills/pstack-recall/SKILL.md`
+- `skills/pstack-reflect/SKILL.md`
+- `skills/pstack-reframe/SKILL.md`
+- `skills/pstack-sharpen/SKILL.md`
+- `skills/pstack-swarm/SKILL.md`
+- `skills/pstack-tdd/SKILL.md`
+- `skills/pstack-teach/SKILL.md`
+- `skills/pstack-technical-writing/SKILL.md`
+- `skills/pstack-typescript-best-practices/SKILL.md`
+- `skills/pstack-typescript-best-practices/references/patterns.md`
+- `skills/pstack-unslop/SKILL.md`
+- `skills/pstack-user-rules/SKILL.md`
+- `skills/pstack-why/SKILL.md`
+- `skills/pstack-worker-contract/SKILL.md`
 
 ## Composed and overridden files
 
 | File | Owner | Upstream source |
 |---|---|---|
-| `skills/pstack-poteto-mode/SKILL.md` | append | `skills/poteto-mode/SKILL.md` |
-| `skills/pstack-worker-contract/SKILL.md` | port-only | none |
-| `skills/pstack-user-rules/SKILL.md` | port-only | none |
+| `skills/poteto-mode/SKILL.md` | append | `skills/poteto-mode/SKILL.md` |
+| `skills/worker-contract/SKILL.md` | port-only | none |
+| `skills/user-rules/SKILL.md` | port-only | none |
 
 ## Generated skills
 
-- pstack-architect
-- pstack-arena
-- pstack-automate-me
-- pstack-benchmark-checklist
-- pstack-blast-radius
-- pstack-bro
-- pstack-correct
-- pstack-create-formal-verification-skill
-- pstack-create-verification-skill
-- pstack-figure-it-out
-- pstack-how
-- pstack-in-your-own-words
-- pstack-interrogate
-- pstack-ketchup
-- pstack-maintain-formal-verification-skill
-- pstack-maintain-verification-skill
-- pstack-no-comments
-- pstack-no-prose
-- pstack-poteto-help
-- pstack-poteto-mode
-- pstack-principle-attack-the-premise
-- pstack-principle-boundary-discipline
-- pstack-principle-build-the-lever
-- pstack-principle-encode-lessons-in-structure
-- pstack-principle-exhaust-the-design-space
-- pstack-principle-experience-first
-- pstack-principle-explain-the-number
-- pstack-principle-fix-root-causes
-- pstack-principle-foundational-thinking
-- pstack-principle-guard-the-context-window
-- pstack-principle-laziness-protocol
-- pstack-principle-make-operations-idempotent
-- pstack-principle-migrate-callers-then-delete-legacy-apis
-- pstack-principle-minimize-reader-load
-- pstack-principle-model-the-domain
-- pstack-principle-never-block-on-the-human
-- pstack-principle-outcome-oriented-execution
-- pstack-principle-prove-it-works
-- pstack-principle-redesign-from-first-principles
-- pstack-principle-separate-before-serializing-shared-state
-- pstack-principle-sequence-verifiable-units
-- pstack-principle-subtract-before-you-add
-- pstack-principle-test-behavior-not-implementation
-- pstack-principle-type-system-discipline
-- pstack-recall
-- pstack-reflect
-- pstack-reframe
-- pstack-sharpen
-- pstack-swarm
-- pstack-tdd
-- pstack-teach
-- pstack-technical-writing
-- pstack-typescript-best-practices
-- pstack-unslop
-- pstack-why
+- architect
+- arena
+- automate-me
+- benchmark-checklist
+- blast-radius
+- bro
+- correct
+- create-formal-verification-skill
+- create-verification-skill
+- figure-it-out
+- how
+- in-your-own-words
+- interrogate
+- ketchup
+- maintain-formal-verification-skill
+- maintain-verification-skill
+- no-comments
+- no-prose
+- poteto-help
+- poteto-mode
+- principle-attack-the-premise
+- principle-boundary-discipline
+- principle-build-the-lever
+- principle-encode-lessons-in-structure
+- principle-exhaust-the-design-space
+- principle-experience-first
+- principle-explain-the-number
+- principle-fix-root-causes
+- principle-foundational-thinking
+- principle-guard-the-context-window
+- principle-laziness-protocol
+- principle-make-operations-idempotent
+- principle-migrate-callers-then-delete-legacy-apis
+- principle-minimize-reader-load
+- principle-model-the-domain
+- principle-never-block-on-the-human
+- principle-outcome-oriented-execution
+- principle-prove-it-works
+- principle-redesign-from-first-principles
+- principle-separate-before-serializing-shared-state
+- principle-sequence-verifiable-units
+- principle-subtract-before-you-add
+- principle-test-behavior-not-implementation
+- principle-type-system-discipline
+- recall
+- reflect
+- reframe
+- sharpen
+- swarm
+- tdd
+- teach
+- technical-writing
+- typescript-best-practices
+- unslop
+- why
 
 ## Unsupported: not generated in this run
 
@@ -129,11 +292,6 @@ These upstream components need compose rules, overrides or port-authored files t
 | Rule | Matches |
 |---|---:|
 | c1-slash-use-for | 15 |
-| c1-link-prefix | 1 |
-| c1-principle-bold-ref | 5 |
-| c1-skill-bold-ref | 12 |
-| c1-skill-code-ref | 19 |
-| c1-why-desc-how | 1 |
 | p-subagents-block | 1 |
 | p-kickoff | 1 |
 | p-deslop | 1 |
@@ -200,11 +358,7 @@ These upstream components need compose rules, overrides or port-authored files t
 | ph-pr-loop | 1 |
 | ph-rec-loop | 1 |
 | g-docs-link | 5 |
-| g-skill-link | 37 |
-| g-bold-skill | 43 |
 | g-slash-skill | 129 |
-| g-principle | 19 |
-| g-principle-tpl | 1 |
 | g-proj-skills | 5 |
 | g-rules-dir | 1 |
 | g-bugbot | 13 |

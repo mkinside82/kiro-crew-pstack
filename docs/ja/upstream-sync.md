@@ -31,7 +31,7 @@ node tools/sync/index.mjs --update <40-hex>    # 新しい上流コミットを�
 2. `pstack/` のツリーを取得。シンボリックリンク、サブモジュール、異常なモード、危険なパス、大文字小文字や Unicode の衝突を拒否。固定コミットではツリーがロックと完全一致する必要があります。
 3. 上流の全パスをちょうど 1 回分類(license、exclude、include の `generate` または `defer`)。一致なし、または 2 重一致は停止。
 4. `generate` 対象は blob ハッシュ、サイズ上限(1 MiB)、UTF-8 を確認し、`rules/substitutions.json` を順に適用。期待回数より一致が少ない規則があれば停止(上流の文言が変わった)。
-5. `SKILL.md` の frontmatter を正規化。`name` と `description` を残し、Cursor 専用キーは削除、未知のキーは停止。名前に `pstack-` を付与。
+5. `SKILL.md` の frontmatter を正規化。`name` と `description` を残し、Cursor 専用キーは削除、未知のキーは停止。名前は上流のまま。
 6. 出力検査: denylist のトークンは失敗。生成もされず延期予定でもないスキルへの参照も失敗。
 7. `generated/`、(`--update` ではロック)、`SYNC_REPORT.md` の順に書き込み。
 
@@ -52,4 +52,4 @@ node tools/sync/index.mjs --update <40-hex>    # 新しい上流コミットを�
 
 ## まだ生成されないもの
 
-マトリクスの C3/C4 クラスのスキル(`poteto-mode`、`poteto-help`、`figure-it-out`、`automate-me`、`swarm`、`arena`、`interrogate`、`how`、`recall`、`ketchup`、`no-comments`、検証系 4 種、`reflect`、`no-prose`、`show-me-your-work`、`setup-pstack`)と上流の `agents/`。一覧は `SYNC_REPORT.md` にあります。生成済みスキルの一部は、まだ存在しない `pstack-how` と `pstack-arena` を参照しています。
+マトリクスの C3/C4 クラスのスキル(`poteto-mode`、`poteto-help`、`figure-it-out`、`automate-me`、`swarm`、`arena`、`interrogate`、`how`、`recall`、`ketchup`、`no-comments`、検証系 4 種、`reflect`、`no-prose`、`show-me-your-work`、`setup-pstack`)と上流の `agents/`。一覧は `SYNC_REPORT.md` にあります。生成済みスキルの一部は、まだ存在しない `how` と `arena` を参照しています。

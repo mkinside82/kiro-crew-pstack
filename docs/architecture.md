@@ -14,7 +14,7 @@ flowchart LR
   S -->|deterministic transform| G[generated/<br/>skills, licenses, release.json]
   G -->|npm run validate, sync:check| V[Validation]
   G --> I[Installer]
-  I -->|pstack- prefix, manifest, backups| C[Kiro Crew home]
+  I -->|pstack/ folder, manifest, backups| C[Kiro Crew home]
   W[GitHub Actions] -.->|sync PR, never auto-merged| S
 ```
 
@@ -28,7 +28,7 @@ flowchart LR
 | 0004 | Upstream is pinned by full commit SHA with a blob hash per file. Updating the pin is a separate mode. |
 | 0005 | Sync is deterministic and stops (nonzero exit, nothing written) on anything unsupported or failing. |
 | 0006 | Generated files are never edited by hand. Changes go to rules, adapter, or declared overrides. |
-| 0007 | Kiro-specific naming (`pstack-` prefix), frontmatter normalization, agent JSON and model mapping. |
+| 0007 | Kiro-specific naming (upstream names; the `pstack-` prefix was withdrawn), frontmatter normalization, agent JSON and model mapping. |
 | 0008 | Generated output is committed, reproducible, and checked in CI. |
 | 0009 | Kiro Crew's Conductor orchestrates; Poteto Mode selects playbooks and the quality bar. No second orchestrator. |
 | 0010 | Static checks in CI, Crew conformance run locally, behavior evaluations manual. |

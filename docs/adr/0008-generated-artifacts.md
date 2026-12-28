@@ -12,7 +12,7 @@ Facts:
 
 ## Decision
 
-1. `generated/` is committed to Git and contains exactly what the installer ships: `skills/pstack-*/`, `agents/pstack-*.json`, `licenses/` (upstream LICENSE verbatim plus `NOTICE`), and `release.json`. Files composed by `append`, `prepend` or `split` (0006) are generated like any other file; `release.json` records the owner kind of each file.
+1. `generated/` is committed to Git and contains exactly what the installer ships: `skills/<name>/`, `agents/<name>.json`, `licenses/` (upstream LICENSE verbatim plus `NOTICE`), and `release.json`. Files composed by `append`, `prepend` or `split` (0006) are generated like any other file; `release.json` records the owner kind of each file.
 2. Every generated text file carries one marker line `generated-by: kiro-crew-pstack <release> from cursor/plugins@<sha12>, do not edit`. For Markdown it is an HTML comment placed after the frontmatter so Crew still parses frontmatter first; it is never a frontmatter key (the allowed-keys check in 0007 and 0010 stays strict). JSON files carry it in the release manifest only, not as an extra key. Files under `port-only` carry the marker with `port-only` in place of the upstream SHA.
 3. `release.json` records: release version, adapter version, upstream commit, lock hash, and the SHA-256 of every shipped file. It is the input to the installer manifest (0011).
 4. `tools/generate.mjs` is the only writer. `tools/generate.mjs --check` regenerates in memory and fails on any difference, including extra or missing files. CI runs `--check` on every PR and push (0013).

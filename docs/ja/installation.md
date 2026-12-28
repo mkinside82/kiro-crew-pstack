@@ -2,7 +2,7 @@
 
 > 非公式の独立した移植です。Cursor、Kiro、上流の作者とは無関係です。英語版: [docs/installation.md](../installation.md)
 
-**状態: 実際の Kiro Crew では未検証。** インストーラは一時ディレクトリと偽の `kirocrew` でしか試験していません。実際の `~/.kiro` には一度も触れていません。インストール済みの `pstack-*` エージェントを Crew のチャットで選べるかは未確認です([既知の制限](known-limitations.md))。
+**状態: 実際の Kiro Crew では未検証。** インストーラは一時ディレクトリと偽の `kirocrew` でしか試験していません。実際の `~/.kiro` には一度も触れていません。インストール済みの `pstack/` エージェントを Crew のチャットで選べるかは未確認です([既知の制限](known-limitations.md))。
 
 ## 必要なもの
 
@@ -51,9 +51,9 @@ node tools/install.mjs uninstall --prefix /tmp/kcp-try
 
 ## ファイルの置き場所
 
-- スキル: `<crew-home>/skills/pstack-*/`。Crew ホームは `--crew-home`、なければ `KIROCREW_HOME`、なければ `~/.kiro/crew`。
-- エージェント(`pstack-poteto-agent`、`pstack-comment-sicko`): `~/.kiro/agents/pstack-*.json`
-- ライセンス: `skills/pstack-licenses/`(`SKILL.md` のない普通のディレクトリ)
+- スキル: `<crew-home>/skills/pstack/<name>/`(上流と同じ名前。Crew では `pstack/<name>` として列挙され、`$poteto-mode` で読み込めます)。Crew ホームは `--crew-home`、なければ `KIROCREW_HOME`、なければ `~/.kiro/crew`。
+- エージェント(`poteto-agent`、`comment-sicko`): `~/.kiro/agents/<name>.json`(上流と同じ名前)
+- ライセンス: `skills/licenses/`(`SKILL.md` のない普通のディレクトリ)
 - 状態: `${XDG_DATA_HOME:-~/.local/share}/kiro-crew-pstack/`(`manifest.json`、`release.json`、`backups/`、`staging/`、`user-overrides/README.md`)
 - `--project <dir>` を付けると `<dir>/.kiro/skills` と `<dir>/.kiro/agents` に入ります。
 

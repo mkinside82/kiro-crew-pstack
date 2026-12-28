@@ -47,6 +47,7 @@ export function makeContext(opts, env = process.env) {
     defaultSource: !opts.source,
     allowUnverifiedSource: Boolean(opts.allowUnverifiedSource),
     crewBin: opts.crewBin ?? env.KIROCREW_BIN ?? "kirocrew",
+    projectDir: opts.project ? path.resolve(opts.project) : null,
   };
 }
 
@@ -95,19 +96,56 @@ export function requireCrewVersion(ctx, minText) {
 /** Top-level directory of a release path -> root name; anything else is refused. */
 const RELEASE_ROOTS = ["skills", "agents"];
 
+const NAME = /^[a-z0-9][a-z0-9-]*$/;
+
 /**
- * Where a name may live. Skills: `pstack-<x>/...`. Agents: `pstack-<x>.json`, one segment.
- * Applies to both release and manifest read-back.
+ * Where a name may live (install paths, relative to the root). Skills: `pstack/<name>/...` (upstream names, grouped
+ * in one folder so Crew lists them as `pstack/<name>`). Agents: `<name>.json`, one segment.
+ * `legacy` also accepts the 0.1.x layout (`pstack-<x>/...`, `pstack-<x>.json`); only manifest and backup read-back
+ * pass it, so an old install can be migrated and rolled back while a release can never write that layout again.
  */
-export function rootRelProblem(root, rel) {
+export function rootRelProblem(root, rel, { legacy = false } = {}) {
   const why = unsafePathReason(rel);
   if (why) return `unsafe path: ${why}`;
   const segs = rel.split("/");
-  if (!segs[0].startsWith("pstack-")) return "name must start with 'pstack-'";
-  if (root === "skills" && segs.length < 2) return "skill file must be inside a pstack-* directory";
-  if (root === "agents" && (segs.length !== 1 || !rel.endsWith(".json"))) return "agent must be pstack-<name>.json";
   if (root !== "skills" && root !== "agents") return `unknown root ${root}`;
+  if (legacy && segs[0].startsWith("pstack-")) {
+    if (root === "skills" && segs.length < 2) return "skill file must be inside a pstack-* directory";
+    if (root === "agents" && (segs.length !== 1 || !rel.endsWith(".json"))) return "agent must be pstack-<name>.json";
+    return null;
+  }
+  if (root === "skills") {
+    if (segs[0] !== "pstack" || segs.length < 3) return "skill file must be inside pstack/<name>/";
+    if (!NAME.test(segs[1])) return "skill name must be lowercase letters, digits and '-'";
+  } else {
+    if (segs.length !== 1 || !rel.endsWith(".json")) return "agent must be <name>.json";
+    if (!NAME.test(rel.slice(0, -5))) return "agent name must be lowercase letters, digits and '-'";
+  }
   return null;
+}
+
+/** Skills (leaf names of every key) and agents Crew lists in this scope. Fails closed: collision checks need the real lists. */
+function crewList(ctx, args, what) {
+  const env = { ...process.env, HOME: ctx.home, KIROCREW_HOME: ctx.crewHome };
+  try {
+    return execFileSync(ctx.crewBin, args, { encoding: "utf8", timeout: 60000, stdio: ["ignore", "pipe", "pipe"], env, cwd: ctx.projectDir ?? undefined });
+  } catch (e) {
+    stop(2, "crew-list-unavailable", `cannot list ${what} with '${ctx.crewBin} ${args.join(" ")}' (fail closed): ${String(e.stderr || e.message).trim().split("\n")[0]}`);
+  }
+}
+/** @returns {string[]} every skill key Crew enumerates (e.g. `pstack/why`, `imported/foo`, `learn`). */
+export function crewSkillKeys(ctx) {
+  const out = crewList(ctx, ["skills", "list", "--live", "--json"], "skills");
+  let j;
+  try { j = JSON.parse(out); } catch { stop(2, "crew-list-unavailable", "'skills list --live --json' did not print JSON (fail closed)"); }
+  if (!Array.isArray(j?.live)) stop(2, "crew-list-unavailable", "'skills list --live --json' has no 'live' list (fail closed)");
+  return j.live.map((s) => String(s.key));
+}
+/** @returns {string[]} agent names from the NAME column of `kirocrew agent list`. */
+export function crewAgentNames(ctx) {
+  const lines = crewList(ctx, ["agent", "list"], "agents").split("\n").filter(Boolean);
+  if (!/^NAME\s/.test(lines[0] ?? "")) stop(2, "crew-list-unavailable", "'agent list' output has no NAME column (fail closed)");
+  return lines.slice(1).map((l) => l.split(/\s+/)[0]);
 }
 
 /**
@@ -151,10 +189,11 @@ export function loadRelease(ctx) {
   for (const key of keys) {
     let root = key.split("/")[0];
     let rel = key.slice(root.length + 1);
-    // ADR-0014: attribution files ship with the install. shortcut: mapped to a plain pstack-licenses/
-    // directory (no SKILL.md) in the skills root; move under a skill if the generator prefers.
-    if (root === "licenses" && rel) { root = "skills"; rel = `pstack-licenses/${rel}`; }
+    // ADR-0014: attribution files ship with the install. shortcut: mapped to a plain pstack/licenses/
+    // directory (no SKILL.md, so Crew does not list it) in the skills root; move under a skill if the generator prefers.
+    if (root === "licenses" && rel) { root = "skills"; rel = `pstack/licenses/${rel}`; }
     else if (!RELEASE_ROOTS.includes(root) || !rel) stop(2, "unsupported-file", `release file outside skills/, agents/ and licenses/`, key);
+    else if (root === "skills") rel = `pstack/${rel}`;
     const bad = rootRelProblem(root, rel);
     if (bad) stop(2, "unsafe-path", bad, key);
     let abs;
@@ -218,7 +257,7 @@ export function loadManifest(ctx) {
     const setErrs = checkPathSet(keys);
     if (setErrs.length) stop(2, "unsafe-path", setErrs[0], ctx.manifestPath);
     for (const k of keys) {
-      const bad = rootRelProblem(root, k);
+      const bad = rootRelProblem(root, k, { legacy: true });
       if (bad) stop(2, "unsafe-path", bad, `${root}/${k}`);
     }
   }

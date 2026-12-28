@@ -18,7 +18,7 @@ Policy is in [ADR-0010](adr/0010-validation-and-evaluation.md): static checks in
 
 - **Node 20.** Never run; only Node v26 was available. Code uses only `node:` built-ins.
 - **Real Kiro Crew install.** Not done. Only `kirocrew --version`-style calls and the CLI examined in the [spike](research/kiro-crew-spike.md) touched a real Crew (version 0.17.0), on a scratch home.
-- **Live selection of a `pstack-*` agent** in a chat or `spawn_run`. Not run; no port agents exist.
+- **Live selection of a `pstack/` agent** in a chat or `spawn_run`. Not run; no port agents exist.
 - **GitHub Actions.** No workflow has run. Local lint (`.github/scripts/lint-workflows.sh`) passes; `actionlint` and `shellcheck` were unavailable.
 - **Behavior evaluations** (does a skill change agent behavior as intended). Not designed beyond ADR-0010; nothing implemented.
 - **Index budget with all skills present.** Crew cuts descriptions at 300 characters and has a default index budget of 24,750 characters; not measured with the full set.

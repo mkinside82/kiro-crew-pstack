@@ -23,8 +23,8 @@ Rule files (`rules/`):
 Composition primitives (declared in `rules/compose.json`; each entry has `id`, `rationale`, and the owner file under `adapter/`):
 
 5. `append` / `prepend`: attach an adapter-owned file (`adapter/append/<name>.md`) to the end or start of a named upstream file after substitutions. The upstream bytes keep flowing from upstream; only the anchor (end of file, or after the frontmatter for `prepend`) must exist. No `base_blob`, so upstream edits to the file do not stop the sync. Example: the runtime and Conductor rule (`adapter/append/runtime.md`, ADR-0009) appended to `skills/poteto-mode/SKILL.md`.
-6. `split` / `derive`: create a new generated skill or file from named upstream sections, selected by heading or by an anchored start/end marker pair (for example `skills/poteto-mode/worker.md` becomes `pstack-worker-contract/SKILL.md` with adapter-owned frontmatter). The sync stops if a named section disappears or is renamed; edits inside a section flow through.
-7. `port-only`: files with no upstream source, owned wholly by `adapter/port-only/`: the `pstack-user-rules` skill (0011), `pstack-doctor` notes, license notices (0014). They are never compared with upstream and never trigger a sync stop.
+6. `split` / `derive`: create a new generated skill or file from named upstream sections, selected by heading or by an anchored start/end marker pair (for example `skills/poteto-mode/worker.md` becomes `worker-contract/SKILL.md` with adapter-owned frontmatter). The sync stops if a named section disappears or is renamed; edits inside a section flow through.
+7. `port-only`: files with no upstream source, owned wholly by `adapter/port-only/`: the `user-rules` skill (0011), `pstack-doctor` notes, license notices (0014). They are never compared with upstream and never trigger a sync stop.
 
 Ownership: every generated file has exactly one owner kind (`rules`, `append`, `split`, `port-only`, `override`), recorded in the `Class` column of the matrix and in `generated/release.json` per file. A file with two owner kinds is a validation failure.
 

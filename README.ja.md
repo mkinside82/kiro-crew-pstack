@@ -6,13 +6,13 @@
 
 ## 状態: MVP・プレリリース
 
-バージョンは `0.1.0-dev` です。同期エンジン、生成スキルとエージェント、インストーラは検証用の一時環境で動作します(`npm test`: Node v26 で 192 件成功)。実際の Kiro Crew では、`pstack-poteto-agent` への委譲と2件の並列実行を最小限確認済みです([結果](docs/reviews/live-verification.md)、英語)。[既知の制限](#既知の制限)を参照してください。
+バージョンは `0.1.0-dev` です。同期エンジン、生成スキルとエージェント、インストーラは検証用の一時環境で動作します(`npm test`: Node v26 で 192 件成功)。実際の Kiro Crew では、`poteto-agent` への委譲と2件の並列実行を最小限確認済みです([結果](docs/reviews/live-verification.md)、英語)。[既知の制限](#既知の制限)を参照してください。
 
 ## 含まれるもの
 
-- `generated/skills/` に `pstack-*` スキル 57 個: Poteto Mode(`pstack-poteto-mode`、プレイブック 22 本、worker 契約)、principle スキル、その他の上流スキル([互換性マトリクス](docs/compatibility-matrix.md)参照)。
-- `generated/agents/` にエージェント 2 つ: `pstack-poteto-agent` と `pstack-comment-sicko`。どちらもモデルを固定しません。
-- `pstack-poteto-mode` に追記した移植側のランタイム文: ルートのオーケストレータは Kiro Crew の Conductor です。Poteto Mode は 1 セッションで 1 タスクにつき 1 つのプレイブックを選び、`spawn_run` で委譲します(同時最大 3、深さ 1、`spawn_run` ごとに `max_turns`)。第二のオーケストレーション層は持ちません。ヘルパーは既定モデルを使い、別モデルは利用者が指名した場合のみです。
+- `generated/skills/` に `pstack/` スキル 57 個: Poteto Mode(`poteto-mode`、プレイブック 22 本、worker 契約)、principle スキル、その他の上流スキル([互換性マトリクス](docs/compatibility-matrix.md)参照)。
+- `generated/agents/` にエージェント 2 つ: `poteto-agent` と `comment-sicko`。どちらもモデルを固定しません。
+- `poteto-mode` に追記した移植側のランタイム文: ルートのオーケストレータは Kiro Crew の Conductor です。Poteto Mode は 1 セッションで 1 タスクにつき 1 つのプレイブックを選び、`spawn_run` で委譲します(同時最大 3、深さ 1、`spawn_run` ごとに `max_turns`)。第二のオーケストレーション層は持ちません。ヘルパーは既定モデルを使い、別モデルは利用者が指名した場合のみです。
 
 ## クイックスタート
 
@@ -22,11 +22,11 @@ Node.js 20 以上(実行確認は Node v26 のみ)と Kiro Crew のホームデ�
 git clone https://github.com/mkinside82/kiro-crew-pstack.git
 cd kiro-crew-pstack
 node tools/install.mjs install --dry-run   # 変更内容の確認(書き込みなし)
-node tools/install.mjs install             # pstack-* のスキルとエージェントを導入
+node tools/install.mjs install             # スキル(skills/pstack/ 以下)とエージェントを導入
 node tools/install.mjs status              # 導入状況の確認
 ```
 
-使うときは Kiro Crew のチャットで明示的に読み込みます。例: `$pstack-poteto-mode このバグを直して`(普通の文で名前を書くだけでは、1回の確認で読み込まれませんでした)。Poteto Mode は名前を指定したときだけ起動する想定です(`disable-model-invocation` 相当がないため、生成した description に opt-in の接頭辞を付けていますが、効果は未検証です)。ルートは Conductor のままで、Poteto Mode は `spawn_run` で `pstack-poteto-agent` に委譲します。
+使うときは Kiro Crew のチャットで明示的に読み込みます。例: `$poteto-mode このバグを直して`(普通の文で名前を書くだけでは、1回の確認で読み込まれませんでした)。Poteto Mode は名前を指定したときだけ起動する想定です(`disable-model-invocation` 相当がないため、生成した description に opt-in の接頭辞を付けていますが、効果は未検証です)。ルートは Conductor のままで、Poteto Mode は `spawn_run` で `poteto-agent` に委譲します。
 
 先に一時フォルダで一連の流れを試す方法は[インストール](docs/ja/installation.md)を参照してください。
 
@@ -41,7 +41,7 @@ node tools/install.mjs status              # 導入状況の確認
 
 未検証:
 
-- 実際の Kiro Crew: 普通の文で `pstack-poteto-mode` と書くだけでは、`spawn_run` の子セッションでスキルが読み込まれませんでした(1回)。`$pstack-poteto-mode` での明示的な読み込みは未検証です。名前なしの依頼では読み込まれませんでした(3回中3回)。`cron_add` / `monitor_*` による PR の監視は未検証です。[確認結果2](docs/reviews/live-verification-2.md)(英語)。
+- 実際の Kiro Crew: 普通の文で `poteto-mode` と書くだけでは、`spawn_run` の子セッションでスキルが読み込まれませんでした(1回)。`$poteto-mode` での明示的な読み込みは未検証です。名前なしの依頼では読み込まれませんでした(3回中3回)。`cron_add` / `monitor_*` による PR の監視は未検証です。[確認結果2](docs/reviews/live-verification-2.md)(英語)。
 - GitHub Actions: 同期 PR の作成(`open-pr`)。上流が変わったときだけ動きます。
 - Node 20(使えたのは Node v26 のみ)。
 - opt-in 接頭辞(Crew に `disable-model-invocation` 相当がない)と、`.kiro/skills` のプロジェクト配置。

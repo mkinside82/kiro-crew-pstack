@@ -20,8 +20,8 @@ test("generate --check passes on the committed repo (offline)", () => {
 });
 
 for (const [name, mutate, re] of [
-  ["edited generated file", (d) => writeFileSync(path.join(d, "generated/skills/pstack-bro/SKILL.md"), "x\n"), /differs from release\.json/],
-  ["extra generated file", (d) => writeFileSync(path.join(d, "generated/skills/pstack-bro/extra.md"), "x\n"), /not listed/],
+  ["edited generated file", (d) => writeFileSync(path.join(d, "generated/skills/bro/SKILL.md"), "x\n"), /differs from release\.json/],
+  ["extra generated file", (d) => writeFileSync(path.join(d, "generated/skills/bro/extra.md"), "x\n"), /not listed/],
   ["edited root license", (d) => writeFileSync(path.join(d, "LICENSE-upstream-pstack"), "other\n"), /locked upstream license/],
   ["edited lock", (d) => writeFileSync(path.join(d, "upstream/lock.json"), `${JSON.stringify({ ...JSON.parse(require_(d)), version: "0" }, null, 2)}\n`), /lock_sha256/],
   ["stale NOTICE", (d) => writeFileSync(path.join(d, "NOTICE.md"), "old\n"), /NOTICE\.md does not name/],

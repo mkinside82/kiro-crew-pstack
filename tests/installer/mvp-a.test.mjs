@@ -102,5 +102,5 @@ test("M3: symlinked project and state roots are refused", () => {
   // a plain project still works
   const ok = path.join(s.root, "okproj"); mkdirSync(ok);
   assert.equal(s.run(["install", "--project", ok], { source: s.rel1 }).code, 0);
-  assert.ok(existsSync(path.join(ok, ".kiro/skills/pstack-how/SKILL.md")));
+  assert.ok(existsSync(path.join(ok, ".kiro/skills/pstack/how/SKILL.md")));
 });

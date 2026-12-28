@@ -129,7 +129,7 @@ export function readRun(ctx, runId) {
     if (!["skills", "agents", "state"].includes(e.root) || !hashOk(e.before) || !hashOk(e.after)) stop(3, "validation-failure", "bad run.json entry", runDir);
     // same name rules as install; state files are fixed names
     const bad = e.root === "state" ? (["manifest.json", "release.json"].includes(e.rel) ? null : "unknown state file")
-      : rootRelProblem(e.root, e.rel.replace(/\.pstack-new$/, ""));
+      : rootRelProblem(e.root, e.rel.replace(/\.pstack-new$/, ""), { legacy: true });
     if (bad) stop(2, "unsafe-path", bad, `${e.root}/${e.rel}`);
   }
   return { run, runDir };

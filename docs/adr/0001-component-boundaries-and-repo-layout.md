@@ -47,7 +47,7 @@ upstream/lock.json
 rules/{substitutions.json,exclude.json,denylist.json,overrides.json,overrides/}
 adapter/{names.json,models.json,agent.template.json,capabilities.json,VERSION}
 adapter/append/        # adapter-owned text appended or prepended to named upstream files (0006 primitive `append`)
-adapter/port-only/     # files with no upstream source: pstack-user-rules skill, pstack-doctor notes, license notices (0006 primitive `port-only`)
+adapter/port-only/     # files with no upstream source: user-rules skill, pstack-doctor notes, license notices (0006 primitive `port-only`)
 tools/{sync.mjs,generate.mjs,validate.mjs,install.mjs,lib/}
 generated/{skills/,agents/,licenses/,release.json}
 tests/  evals/

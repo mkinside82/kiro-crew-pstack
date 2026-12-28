@@ -6,13 +6,13 @@
 
 ## Status: MVP, pre-release
 
-Version `0.1.0-dev`. The sync engine, the generated skills and agents, and the installer work on a scratch machine (`npm test`: 192 pass on Node v26). A minimal live check in a real Kiro Crew install passed for delegation to `pstack-poteto-agent` and for two parallel `spawn_run` calls ([result](docs/reviews/live-verification.md)). See [Known limitations](#known-limitations).
+Version `0.1.0-dev`. The sync engine, the generated skills and agents, and the installer work on a scratch machine (`npm test`: 192 pass on Node v26). A minimal live check in a real Kiro Crew install passed for delegation to `poteto-agent` and for two parallel `spawn_run` calls ([result](docs/reviews/live-verification.md)). See [Known limitations](#known-limitations).
 
 ## What you get
 
-- 57 `pstack-*` skills under `generated/skills/`: Poteto Mode (`pstack-poteto-mode`, 22 playbooks, worker contract), the principle skills and the other upstream skills listed in the [compatibility matrix](docs/compatibility-matrix.md).
-- 2 agents under `generated/agents/`: `pstack-poteto-agent` and `pstack-comment-sicko`. Neither pins a model.
-- Port-authored runtime text appended to `pstack-poteto-mode`: the Kiro Crew Conductor is the root orchestrator. Poteto Mode picks one playbook per task in one session and delegates with `spawn_run` (at most 3 helpers at once, depth 1, `max_turns` on every call). It runs no second orchestration layer. All helpers use the default model; another model only when you name one.
+- 57 skills under `generated/skills/`: Poteto Mode (`poteto-mode`, 22 playbooks, worker contract), the principle skills and the other upstream skills listed in the [compatibility matrix](docs/compatibility-matrix.md).
+- 2 agents under `generated/agents/`: `poteto-agent` and `comment-sicko`. Neither pins a model.
+- Port-authored runtime text appended to `poteto-mode`: the Kiro Crew Conductor is the root orchestrator. Poteto Mode picks one playbook per task in one session and delegates with `spawn_run` (at most 3 helpers at once, depth 1, `max_turns` on every call). It runs no second orchestration layer. All helpers use the default model; another model only when you name one.
 
 ## Quick start
 
@@ -22,11 +22,12 @@ Requires Node.js 20 or newer (only Node v26 has been run) and a Kiro Crew home d
 git clone https://github.com/mkinside82/kiro-crew-pstack.git
 cd kiro-crew-pstack
 node tools/install.mjs install --dry-run   # show what would change; writes nothing
-node tools/install.mjs install             # install pstack-* skills and agents
+node tools/install.mjs install             # install the skills (under skills/pstack/) and agents
 node tools/install.mjs status              # check the install
+node tools/install.mjs doctor              # health check, including name collisions
 ```
 
-Use it by loading it explicitly in a Kiro Crew chat, for example: `$pstack-poteto-mode fix this bug` (naming it in plain words alone did not load it in one test). Poteto Mode starts only when named (there is no `disable-model-invocation` equivalent; generated descriptions carry an opt-in prefix, untested). The Conductor stays the root; Poteto Mode delegates to `pstack-poteto-agent` with `spawn_run`.
+Use it by loading it explicitly in a Kiro Crew chat, for example: `$poteto-mode fix this bug` (naming it in plain words alone did not load it in one test). Poteto Mode starts only when named (there is no `disable-model-invocation` equivalent; generated descriptions carry an opt-in prefix, untested). The Conductor stays the root; Poteto Mode delegates to `poteto-agent` with `spawn_run`.
 
 Try the whole lifecycle in a temporary folder first: see [installation](docs/installation.md).
 
@@ -41,7 +42,7 @@ Try the whole lifecycle in a temporary folder first: see [installation](docs/ins
 
 Not verified:
 
-- Real Kiro Crew: naming `pstack-poteto-mode` in a plain request did not load the skill in a `spawn_run` child (one sample); an explicit `$pstack-poteto-mode` load is untested. Unnamed requests did not load it (3 of 3). PR polling with `cron_add` / `monitor_*` is untested. See [live check 2](docs/reviews/live-verification-2.md).
+- Real Kiro Crew: naming `poteto-mode` in a plain request did not load the skill in a `spawn_run` child (one sample); an explicit `$poteto-mode` load is untested. Unnamed requests did not load it (3 of 3). PR polling with `cron_add` / `monitor_*` is untested. See [live check 2](docs/reviews/live-verification-2.md).
 - GitHub Actions: sync PR creation (`open-pr`), which runs only when upstream changes.
 - Node 20 (only Node v26 was used).
 - The opt-in description prefix (Crew has no `disable-model-invocation` equivalent), and the `.kiro/skills` project layout.
