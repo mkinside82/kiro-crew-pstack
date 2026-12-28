@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "release": "1.0.0",
+  "adapter_version": "1",
+  "min_crew_version": "0.17.0",
+  "upstream": {
+    "repository": "cursor/plugins",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "last_pstack_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "lock_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "files": {
+    "skills/pstack-how/SKILL.md": {
+      "sha256": "903d2dddf150a02da2b7a70b340596165e0c19d380f04702ceeec32050009bce",
+      "size": 64,
+      "owner": "port-only"
+    },
+    "skills/pstack-how/ref/notes.md": {
+      "sha256": "0b113fa13e110fe7b7c8bf9dbbac2db34cdb75731c7aeed0c3a0bccf952ebfb1",
+      "size": 9,
+      "owner": "port-only"
+    },
+    "skills/pstack-why/SKILL.md": {
+      "sha256": "f8b102cf289ec0b6309a092509d1bbcfc02cd845c79652c21b96ac0978b0eeb7",
+      "size": 64,
+      "owner": "port-only"
+    },
+    "agents/pstack-comment-sicko.json": {
+      "sha256": "20325c7844fb48e0ff2d4c2bb668fb68e244470976244377867c957c4690c412",
+      "size": 106,
+      "owner": "port-only"
+    }
+  }
+}

@@ -1,0 +1,339 @@
+import { execFileSync } from "node:child_process";
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { resolveInside } from "../lib/safe-path.mjs";
+import {
+  INSTALLER_VERSION, checkNode, crewVersion, loadManifest, loadRelease, requireCrewVersion,
+} from "./context.mjs";
+import { execute, listRuns, pendingRun, readRun, undoRun, withLock } from "./engine.mjs";
+import { EXIT, readDisk, sha256, stableJson, stop } from "./util.mjs";
+
+const NEW_SUFFIX = ".pstack-new";
+const fileOps = (list) => list; // readability only
+
+/* ---------- inspection (status, doctor, uninstall) ---------- */
+
+/** Where Crew might have moved a skill/agent (shape is a guess, ADR-0011 open item). */
+function archivedAt(ctx, root, rel) {
+  const top = rel.split("/")[0];
+  const base = ctx.roots[root];
+  const cands = root === "skills"
+    ? [`.${top}.superseded`, `.${top}.user-backup`, `auto/${top}`, `archive/${top}`, `auto/archive/${top}`, `auto/.archive/${top}`]
+    : [];
+  for (const c of cands) if (existsSync(path.join(base, c))) return path.join(base, c);
+  if (root === "agents") {
+    try { const hit = readdirSync(base).find((f) => f.startsWith(`${top}.bak`)); if (hit) return path.join(base, hit); } catch {}
+  }
+  return null;
+}
+
+function walk(dir, prefix = "") {
+  let out = [];
+  let ents;
+  try { ents = readdirSync(dir, { withFileTypes: true }); } catch { return out; }
+  for (const e of ents) {
+    const rel = prefix ? `${prefix}/${e.name}` : e.name;
+    if (e.isDirectory() && !e.isSymbolicLink()) out = out.concat(walk(path.join(dir, e.name), rel));
+    else out.push(rel);
+  }
+  return out;
+}
+
+/** State of every manifest file plus extras and `.pstack-new` leftovers. Never writes. */
+export function inspect(ctx, manifest) {
+  const files = manifest?.files ?? {};
+  const res = { ok: [], modified: [], missing: [], archived: [], extra: [], pendingNew: [] };
+  for (const [rel, meta] of Object.entries(files)) {
+    let abs;
+    try { abs = resolveInside(ctx.roots[meta.root], rel); } catch (e) { res.modified.push(`${meta.root}/${rel} (${e.message})`); continue; }
+    const d = readDisk(abs);
+    const id = `${meta.root}/${rel}`;
+    if (d.kind === "none") (archivedAt(ctx, meta.root, rel) ? res.archived : res.missing).push(id);
+    else if (d.kind !== "file" || d.sha !== meta.sha256) res.modified.push(id);
+    else res.ok.push(id);
+  }
+  const listed = new Set(Object.keys(files));
+  for (const root of ["skills", "agents"]) {
+    for (const rel of walk(ctx.roots[root]).filter((r) => r.startsWith("pstack-"))) {
+      if (rel.endsWith(NEW_SUFFIX)) { res.pendingNew.push(`${root}/${rel}`); continue; }
+      if (rel.includes(".pstack-tmp-")) { res.extra.push(`${root}/${rel} (temporary file of an interrupted run)`); continue; }
+      if (!(listed.has(rel) && files[rel].root === root)) res.extra.push(`${root}/${rel}`);
+    }
+  }
+  return res;
+}
+
+const counts = (r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v.length]));
+
+/* ---------- shared plumbing ---------- */
+
+function manifestOps(ctx, manifest, release) {
+  const ops = [{ root: "state", rel: "manifest.json", action: "write", data: Buffer.from(stableJson(manifest)), mode: 0o644 }];
+  if (release) ops.unshift({ root: "state", rel: "release.json", action: "write", data: Buffer.from(stableJson(release)), mode: 0o644 });
+  return ops;
+}
+
+const order = (ops) => {
+  const rank = { skills: 0, agents: 1, state: 2 };
+  // stable sort: skills set, agents set, state files; manifest.json is always the very last op
+  return ops.map((o, i) => [o, i]).sort((a, b) => (rank[a[0].root] - rank[b[0].root]) || (a[0].rel === "manifest.json") - (b[0].rel === "manifest.json") || a[1] - b[1]).map((x) => x[0]);
+};
+
+function describe(ops, log) {
+  for (const o of ops) log(`  ${o.action === "write" ? "write " : "delete"} ${o.root}/${o.rel}`);
+}
+
+/* ---------- install / update ---------- */
+
+function plan(ctx, { release, files }, manifest) {
+  const cur = manifest?.files ?? {};
+  const ops = []; const newFiles = {}; const report = { new: [], updated: [], restored: [], unchanged: [], adopted: [], removed: [], conflicts: [], pendingNew: [], modifiedLeft: [], archived: [] };
+  const desiredKeys = new Set();
+  for (const f of files.values()) {
+    desiredKeys.add(f.rel);
+    const id = `${f.root}/${f.rel}`;
+    const abs = (() => { try { return resolveInside(ctx.roots[f.root], f.rel); } catch (e) { stop(2, "unsafe-path", e.message, id); } })();
+    const d = readDisk(abs);
+    const rec = cur[f.rel]?.root === f.root ? cur[f.rel] : null;
+    const entry = { root: f.root, sha256: f.sha256, mode: "0444" };
+    const write = () => ops.push({ root: f.root, rel: f.rel, action: "write", data: f.data, mode: 0o444 });
+    if (d.kind === "symlink" || d.kind === "other") { report.conflicts.push(`${id} (exists and is a ${d.kind})`); continue; }
+    if (!rec) {
+      if (d.kind === "file") { report.conflicts.push(`${id} (exists and is not managed by pstack)`); continue; }
+      write(); report.new.push(id); newFiles[f.rel] = entry; continue;
+    }
+    if (d.kind === "none") {
+      if (archivedAt(ctx, f.root, f.rel)) { report.archived.push(id); newFiles[f.rel] = rec; continue; }
+      write(); report.restored.push(id); newFiles[f.rel] = entry; continue;
+    }
+    if (d.sha === rec.sha256) {
+      if (rec.sha256 === f.sha256) { report.unchanged.push(id); newFiles[f.rel] = entry; }
+      else { write(); report.updated.push(id); newFiles[f.rel] = entry; }
+    } else if (d.sha === f.sha256) { report.adopted.push(id); newFiles[f.rel] = entry; }
+    else {
+      ops.push({ root: f.root, rel: f.rel + NEW_SUFFIX, action: "write", data: f.data, mode: 0o444 });
+      report.pendingNew.push(id); newFiles[f.rel] = rec;
+    }
+  }
+  for (const [rel, meta] of Object.entries(cur)) {
+    if (desiredKeys.has(rel)) continue;
+    const id = `${meta.root}/${rel}`;
+    const d = readDisk(resolveInside(ctx.roots[meta.root], rel));
+    if (d.kind === "none") report.removed.push(`${id} (already gone)`);
+    else if (d.kind === "file" && d.sha === meta.sha256) { ops.push({ root: meta.root, rel, action: "delete" }); report.removed.push(id); }
+    else { report.modifiedLeft.push(id); newFiles[rel] = meta; }
+  }
+  const next = {
+    schema: 1, installer_version: INSTALLER_VERSION, release: release.release,
+    upstream_commit: release.upstream.commit, last_pstack_commit: release.upstream.last_pstack_commit,
+    scope: ctx.scope, files: newFiles,
+  };
+  if (manifest?.pinned) next.pinned = manifest.pinned;
+  return { ops, next, report };
+}
+
+function printReport(report, log) {
+  for (const [k, v] of Object.entries(report)) if (v.length) { log(`${k}: ${v.length}`); for (const x of v) log(`  ${x}`); }
+}
+
+function applyRelease(ctx, cmd, opts, log) {
+  const rel = loadRelease(ctx);
+  requireCrewVersion(ctx, rel.release.min_crew_version);
+  const manifest = loadManifest(ctx);
+  if (cmd === "install" && manifest) stop(2, "already-installed", `release ${manifest.release} is installed; use 'update'`, ctx.manifestPath);
+  if (cmd === "update" && !manifest) stop(2, "not-installed", "nothing installed; use 'install'", ctx.manifestPath);
+  if (opts.release && opts.release !== rel.release.release)
+    stop(2, "release-mismatch", `--release ${opts.release} requested but ${ctx.source} holds ${rel.release.release}`, ctx.source);
+  if (cmd === "update" && manifest.pinned && manifest.pinned !== rel.release.release)
+    stop(2, "pinned", `pinned to ${manifest.pinned}; source is ${rel.release.release} (use 'pin --unpin' to move)`, ctx.manifestPath);
+  const { ops, next, report } = plan(ctx, rel, manifest);
+  if (report.conflicts.length) {
+    printReport({ conflicts: report.conflicts }, log);
+    stop(2, "foreign-file", `${report.conflicts.length} target(s) exist and are not managed by pstack; nothing was written`, report.conflicts[0]);
+  }
+  const all = order([...ops, ...manifestOps(ctx, next, rel.release)]);
+  log(`${opts.dryRun ? "[dry-run] " : ""}${cmd}: ${manifest?.release ?? "(none)"} -> ${rel.release.release} (${ctx.scope} scope)`);
+  printReport(report, log);
+  if (opts.dryRun) { describe(all, log); return EXIT.ok; }
+  const runId = withLock(ctx, () => execute(ctx, cmd, all));
+  if (cmd === "install" && !existsSync(ctx.overridesDir)) {
+    mkdirSync(ctx.overridesDir, { recursive: true });
+    writeFileSync(path.join(ctx.overridesDir, "README.md"), "User overrides for pstack. The installer never edits or deletes files here.\n");
+  }
+  log(`done (backup ${runId})`);
+  const unresolved = report.pendingNew.length + report.modifiedLeft.length;
+  if (unresolved) { log(`${unresolved} locally modified file(s) kept; new versions are beside them as *${NEW_SUFFIX}`); return EXIT.unresolved; }
+  return EXIT.ok;
+}
+
+/* ---------- uninstall / pin / rollback / prune ---------- */
+
+function uninstall(ctx, opts, log) {
+  const manifest = loadManifest(ctx);
+  if (!manifest) stop(2, "not-installed", "nothing installed", ctx.manifestPath);
+  const ins = inspect(ctx, manifest);
+  const gone = new Set(ins.ok); const keep = {};
+  const ops = [];
+  for (const [rel, meta] of Object.entries(manifest.files)) {
+    const id = `${meta.root}/${rel}`;
+    if (gone.has(id)) ops.push({ root: meta.root, rel, action: "delete" });
+    else if (!ins.missing.includes(id)) keep[rel] = meta; // modified or archived: leave alone
+  }
+  const all = [...ops];
+  if (Object.keys(keep).length) all.push(...manifestOps(ctx, { ...manifest, files: keep }, null));
+  else all.push({ root: "state", rel: "manifest.json", action: "delete" }, { root: "state", rel: "release.json", action: "delete" });
+  log(`${opts.dryRun ? "[dry-run] " : ""}uninstall ${manifest.release}`);
+  printReport({ removed: ins.ok, "kept (modified)": ins.modified, "kept (archived)": ins.archived, "already missing": ins.missing }, log);
+  if (existsSync(ctx.overridesDir)) log(`user overrides left in place: ${ctx.overridesDir}`);
+  if (opts.dryRun) { describe(order(all), log); return EXIT.ok; }
+  const runId = withLock(ctx, () => execute(ctx, "uninstall", order(all)));
+  log(`done (backup ${runId}; 'rollback' restores it)`);
+  return ins.modified.length || ins.archived.length ? EXIT.unresolved : EXIT.ok;
+}
+
+function pin(ctx, opts, log) {
+  const manifest = loadManifest(ctx);
+  if (!manifest) stop(2, "not-installed", "nothing installed; pin applies to an installed manifest", ctx.manifestPath);
+  const next = { ...manifest };
+  if (opts.unpin) delete next.pinned;
+  else {
+    const v = opts.args[0];
+    if (!v || /\s/.test(v)) stop(2, "usage", "pin <version> | pin --unpin");
+    next.pinned = v;
+  }
+  log(`${opts.dryRun ? "[dry-run] " : ""}pin: ${manifest.pinned ?? "(none)"} -> ${next.pinned ?? "(none)"}`);
+  if (opts.dryRun) return EXIT.ok;
+  withLock(ctx, () => execute(ctx, "pin", manifestOps(ctx, next, null)));
+  return EXIT.ok;
+}
+
+function rollback(ctx, opts, log) {
+  return withLock(ctx, () => {
+    const pend = pendingRun(ctx);
+    let runs = listRuns(ctx).filter((id) => !readRun(ctx, id).run.rolled_back);
+    if (pend && !runs.includes(pend.run_id)) {
+      log(`run ${pend.run_id} stopped before changing anything; clearing the pending marker`);
+      if (!opts.dryRun) { rmSync(ctx.pendingPath); rmSync(path.join(ctx.stagingDir, pend.run_id), { recursive: true, force: true }); }
+      return EXIT.ok;
+    }
+    if (!runs.length) stop(2, "no-backup", "no backup run to roll back to", ctx.backupsDir);
+    let targets;
+    if (opts.to) {
+      if (!runs.includes(opts.to)) stop(2, "no-backup", `run ${opts.to} not found (or already rolled back)`, ctx.backupsDir);
+      targets = runs.filter((id) => id >= opts.to).reverse();
+    } else targets = [runs[runs.length - 1]];
+    let skippedAny = false;
+    for (const id of targets) {
+      const { run } = readRun(ctx, id);
+      log(`${opts.dryRun ? "[dry-run] " : ""}rollback ${id} (${run.command})`);
+      if (opts.dryRun) { for (const e of run.entries) log(`  restore ${e.root}/${e.rel}`); continue; }
+      const { restored, skipped } = undoRun(ctx, id);
+      for (const r of restored) log(`  restored ${r}`);
+      for (const s of skipped) { log(`  skipped ${s}`); skippedAny = true; }
+    }
+    return skippedAny ? EXIT.unresolved : EXIT.ok;
+  });
+}
+
+function prune(ctx, opts, log) {
+  const keep = opts.keep ?? 3;
+  const runs = listRuns(ctx);
+  const drop = runs.slice(0, Math.max(0, runs.length - keep));
+  for (const id of drop) { log(`${opts.dryRun ? "[dry-run] " : ""}prune ${id}`); if (!opts.dryRun) rmSync(path.join(ctx.backupsDir, id), { recursive: true, force: true }); }
+  log(`kept ${runs.length - drop.length} backup(s)`);
+  return EXIT.ok;
+}
+
+/* ---------- status / doctor ---------- */
+
+function frontmatterDescription(text) {
+  const m = /^---\n([\s\S]*?)\n---/.exec(text);
+  const line = m && /^description:\s*(.*)$/m.exec(m[1]);
+  return line ? line[1].replace(/^["']|["']$/g, "") : "";
+}
+
+function status(ctx, opts, log) {
+  const manifest = loadManifest(ctx);
+  const pend = pendingRun(ctx);
+  const ins = inspect(ctx, manifest);
+  let adapter = null;
+  try { adapter = JSON.parse(readFileSync(ctx.releaseCopyPath, "utf8")).adapter_version; } catch {}
+  const v = crewVersion(ctx);
+  const out = {
+    installed: !!manifest, release: manifest?.release ?? null, pinned: manifest?.pinned ?? null,
+    upstream_commit: manifest?.upstream_commit ?? null, last_pstack_commit: manifest?.last_pstack_commit ?? null,
+    adapter_version: adapter, crew_version: v ? v.join(".") : null, scope: ctx.scope,
+    counts: counts(ins), partial_install: pend ? pend.run_id : null, manifest_path: ctx.manifestPath,
+  };
+  if (opts.json) log(JSON.stringify(out, null, 2));
+  else for (const [k, val] of Object.entries(out)) log(`${k}: ${typeof val === "object" && val ? JSON.stringify(val) : val ?? "-"}`);
+  return EXIT.ok;
+}
+
+function doctor(ctx, opts, log) {
+  const problems = []; const warnings = []; const notes = [];
+  notes.push(`node ${process.versions.node}`);
+  let manifest = null;
+  try { manifest = loadManifest(ctx); } catch (e) { problems.push(`manifest: ${e.message}`); }
+  const pend = pendingRun(ctx);
+  if (pend) problems.push(`partial-install: run ${pend.run_id} (${pend.command}) did not finish; run 'rollback'`);
+  if (existsSync(ctx.lockPath)) warnings.push(`lock file present: ${ctx.lockPath}`);
+  const ins = inspect(ctx, manifest);
+  if (!manifest && !pend && ins.extra.length) warnings.push(`pstack-* files exist but no manifest: ${ins.extra.join(", ")}`);
+  if (manifest) {
+    for (const x of ins.modified) problems.push(`modified: ${x}`);
+    for (const x of ins.missing) problems.push(`missing: ${x}`);
+    for (const x of ins.extra) warnings.push(`extra: ${x}`);
+    for (const x of ins.archived) warnings.push(`archived/moved by Crew: ${x}`);
+    for (const x of ins.pendingNew) warnings.push(`unmerged update beside file: ${x}`);
+    if (!ins.modified.length && !ins.missing.length) notes.push(`${ins.ok.length} file(s) ok`);
+  }
+  const v = crewVersion(ctx);
+  if (!v) warnings.push(`cannot read '${ctx.crewBin} --version'; install/update would stop`);
+  else {
+    notes.push(`kirocrew ${v.join(".")}`);
+    try {
+      const rel = JSON.parse(readFileSync(ctx.releaseCopyPath, "utf8"));
+      requireCrewVersion(ctx, rel.min_crew_version);
+    } catch (e) { if (e.stopName) problems.push(`${e.stopName}: ${e.message}`); }
+    if (manifest) {
+      for (const [rel, meta] of Object.entries(manifest.files)) {
+        if (meta.root !== "agents" || !ins.ok.includes(`agents/${rel}`)) continue;
+        const abs = path.join(ctx.roots.agents, rel);
+        try { execFileSync(ctx.crewBin, ["agent", "validate", abs], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 30000 }); }
+        catch (e) {
+          const text = `${e.stdout ?? ""}${e.stderr ?? ""}`;
+          if (e.code === "ENOENT" || /unknown command|invalid choice|no such command|No such option/i.test(text)) { notes.push("'kirocrew agent validate' not available; skipped"); break; }
+          problems.push(`agent validate failed for ${rel}: ${text.trim().split("\n")[0]}`);
+        }
+      }
+    }
+  }
+  // near-duplicate descriptions (ADR-0007). shortcut: threshold 0.8 is a guess; measure on a real index.
+  const descs = [];
+  for (const [rel, meta] of Object.entries(manifest?.files ?? {})) {
+    if (meta.root !== "skills" || !rel.endsWith("/SKILL.md") || rel.split("/").length !== 2) continue;
+    try { descs.push([rel.split("/")[0], new Set(frontmatterDescription(readFileSync(path.join(ctx.roots.skills, rel), "utf8")).toLowerCase().split(/\W+/).filter(Boolean))]); } catch {}
+  }
+  for (let i = 0; i < descs.length; i++) for (let j = i + 1; j < descs.length; j++) {
+    const [a, b] = [descs[i][1], descs[j][1]];
+    if (!a.size || !b.size) continue;
+    const inter = [...a].filter((t) => b.has(t)).length;
+    if (inter / (a.size + b.size - inter) > 0.8) warnings.push(`near-duplicate descriptions: ${descs[i][0]} and ${descs[j][0]}`);
+  }
+  if (opts.json) log(JSON.stringify({ ok: !problems.length, problems, warnings, notes }, null, 2));
+  else {
+    for (const n of notes) log(`ok    ${n}`);
+    for (const w of warnings) log(`warn  ${w}`);
+    for (const p of problems) log(`FAIL  ${p}`);
+    log(problems.length ? `${problems.length} problem(s)` : "healthy");
+  }
+  return problems.length ? EXIT.validation : EXIT.ok;
+}
+
+export const COMMANDS = {
+  install: (c, o, l) => applyRelease(c, "install", o, l),
+  update: (c, o, l) => applyRelease(c, "update", o, l),
+  status, doctor, uninstall, pin, rollback, prune,
+};
+export { checkNode };
