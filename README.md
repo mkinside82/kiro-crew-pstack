@@ -42,7 +42,7 @@ Try the whole lifecycle in a temporary folder first: see [installation](docs/ins
 
 Not verified:
 
-- Real Kiro Crew: `$poteto-mode` loads the skill in a dashboard chat message, but `spawn_run` children do not expand `$` (tell a child to read the skill with `skill_search` instead). Naming it in plain words without `$` did not load it, and unnamed requests did not load it (3 of 3). PR polling with `cron_add` / `monitor_*` is untested. See [live check 2](docs/reviews/live-verification-2.md) and [live check 3](docs/reviews/live-verification-3.md).
+- Real Kiro Crew: `$poteto-mode` loads the skill in a dashboard chat message, but `spawn_run` children do not expand `$` (put the absolute path `~/.kiro/crew/skills/pstack/poteto-mode/SKILL.md` in the brief and have the child read the file; `skill_search` is optional and some agents lack it). Naming it in plain words without `$` did not load it, and unnamed requests did not load it (3 of 3). PR polling with `cron_add` / `monitor_*` is untested. See [live check 2](docs/reviews/live-verification-2.md) and [live check 3](docs/reviews/live-verification-3.md).
 - GitHub Actions: sync PR creation (`open-pr`), which runs only when upstream changes.
 - Node 20 (only Node v26 was used).
 - The opt-in description prefix (Crew has no `disable-model-invocation` equivalent), and the `.kiro/skills` project layout.
