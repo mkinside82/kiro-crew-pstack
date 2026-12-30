@@ -4,6 +4,8 @@ description: Use only when the user or a pstack skill names poteto-mode. poteto'
 ---
 <!-- generated-by: kiro-crew-pstack 0.1.0-dev from cursor/plugins@3f7f415a493a, do not edit -->
 
+> **Loading a pstack skill.** `$<name>` in this port means the skill `<name>`. Read `<pstack root>/<name>/SKILL.md` with a file read. `<pstack root>` is `~/.kiro/crew/skills/pstack/` by default and `<dir>/.kiro/skills/pstack/` for a `--project <dir>` install. Only if you cannot read files, call `load_resource` with the id the catalogue lists for that skill, then `skill_search`. If none works, stop and tell your parent or the user. Crew expands `$<name>` only in a message a user types in the dashboard, so never hand a child or helper just `$<name>`: write the absolute path and "Read this file first".
+
 # Poteto mode
 
 Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `poteto-agent` prompt.
@@ -112,5 +114,5 @@ Precedence, highest first: Kiro Crew approvals and sandbox rules; the `kirocrew-
 - Helpers: at most 3 at the same time, depth 1 (helpers do not spawn helpers), `max_turns` on every `spawn_run`.
 - Playbooks that describe a loop, an unattended run or an autopilot (Autonomous run, Autopilot-full, Autopilot-stack, Babysit drive mode) are instructions for the Conductor here: ask it for one work item per PR or iteration, and report through `work_report`. Do not arm your own loop. PR status polling uses `gh pr view --json` and `gh pr checks --json`, optionally re-checked with `cron_add` or `monitor_start` (run-time behavior unverified).
 - Not available in Kiro Crew and skipped with a one-line note: Cursor cloud agents, Cursor Automations, per-role model files, built-in Cursor skills (deslop, control-ui, control-cli, create-skill, loop), and the upstream `watch-pr` and worktree-audit scripts.
-- Handing Poteto Mode or a playbook to a child session or another agent: do not rely on `$poteto-mode` or `skill_search`. Write the absolute install path in the brief and have the child read it with a file read: `~/.kiro/crew/skills/pstack/poteto-mode/SKILL.md` by default, plus `worker.md` and the playbook file it needs. A `--project <dir>` install puts them at `<dir>/.kiro/skills/pstack/poteto-mode/SKILL.md`. Use `skill_search` only as a helper where it exists.
+- Delegating to a child session or another agent (any skill, not only this one): never write `$<name>` or rely on `skill_search` in the brief. Write the absolute path of every file it must read and start with "Read this file first". Skill files are at `~/.kiro/crew/skills/pstack/<name>/SKILL.md` by default and `<dir>/.kiro/skills/pstack/<name>/SKILL.md` for a `--project <dir>` install. For Poteto Mode the child also reads `worker.md` and the playbook it needs, and every helper kickoff starts with `Read <absolute path>/worker.md before anything else.`
 - If the file is not at that path, the child stops and tells its parent. It does not guess another location.

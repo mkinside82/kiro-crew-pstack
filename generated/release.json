@@ -33,56 +33,56 @@
       "owner": "port-only"
     },
     "skills/architect/SKILL.md": {
-      "sha256": "8e432f227c245b501cf8856728e17dbb2557830453083cf405d3921a99593681",
-      "size": 845,
+      "sha256": "e0a612146b9d99f0059d9ec2a0910772cc97e4257b96e20429de703f49d58f7b",
+      "size": 1453,
       "owner": "rules",
       "source": "skills/architect/SKILL.md"
     },
     "skills/arena/SKILL.md": {
-      "sha256": "19eb162d9d28b62725382ed941da33602aa12de0de5aaf20a54c4a82127b448b",
-      "size": 3965,
+      "sha256": "2bc9b053538c6964f494962b868c9453f26e7d3d724ab8fae2dd9d9c20c9e064",
+      "size": 4573,
       "owner": "rules",
       "source": "skills/arena/SKILL.md"
     },
     "skills/automate-me/SKILL.md": {
-      "sha256": "876e9f928dddc36a93c1ee4883e23acfece552560db474c0693a84ce8099f10c",
-      "size": 6869,
+      "sha256": "2cb4298eabfd6dcd1b387c717341c566c977b0fd195c5cb90cfb34c55a21f455",
+      "size": 7477,
       "owner": "rules",
       "source": "skills/automate-me/SKILL.md"
     },
     "skills/benchmark-checklist/SKILL.md": {
-      "sha256": "0a334bfd0de4658c5352686f56bf45f5f87732906b3ffe527e204329a82910e9",
-      "size": 5100,
+      "sha256": "286c2147eb3c0f2939fc4202e7a5012d09600e10fdfb4cb8a6a5c80781f43fa9",
+      "size": 5708,
       "owner": "rules",
       "source": "skills/benchmark-checklist/SKILL.md"
     },
     "skills/blast-radius/SKILL.md": {
-      "sha256": "150da43d65cf04d88ab3a831bbd00857109b51b88fb69f0947bd88983aa4ca00",
-      "size": 3945,
+      "sha256": "dbf4119bd993785b3a78f397a1133b00bda5504e91a04ea75fa7ae918232055c",
+      "size": 4553,
       "owner": "rules",
       "source": "skills/blast-radius/SKILL.md"
     },
     "skills/bro/SKILL.md": {
-      "sha256": "8dd0e87b1c604a52acdd242fdbab56b422b04a15d1db24d9ea8ebc71d7321c20",
-      "size": 384,
+      "sha256": "036c19156d76224cae13c27823877c2b3d5d020ccfc2756c5643fdd3179c6e2d",
+      "size": 992,
       "owner": "rules",
       "source": "skills/bro/SKILL.md"
     },
     "skills/correct/SKILL.md": {
-      "sha256": "8cd3ebdc0ed85e1ec6a5e9220242ac882fd19c4db545e1398516e1465e040345",
-      "size": 2599,
+      "sha256": "93d00b70dff5c83b5451ba4790b8b85ee0668c0cb5e994152ffcfb0b373b8663",
+      "size": 3207,
       "owner": "rules",
       "source": "skills/correct/SKILL.md"
     },
     "skills/create-formal-verification-skill/SKILL.md": {
-      "sha256": "267bdd5bbc7abfab26dc178c84d037b0e3fc2e927a7bbe40c95fac02eed4032f",
-      "size": 5452,
+      "sha256": "5008567eeb4cc55907f0cb6e1903dd62ec522a76a33a04e5a9db104c1638eb25",
+      "size": 6060,
       "owner": "rules",
       "source": "skills/create-formal-verification-skill/SKILL.md"
     },
     "skills/create-verification-skill/SKILL.md": {
-      "sha256": "00dd733f3bc236830e0538762a5f5c00a32d0e9052f83576f7bce8047c32456c",
-      "size": 6666,
+      "sha256": "f1d155ae99549ca6f315b920a8691829dfecb35aa5ad54f60078e31a2bfba6b3",
+      "size": 7274,
       "owner": "rules",
       "source": "skills/create-verification-skill/SKILL.md"
     },
@@ -105,62 +105,62 @@
       "source": "skills/create-verification-skill/references/feature-map-example/search.md"
     },
     "skills/figure-it-out/SKILL.md": {
-      "sha256": "e3303538e6a05767a027dcdc4b9515135c0625ebb258757b9ebac44aaff6576c",
-      "size": 4253,
+      "sha256": "fbb83711efa6cc35d643d01afc25c70eec62c50823f196e3677f5e5d8513324b",
+      "size": 4861,
       "owner": "rules",
       "source": "skills/figure-it-out/SKILL.md"
     },
     "skills/how/SKILL.md": {
-      "sha256": "9d47e4e82afefa65a74f83fbb3639783aa3bd884cdbbab4d5492f1f792a776ba",
-      "size": 1349,
+      "sha256": "8c2e57c8a69da67eb37c6d23d03e65af7f20707e2488b79c0641d6f5a24d2c84",
+      "size": 1957,
       "owner": "rules",
       "source": "skills/how/SKILL.md"
     },
     "skills/in-your-own-words/SKILL.md": {
-      "sha256": "dacfb8edfc08a46a556f80c3b1c03c901a72e00c0672bb8724b6e4490c46b8b0",
-      "size": 446,
+      "sha256": "0f0cf0f1aab2efc915d6f252a90012e1e3339451fc3780dbc40263e62a9f0f18",
+      "size": 1054,
       "owner": "rules",
       "source": "skills/in-your-own-words/SKILL.md"
     },
     "skills/interrogate/SKILL.md": {
-      "sha256": "f1cebc0fcab0629d5688e007f02f294b3ba15772aa5bfb6faf50f5010896cbc8",
-      "size": 2559,
+      "sha256": "c709da7e301d2a67824d2e4e0f2e28a608fbfdf8210a1f2f08a36a6841e28ec3",
+      "size": 3167,
       "owner": "rules",
       "source": "skills/interrogate/SKILL.md"
     },
     "skills/ketchup/SKILL.md": {
-      "sha256": "dc91148d13deb911b36c0cb176c48d78c08230d16973ceff04faa82fa0efbedc",
-      "size": 6547,
+      "sha256": "7e2d6f668b7cd69c6d77e541f32e9048f902ec3b6e0abc012928566d9160267f",
+      "size": 7155,
       "owner": "rules",
       "source": "skills/ketchup/SKILL.md"
     },
     "skills/maintain-formal-verification-skill/SKILL.md": {
-      "sha256": "7acb0e07ad991ae83591393360a90cf6d6b30db406456984dca5795ba53eba31",
-      "size": 7160,
+      "sha256": "8ca29c66f9a35c00ece5aa6a06453d29547898bffc03aaade842e47ac3c65667",
+      "size": 7768,
       "owner": "rules",
       "source": "skills/maintain-formal-verification-skill/SKILL.md"
     },
     "skills/maintain-verification-skill/SKILL.md": {
-      "sha256": "97b30e698959c827768a870096ece92edceea777dd6b24a31ca9096d02ee9e7b",
-      "size": 5061,
+      "sha256": "4c4371ca61566bcf7fad10fe58ac462310b7cf5d2fc335c1db2d056484b5e920",
+      "size": 5669,
       "owner": "rules",
       "source": "skills/maintain-verification-skill/SKILL.md"
     },
     "skills/no-comments/SKILL.md": {
-      "sha256": "1f355f183a28bc6d55c2264c20655a0ce5cd281ed1065628d243664889175374",
-      "size": 2790,
+      "sha256": "efb9866f14776c7478542807581ad00c383869f1e2632b5340fd595311f68f5b",
+      "size": 3398,
       "owner": "rules",
       "source": "skills/no-comments/SKILL.md"
     },
     "skills/no-prose/SKILL.md": {
-      "sha256": "29d33f2f94e8058d8e988c8de681a0c9a38e41cb93fc1c35dbc026723c4c9286",
-      "size": 4453,
+      "sha256": "160d648f529a8e768a32ae45625fdcc9328eeb4e9e9950004ee1a71ab89f685f",
+      "size": 5061,
       "owner": "rules",
       "source": "skills/no-prose/SKILL.md"
     },
     "skills/poteto-help/SKILL.md": {
-      "sha256": "0c18eb7ef063018e5b63655f4f3898ac74abfec1b67076c1e4a06500b026cfe8",
-      "size": 12803,
+      "sha256": "f9f1df69503292d8cd5dcaf522386bbe871e21e39e2fffae7dcb47912ae12962",
+      "size": 13411,
       "owner": "rules",
       "source": "skills/poteto-help/SKILL.md"
     },
@@ -177,8 +177,8 @@
       "source": "skills/poteto-help/references/recipes.md"
     },
     "skills/poteto-mode/SKILL.md": {
-      "sha256": "d8764f0363b1238c2c9820258aeae4f4245b16c0f867a8e21a1fb529f7a831a7",
-      "size": 12467,
+      "sha256": "85bd9f83c63ad45f2b049c03f72a363968f7fb3c84235d8cd1450e1a10afa33e",
+      "size": 13165,
       "owner": "append",
       "source": "skills/poteto-mode/SKILL.md"
     },
@@ -327,200 +327,200 @@
       "source": "skills/poteto-mode/worker.md"
     },
     "skills/principle-attack-the-premise/SKILL.md": {
-      "sha256": "ffec1b575b3fb0bd7e77e41789ba11e7c414992d3c0e48452b432217a8bf715e",
-      "size": 1100,
+      "sha256": "df433883b2af8617ed3fa6cf9e8b911b480b8188dc2d7ac37dc7240c87c695b3",
+      "size": 1708,
       "owner": "rules",
       "source": "skills/principle-attack-the-premise/SKILL.md"
     },
     "skills/principle-boundary-discipline/SKILL.md": {
-      "sha256": "d93f61843f4c11516ea3bb81bb1f023fcf83209e9e84f51e16cdcb22408401e7",
-      "size": 1054,
+      "sha256": "e45e7a75584c3d74ab482ceb3daa48dceee7506261e28164ffbd19d9ecdb9583",
+      "size": 1662,
       "owner": "rules",
       "source": "skills/principle-boundary-discipline/SKILL.md"
     },
     "skills/principle-build-the-lever/SKILL.md": {
-      "sha256": "ebf788914bb38329aeb615f18fde7f1a8bc10ddfb1fb7dfef694f234d396c948",
-      "size": 1266,
+      "sha256": "35b4dcfe3acda1b3f2f9200e7988f948323c7be6b71aa459534463379cb4174d",
+      "size": 1874,
       "owner": "rules",
       "source": "skills/principle-build-the-lever/SKILL.md"
     },
     "skills/principle-encode-lessons-in-structure/SKILL.md": {
-      "sha256": "3f408d8ecd91b4affa2bc193620fc299823603e92ea17266f90bc80dde5ee768",
-      "size": 709,
+      "sha256": "e3862f76800cdb8af734fb7bd9406d8634b46b419af764a7b4b65500e559167c",
+      "size": 1317,
       "owner": "rules",
       "source": "skills/principle-encode-lessons-in-structure/SKILL.md"
     },
     "skills/principle-exhaust-the-design-space/SKILL.md": {
-      "sha256": "914b542fbad10d6a5359ca6493054feda6850d3230d8e1cb1998e9afc11bc3be",
-      "size": 543,
+      "sha256": "cc8524e8673fdf453258c108c86e018d6c64981980c0e2c24a9ee872f18d5e7f",
+      "size": 1151,
       "owner": "rules",
       "source": "skills/principle-exhaust-the-design-space/SKILL.md"
     },
     "skills/principle-experience-first/SKILL.md": {
-      "sha256": "643e1eb765067532a7618fc3c98d40ae1fd11e1fa7d2751bbfd7c9477b2d9b80",
-      "size": 1324,
+      "sha256": "33d670779f2022011cb69eeac9bd03d10301b0fb6baab53cf08967b436fbb845",
+      "size": 1932,
       "owner": "rules",
       "source": "skills/principle-experience-first/SKILL.md"
     },
     "skills/principle-explain-the-number/SKILL.md": {
-      "sha256": "7cb7ee39d31a361f2cdac963f762cbd455b93abc97f5e2bc7e95a62adbd678ed",
-      "size": 1342,
+      "sha256": "f9078b4eb3b3b5137f4f4aaa33b1f1d9f35c22e28b692d4b8e547bded2fe873e",
+      "size": 1950,
       "owner": "rules",
       "source": "skills/principle-explain-the-number/SKILL.md"
     },
     "skills/principle-fix-root-causes/SKILL.md": {
-      "sha256": "8f096c46748c32d06f78fa3167b1809b6617d88fd0eb443b91b8686f0030b1ba",
-      "size": 1199,
+      "sha256": "06d6192ffe3451f80bfa236414fdce91820054acccc43d124be3d61f242f5fef",
+      "size": 1807,
       "owner": "rules",
       "source": "skills/principle-fix-root-causes/SKILL.md"
     },
     "skills/principle-foundational-thinking/SKILL.md": {
-      "sha256": "9bc9fda6af90a4b59f0b4b3ebb55b5a71859b6838adee228d740cdd0b1280d8f",
-      "size": 952,
+      "sha256": "b4782c368ed128ee6d3c4bd827031c5dc1ffa6a089e4591c60ad532942afdf2a",
+      "size": 1560,
       "owner": "rules",
       "source": "skills/principle-foundational-thinking/SKILL.md"
     },
     "skills/principle-guard-the-context-window/SKILL.md": {
-      "sha256": "8c7cb21ad84ffebe6f81f58376fa4763802fbbfe3a2dc82735e5e66704d67ff0",
-      "size": 667,
+      "sha256": "6acb81827bcfc7e3a00ff7b7a5c8e110dc6ef32b3f727603e122a409fa35873c",
+      "size": 1275,
       "owner": "rules",
       "source": "skills/principle-guard-the-context-window/SKILL.md"
     },
     "skills/principle-laziness-protocol/SKILL.md": {
-      "sha256": "cf61111c10c0878046d2e64672ec7183e55a58e3cb52b9c16918057b4671bbf5",
-      "size": 693,
+      "sha256": "085155e85eb4e4c275f723c4f90bffb9ade63305b37843a882e63dc5e1b9918d",
+      "size": 1301,
       "owner": "rules",
       "source": "skills/principle-laziness-protocol/SKILL.md"
     },
     "skills/principle-make-operations-idempotent/SKILL.md": {
-      "sha256": "6b277d02e344d81f75f29cd13c33eeb769fa61c7326175ab680cfcb907236474",
-      "size": 1202,
+      "sha256": "dd1474fed68c86f1de9de642ff770348ba245c98ae4c76fcb7c6b761692eea34",
+      "size": 1810,
       "owner": "rules",
       "source": "skills/principle-make-operations-idempotent/SKILL.md"
     },
     "skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md": {
-      "sha256": "a2cf6f599b7adcd401237a9ba4b6e424203c59876ba26c960ddf17ed143dec77",
-      "size": 800,
+      "sha256": "0410b5bac48eb6e0c6ce2b08435e5cd8146098b7df9eebbb85fae80b852fdcf8",
+      "size": 1408,
       "owner": "rules",
       "source": "skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md"
     },
     "skills/principle-minimize-reader-load/SKILL.md": {
-      "sha256": "dda18b570f7a8291394ef91692672ed220041b61b01d837cc728c9c508afab5b",
-      "size": 1148,
+      "sha256": "ca733c7f7ee244c2005b5b36a1c91cced4461416304cc7cbbd332ea1c8a73eb6",
+      "size": 1756,
       "owner": "rules",
       "source": "skills/principle-minimize-reader-load/SKILL.md"
     },
     "skills/principle-model-the-domain/SKILL.md": {
-      "sha256": "779582c2c106e2545811caebb983cf55a1a77ebfc1d42731944cab26c44512ac",
-      "size": 1175,
+      "sha256": "473c2b9d46514267636257cc63ff10408d3ea1523d807cbae0f86f1014cc88a9",
+      "size": 1783,
       "owner": "rules",
       "source": "skills/principle-model-the-domain/SKILL.md"
     },
     "skills/principle-never-block-on-the-human/SKILL.md": {
-      "sha256": "d0584c5e58e39e82e9e5362f7234c148a089c89285c096c12111c4cd6e954788",
-      "size": 1058,
+      "sha256": "fdfd3703ee6085449b948f1a14c08bafb22bc3680aedf4e5293951845cf97a6c",
+      "size": 1666,
       "owner": "rules",
       "source": "skills/principle-never-block-on-the-human/SKILL.md"
     },
     "skills/principle-outcome-oriented-execution/SKILL.md": {
-      "sha256": "e6079f6526bb02096e27b262d3ddc5efdc10b980fd9ee8d3b8053dbf5c597715",
-      "size": 1228,
+      "sha256": "826ab8498180211ad1b5ec66657baa0de4f985eb8a6700e7c26a009194c5ff10",
+      "size": 1836,
       "owner": "rules",
       "source": "skills/principle-outcome-oriented-execution/SKILL.md"
     },
     "skills/principle-prove-it-works/SKILL.md": {
-      "sha256": "9bb2af0f0f9609c9744f75b71087895cffb8a4a9e7b64bc53eaf0ea2f1a28c3e",
-      "size": 906,
+      "sha256": "62ecad80bc3d6954d9e08009a6de0611cff16a2ed9e195290650d1deef33b4cf",
+      "size": 1514,
       "owner": "rules",
       "source": "skills/principle-prove-it-works/SKILL.md"
     },
     "skills/principle-redesign-from-first-principles/SKILL.md": {
-      "sha256": "1d2e9721c7e0bab8cffeea11e2c33990e80a19a580c718b694d88c2a3172c07c",
-      "size": 912,
+      "sha256": "2d90fb1b7aa4e46a76d3c18111d4f8b0913b3435db96df271905f994eac74273",
+      "size": 1520,
       "owner": "rules",
       "source": "skills/principle-redesign-from-first-principles/SKILL.md"
     },
     "skills/principle-separate-before-serializing-shared-state/SKILL.md": {
-      "sha256": "0a437f366a689288d302a279440ddc134843f49f59b8fb6e55c1ba5c794b4a55",
-      "size": 1111,
+      "sha256": "4552c5c6107b688ca4c1ea127c39d4e3b7de213a9f73e8ef93039184d6669a51",
+      "size": 1719,
       "owner": "rules",
       "source": "skills/principle-separate-before-serializing-shared-state/SKILL.md"
     },
     "skills/principle-sequence-verifiable-units/SKILL.md": {
-      "sha256": "97976fa585affe72f008849510f0f7a2b81875ae888fa5102d797b3412a7bdce",
-      "size": 1032,
+      "sha256": "5497f4b2936dd1ca9d23e327c21d777b92085da76a044c6a576ae766ad14fa78",
+      "size": 1640,
       "owner": "rules",
       "source": "skills/principle-sequence-verifiable-units/SKILL.md"
     },
     "skills/principle-subtract-before-you-add/SKILL.md": {
-      "sha256": "80d830b695cadfd52d5de2227faac202f0b39929bd738543df6d21e19e696ec4",
-      "size": 1056,
+      "sha256": "24a8d7be21dfaa23996d649924d1db666a82a3c297b8035aeb75fc6c3f335137",
+      "size": 1664,
       "owner": "rules",
       "source": "skills/principle-subtract-before-you-add/SKILL.md"
     },
     "skills/principle-test-behavior-not-implementation/SKILL.md": {
-      "sha256": "0a19ca24e9ff060bdd25c7c3317343760ea89aaa31783341f7f54482c42f001e",
-      "size": 1564,
+      "sha256": "8a79291b2e0edd10a06e35e8be55f5e3b61381627c442969529d7c737b5f552d",
+      "size": 2172,
       "owner": "rules",
       "source": "skills/principle-test-behavior-not-implementation/SKILL.md"
     },
     "skills/principle-type-system-discipline/SKILL.md": {
-      "sha256": "8810df9cfbf219d5152e1204db089fde91cc5fa417970b37fdb4f47961be65c4",
-      "size": 1182,
+      "sha256": "a1130270cd79cde33b2ff328fdae8d66a0117d9b8ecc02b5ef0f5422e644f4b3",
+      "size": 1790,
       "owner": "rules",
       "source": "skills/principle-type-system-discipline/SKILL.md"
     },
     "skills/recall/SKILL.md": {
-      "sha256": "fcd69175b23b4e6ed117853d058874da3c2c105de78fe9af0e4a0ad19da39be9",
-      "size": 5155,
+      "sha256": "dbf5133ee961575794e7f29115d208e3e48dafce31a2e0fb0673dc5e651403fc",
+      "size": 5763,
       "owner": "rules",
       "source": "skills/recall/SKILL.md"
     },
     "skills/reflect/SKILL.md": {
-      "sha256": "98887cf48c617f93679c59647f1b980cd9c6207107bb2803110c0ec340bce59b",
-      "size": 1560,
+      "sha256": "429cfd0480efef7c7e1c4b8fa2037df3e5fadc8e827f40d7d177875ccb2edbd6",
+      "size": 2168,
       "owner": "rules",
       "source": "skills/reflect/SKILL.md"
     },
     "skills/reframe/SKILL.md": {
-      "sha256": "dbd6ac7d32c3432fc3fcd506adff362ced0af4cc0a3b590d99dfc133e8d98f64",
-      "size": 1451,
+      "sha256": "bbe1a7774408d2760989fd0840221779f41de5651c659d6bc2784d4970664a5f",
+      "size": 2059,
       "owner": "rules",
       "source": "skills/reframe/SKILL.md"
     },
     "skills/sharpen/SKILL.md": {
-      "sha256": "64bd8b89acfd57fe6099974e84027af0a9510c3b0d61728bdd5be8f48b56678d",
-      "size": 937,
+      "sha256": "0262e3c6bbd8ea678fb910b3760afee4a1ed158778aef3cb00c5926a6a8696c5",
+      "size": 1545,
       "owner": "rules",
       "source": "skills/sharpen/SKILL.md"
     },
     "skills/swarm/SKILL.md": {
-      "sha256": "edb9c6693bb56539d06f7f9e2fc3bdbd042db5851f98ca2179e1b7a3610a2c91",
-      "size": 2692,
+      "sha256": "4a0ac04bca3c578930e9a503baf235113636fc453bcb8b6244ce8ff63784d76e",
+      "size": 3300,
       "owner": "rules",
       "source": "skills/swarm/SKILL.md"
     },
     "skills/tdd/SKILL.md": {
-      "sha256": "f75e796fc9f50741d324c5bd8ae067c373d642bfe22711476f9fc0da881c30c9",
-      "size": 3260,
+      "sha256": "a2b74f22a6fb60bb04825a2ae2c3d448d72976ae83580370ee97be7eab743b18",
+      "size": 3868,
       "owner": "rules",
       "source": "skills/tdd/SKILL.md"
     },
     "skills/teach/SKILL.md": {
-      "sha256": "095b7270b5225a4626c3c16e9326f67770f84886a295ddaad0758ce504d4a770",
-      "size": 5489,
+      "sha256": "6ba022caebad30b99e124f8472a8a27dba299b85936eea5e61835ad955b8a9b0",
+      "size": 6097,
       "owner": "rules",
       "source": "skills/teach/SKILL.md"
     },
     "skills/technical-writing/SKILL.md": {
-      "sha256": "01891ce6d40553278d9cff4e4005d0dcf526b9d9c714ae6943b13461a59fe7f2",
-      "size": 4568,
+      "sha256": "dee4512225079bff6935c31258fc07d8463849d81a49b14c9466c7a3f7472427",
+      "size": 5176,
       "owner": "rules",
       "source": "skills/technical-writing/SKILL.md"
     },
     "skills/typescript-best-practices/SKILL.md": {
-      "sha256": "9c29cc192354859511c01a12b8216f01fdff4c8fd0eea4aae8536fa0e2eb9c04",
-      "size": 2873,
+      "sha256": "1453a853b0189c42c38485986cd1e19362b431eecff308bc7435c3450521fafd",
+      "size": 3481,
       "owner": "rules",
       "source": "skills/typescript-best-practices/SKILL.md"
     },
@@ -531,8 +531,8 @@
       "source": "skills/typescript-best-practices/references/patterns.md"
     },
     "skills/unslop/SKILL.md": {
-      "sha256": "7f297816d69c510e14465dcc0d608c5eea09f36111a0e98fc3a5192241f08090",
-      "size": 2500,
+      "sha256": "a8991febe1a299144e0ae6fd0436bdd2506b80235c0b906d7a9a4eb1fea522c8",
+      "size": 3108,
       "owner": "rules",
       "source": "skills/unslop/SKILL.md"
     },
@@ -542,8 +542,8 @@
       "owner": "port-only"
     },
     "skills/why/SKILL.md": {
-      "sha256": "6923ff29db6d330e5213a1515f9ba500b02d49b64f91078c87b50d40e113f34f",
-      "size": 668,
+      "sha256": "0a686fd6fb2b1f368d327061f6e2fc9cfa005151b98dc0402e0d81efd4183f8f",
+      "size": 1276,
       "owner": "rules",
       "source": "skills/why/SKILL.md"
     },

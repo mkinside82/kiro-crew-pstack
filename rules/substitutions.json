@@ -720,6 +720,15 @@
       "replacement": "`catch me up on what you did last night.` Read the decision log first, if one exists.",
       "rationale": "show-me-your-work is not ported (MVP).",
       "status": "active"
+    },
+    {
+      "id": "s-load-procedure",
+      "files": "^skills/[^/]+/SKILL\\.md$",
+      "pattern": "^(---\\n[\\s\\S]*?\\n---\\n)",
+      "regex": true,
+      "replacement": "$1\n> **Loading a pstack skill.** `$$<name>` in this port means the skill `<name>`. Read `<pstack root>/<name>/SKILL.md` with a file read. `<pstack root>` is `~/.kiro/crew/skills/pstack/` by default and `<dir>/.kiro/skills/pstack/` for a `--project <dir>` install. Only if you cannot read files, call `load_resource` with the id the catalogue lists for that skill, then `skill_search`. If none works, stop and tell your parent or the user. Crew expands `$$<name>` only in a message a user types in the dashboard, so never hand a child or helper just `$$<name>`: write the absolute path and \"Read this file first\".\n",
+      "rationale": "`$<name>` is expanded only in dashboard user input, not in skill text or child briefs. Each skill states one load procedure that works without skill_search.",
+      "status": "active"
     }
   ]
 }

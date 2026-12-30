@@ -70,3 +70,12 @@ test("no Cursor-only model slugs or unavailable-feature instructions remain in g
   const re = /claude-opus-5-5|configured [a-z-]+ model|vendor other than yours|via the (matching )?control skill|run them as cloud agents/;
   for (const f of walk(path.join(gen, "skills"))) assert.doesNotMatch(readFileSync(f, "utf8"), re, f);
 });
+
+test("every skill states the load procedure and none depends on $<name> alone for delegation", () => {
+  for (const d of skills.filter((s) => s !== "user-rules" && s !== "worker-contract")) { // port-only skills are read by their callers
+    const t = read(`skills/${d}/SKILL.md`);
+    assert.match(t, /\*\*Loading a pstack skill\.\*\*[^\n]*SKILL\.md[^\n]*`load_resource`[^\n]*`skill_search`/, d);
+  }
+  const rt = read("skills/poteto-mode/SKILL.md");
+  assert.match(rt, /never write `\$<name>`[^\n]*absolute path[^\n]*Read this file first/);
+});
