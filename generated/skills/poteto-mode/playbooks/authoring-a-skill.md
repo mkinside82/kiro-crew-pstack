@@ -4,7 +4,7 @@
 
 **You own the skill's voice.**
 
-1. Write the skill as `<name>/SKILL.md` with flat frontmatter `name` and `description` (optional `triggers`), in `~/.kiro/crew/skills/<name>/` for a user skill. Never write under `~/.kiro/crew/skills/pstack/`.
+1. Write the skill as `<name>/SKILL.md` with flat frontmatter `name` and `description` (optional `triggers`), in `~/.kiro/crew/skills/<name>/` for a user skill. The **crystallize** skill or Create Skill in the dashboard can do the first draft. Never write under `~/.kiro/crew/skills/pstack/`.
 2. Validate the skill: frontmatter has `name` and `description`, referenced files exist, cross-skill links resolve.
 3. Test cases if structural. Skip if subjective.
 4. Run **Opening a PR**.

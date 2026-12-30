@@ -45,8 +45,8 @@
       "source": "skills/arena/SKILL.md"
     },
     "skills/automate-me/SKILL.md": {
-      "sha256": "2cb4298eabfd6dcd1b387c717341c566c977b0fd195c5cb90cfb34c55a21f455",
-      "size": 7477,
+      "sha256": "1349ea2316557c42f73313f893ef3da4b72029cd966abe1c26e8557a2277925c",
+      "size": 7501,
       "owner": "rules",
       "source": "skills/automate-me/SKILL.md"
     },
@@ -177,14 +177,14 @@
       "source": "skills/poteto-help/references/recipes.md"
     },
     "skills/poteto-mode/SKILL.md": {
-      "sha256": "85bd9f83c63ad45f2b049c03f72a363968f7fb3c84235d8cd1450e1a10afa33e",
-      "size": 13165,
+      "sha256": "918b5a4333412b8d9cf3b5e4cc395be4865c0334b6dda2f2e8cc673ac548f61c",
+      "size": 13243,
       "owner": "append",
       "source": "skills/poteto-mode/SKILL.md"
     },
     "skills/poteto-mode/playbooks/authoring-a-skill.md": {
-      "sha256": "32d36451005b387497e2053f7c0e0f3c72dd008880231ed91175ddb5f576b349",
-      "size": 1054,
+      "sha256": "0d8bcdb7f84037c247ebd17af45fdce1fa78405cec1acdd654a95855641d6181",
+      "size": 1137,
       "owner": "rules",
       "source": "skills/poteto-mode/playbooks/authoring-a-skill.md"
     },
@@ -195,8 +195,8 @@
       "source": "skills/poteto-mode/playbooks/autonomous-run.md"
     },
     "skills/poteto-mode/playbooks/autopilot-full.md": {
-      "sha256": "abe1e8fab146454a51c23dfc7ef8f579ec2b0d12da49f739b4555d9907d6f65b",
-      "size": 7084,
+      "sha256": "81fbaf4db84ab59eb97b09fcd0e277368d10c2b715cef233a1591bb941483ece",
+      "size": 6990,
       "owner": "rules",
       "source": "skills/poteto-mode/playbooks/autopilot-full.md"
     },
@@ -207,8 +207,8 @@
       "source": "skills/poteto-mode/playbooks/autopilot-stack.md"
     },
     "skills/poteto-mode/playbooks/babysit.md": {
-      "sha256": "710026ecd7dd8add2852d2dd12638503d4dbb91115238c9ff971eb35c80ad898",
-      "size": 1796,
+      "sha256": "7c450ad33d4d3faadefe3a386a1f474affef6ce36a98657977749e3e6b24e209",
+      "size": 1726,
       "owner": "rules",
       "source": "skills/poteto-mode/playbooks/babysit.md"
     },
@@ -249,8 +249,8 @@
       "source": "skills/poteto-mode/playbooks/multi-phase-plan.md"
     },
     "skills/poteto-mode/playbooks/opening-a-pr.md": {
-      "sha256": "dae7f4ec280fec8c67aab42cf6e26228482f858ab586c1e019bd450ab05c115f",
-      "size": 933,
+      "sha256": "ce437f53449ed523d186b08350b986675bd9e6aa729dc036d8d9d52a33c14120",
+      "size": 854,
       "owner": "rules",
       "source": "skills/poteto-mode/playbooks/opening-a-pr.md"
     },
@@ -285,14 +285,14 @@
       "source": "skills/poteto-mode/playbooks/runtime-forensics.md"
     },
     "skills/poteto-mode/playbooks/session-pickup.md": {
-      "sha256": "863204e7356360e8d081549ea47a0c33de6bcf9ef28dc2f60973381465a95d03",
-      "size": 1698,
+      "sha256": "c73dab64444fba3f61076375932482e1dd928ef9d6393c4be03c61d761d0d091",
+      "size": 1793,
       "owner": "rules",
       "source": "skills/poteto-mode/playbooks/session-pickup.md"
     },
     "skills/poteto-mode/playbooks/shipping.md": {
-      "sha256": "c08663dd901b7eeb148172514ea5f8592e94da9ae6708bc8fffecf01ee479739",
-      "size": 4515,
+      "sha256": "1021d8fc4c3429a7e0feea6b8bf40e096ea73a1941e5aa5570d40135d3a74c5f",
+      "size": 4092,
       "owner": "rules",
       "source": "skills/poteto-mode/playbooks/shipping.md"
     },
@@ -309,14 +309,14 @@
       "source": "skills/poteto-mode/playbooks/visual-parity.md"
     },
     "skills/poteto-mode/playbooks/worktree-cleanup.md": {
-      "sha256": "c1ab5efbe275dd5e950e85fbbd04254a1787cdaaebf22bdf515c94b81f091ec3",
-      "size": 2724,
+      "sha256": "7d9b5dfb92b2cad25e0d106390bbba7eb287358b1cbaca7de48d18ba870d9990",
+      "size": 2749,
       "owner": "rules",
       "source": "skills/poteto-mode/playbooks/worktree-cleanup.md"
     },
     "skills/poteto-mode/references/bugbot-triage.md": {
-      "sha256": "cd371d4adc0f9bfea0864132d731b490a18aa81819a13f4dacbaa890d55e8cfd",
-      "size": 9774,
+      "sha256": "12fca14c9c5b5035c942bbd8108ff4775599ec4468926c8450e4d202a3304827",
+      "size": 9781,
       "owner": "rules",
       "source": "skills/poteto-mode/references/bugbot-triage.md"
     },
@@ -471,8 +471,8 @@
       "source": "skills/principle-type-system-discipline/SKILL.md"
     },
     "skills/recall/SKILL.md": {
-      "sha256": "dbf5133ee961575794e7f29115d208e3e48dafce31a2e0fb0673dc5e651403fc",
-      "size": 5763,
+      "sha256": "c2c37609b51da5cd0a6b78cf020b30996023a183927300dde22fc10ef39b0fa5",
+      "size": 5815,
       "owner": "rules",
       "source": "skills/recall/SKILL.md"
     },

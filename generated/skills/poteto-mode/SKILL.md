@@ -22,7 +22,7 @@ The remaining triggers live only here:
 - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design → **interrogate**.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
 - Before commit → **unslop** on the prose in the diff. Before review → **no-comments**.
-- Shipping UI / CLI → drive the real artifact yourself (a browser tool or the app's own CLI) and keep the evidence. pstack ships no control skill.
+- Shipping UI / CLI → drive the real artifact yourself (the `browser` tool, the `web-verify` skill (UI edits), the `computer_*` tools (desktop apps) or the app's own CLI) and keep the evidence. pstack ships no control skill.
 - A number you measured → **benchmark-checklist**.
 - PR status → the **Babysit** playbook, not a generic PR skill. Landing a green stack → the **Shipping** playbook.
 - Bot review comments → judge each on its merits.

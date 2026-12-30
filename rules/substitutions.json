@@ -803,24 +803,6 @@
       "status": "active"
     },
     {
-      "id": "pl-bab-use",
-      "files": "^skills/poteto-mode/playbooks/babysit\\.md$",
-      "pattern": "- Use `gh` by default, or `origin pr` when Origin's CLI resolves the repository\\. Never require Graphite \\(`gt`\\)\\.",
-      "replacement": "- Use `gh`. Never require Graphite (`gt`).",
-      "regex": true,
-      "rationale": "Cursor-only mechanism replaced by a verified Kiro Crew mechanism (parity line playbooks, docs/handoff/parity-playbooks.md).",
-      "status": "active"
-    },
-    {
-      "id": "pl-bab-origin",
-      "files": "^skills/poteto-mode/playbooks/babysit\\.md$",
-      "pattern": " On Origin, use `origin pr view <pr> --checks` and `origin pr checks <pr> --watch`\\.",
-      "replacement": "",
-      "regex": true,
-      "rationale": "Cursor-only mechanism replaced by a verified Kiro Crew mechanism (parity line playbooks, docs/handoff/parity-playbooks.md).",
-      "status": "active"
-    },
-    {
       "id": "pl-bab-reply",
       "files": "^skills/poteto-mode/playbooks/babysit\\.md$",
       "pattern": " or `origin pr thread reply <thread-id> <pr> --body-file <reply-file>`",

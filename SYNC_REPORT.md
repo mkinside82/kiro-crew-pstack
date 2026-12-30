@@ -11,63 +11,19 @@
 ### Added (0)
 - none
 
-### Changed (56)
+### Changed (12)
 - `release.json`
-- `skills/architect/SKILL.md`
-- `skills/arena/SKILL.md`
 - `skills/automate-me/SKILL.md`
-- `skills/benchmark-checklist/SKILL.md`
-- `skills/blast-radius/SKILL.md`
-- `skills/bro/SKILL.md`
-- `skills/correct/SKILL.md`
-- `skills/create-formal-verification-skill/SKILL.md`
-- `skills/create-verification-skill/SKILL.md`
-- `skills/figure-it-out/SKILL.md`
-- `skills/how/SKILL.md`
-- `skills/in-your-own-words/SKILL.md`
-- `skills/interrogate/SKILL.md`
-- `skills/ketchup/SKILL.md`
-- `skills/maintain-formal-verification-skill/SKILL.md`
-- `skills/maintain-verification-skill/SKILL.md`
-- `skills/no-comments/SKILL.md`
-- `skills/no-prose/SKILL.md`
-- `skills/poteto-help/SKILL.md`
 - `skills/poteto-mode/SKILL.md`
-- `skills/principle-attack-the-premise/SKILL.md`
-- `skills/principle-boundary-discipline/SKILL.md`
-- `skills/principle-build-the-lever/SKILL.md`
-- `skills/principle-encode-lessons-in-structure/SKILL.md`
-- `skills/principle-exhaust-the-design-space/SKILL.md`
-- `skills/principle-experience-first/SKILL.md`
-- `skills/principle-explain-the-number/SKILL.md`
-- `skills/principle-fix-root-causes/SKILL.md`
-- `skills/principle-foundational-thinking/SKILL.md`
-- `skills/principle-guard-the-context-window/SKILL.md`
-- `skills/principle-laziness-protocol/SKILL.md`
-- `skills/principle-make-operations-idempotent/SKILL.md`
-- `skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md`
-- `skills/principle-minimize-reader-load/SKILL.md`
-- `skills/principle-model-the-domain/SKILL.md`
-- `skills/principle-never-block-on-the-human/SKILL.md`
-- `skills/principle-outcome-oriented-execution/SKILL.md`
-- `skills/principle-prove-it-works/SKILL.md`
-- `skills/principle-redesign-from-first-principles/SKILL.md`
-- `skills/principle-separate-before-serializing-shared-state/SKILL.md`
-- `skills/principle-sequence-verifiable-units/SKILL.md`
-- `skills/principle-subtract-before-you-add/SKILL.md`
-- `skills/principle-test-behavior-not-implementation/SKILL.md`
-- `skills/principle-type-system-discipline/SKILL.md`
+- `skills/poteto-mode/playbooks/authoring-a-skill.md`
+- `skills/poteto-mode/playbooks/autopilot-full.md`
+- `skills/poteto-mode/playbooks/babysit.md`
+- `skills/poteto-mode/playbooks/opening-a-pr.md`
+- `skills/poteto-mode/playbooks/session-pickup.md`
+- `skills/poteto-mode/playbooks/shipping.md`
+- `skills/poteto-mode/playbooks/worktree-cleanup.md`
+- `skills/poteto-mode/references/bugbot-triage.md`
 - `skills/recall/SKILL.md`
-- `skills/reflect/SKILL.md`
-- `skills/reframe/SKILL.md`
-- `skills/sharpen/SKILL.md`
-- `skills/swarm/SKILL.md`
-- `skills/tdd/SKILL.md`
-- `skills/teach/SKILL.md`
-- `skills/technical-writing/SKILL.md`
-- `skills/typescript-best-practices/SKILL.md`
-- `skills/unslop/SKILL.md`
-- `skills/why/SKILL.md`
 
 ### Removed (0)
 - none
@@ -195,7 +151,6 @@ These upstream components need compose rules, overrides or port-authored files t
 | pb-eval-model | 1 |
 | pb-eval-tr | 1 |
 | pb-pr-deslop | 1 |
-| pb-sp-tr | 1 |
 | pb-vp-loop | 1 |
 | pb-vp-ctl | 1 |
 | pb-wc-audit | 1 |
@@ -250,6 +205,24 @@ These upstream components need compose rules, overrides or port-authored files t
 | f2-smyw-route | 1 |
 | f2-smyw-recipe | 1 |
 | s-load-procedure | 55 |
+| pl-forge-ship | 1 |
+| pl-forge-ap | 1 |
+| pl-forge-title | 2 |
+| pl-ship-merge | 1 |
+| pl-ship-view | 1 |
+| pl-ship-auto | 1 |
+| pl-ship-edit | 1 |
+| pl-ship-origin | 1 |
+| pl-pr-open | 1 |
+| pl-bab-reply | 1 |
+| pl-bug-forge | 1 |
+| pl-ap-enforce | 1 |
+| pl-wc-sidebar | 1 |
+| pl-wc-sidebar2 | 1 |
+| pl-sp-list | 1 |
+| pl-rc-order | 1 |
+| pl-rc-tr2 | 1 |
+| pl-am-tr | 1 |
 
 ## References to skills that are not generated yet
 
