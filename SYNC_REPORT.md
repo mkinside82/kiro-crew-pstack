@@ -11,19 +11,9 @@
 ### Added (0)
 - none
 
-### Changed (12)
+### Changed (2)
 - `release.json`
-- `skills/automate-me/SKILL.md`
 - `skills/poteto-mode/SKILL.md`
-- `skills/poteto-mode/playbooks/authoring-a-skill.md`
-- `skills/poteto-mode/playbooks/autopilot-full.md`
-- `skills/poteto-mode/playbooks/babysit.md`
-- `skills/poteto-mode/playbooks/opening-a-pr.md`
-- `skills/poteto-mode/playbooks/session-pickup.md`
-- `skills/poteto-mode/playbooks/shipping.md`
-- `skills/poteto-mode/playbooks/worktree-cleanup.md`
-- `skills/poteto-mode/references/bugbot-triage.md`
-- `skills/recall/SKILL.md`
 
 ### Removed (0)
 - none
