@@ -42,7 +42,7 @@
       "files": "^skills/poteto-mode/SKILL\\.md$",
       "pattern": "- Shipping UI / IDE / CLI → `control-ui` or `control-cli` from `cursor-team-kit`\\.",
       "regex": true,
-      "replacement": "- Shipping UI / CLI → drive the real artifact yourself (a browser tool or the app's own CLI) and keep the evidence. pstack ships no control skill.",
+      "replacement": "- Shipping UI / CLI → drive the real artifact yourself (the `browser` tool, the `web-verify` skill (UI edits), the `computer_*` tools (desktop apps) or the app's own CLI) and keep the evidence. pstack ships no control skill.",
       "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
       "status": "active"
     },
@@ -114,7 +114,7 @@
       "files": "^skills/poteto-mode/playbooks/authoring-a-skill\\.md$",
       "pattern": "1\\. Use the \\*\\*create-skill\\*\\* skill \\(Cursor's built-in for authoring SKILL\\.md files\\)\\.",
       "regex": true,
-      "replacement": "1. Write the skill as `<name>/SKILL.md` with flat frontmatter `name` and `description` (optional `triggers`), in `~/.kiro/crew/skills/<name>/` for a user skill. Never write under `~/.kiro/crew/skills/pstack/`.",
+      "replacement": "1. Write the skill as `<name>/SKILL.md` with flat frontmatter `name` and `description` (optional `triggers`), in `~/.kiro/crew/skills/<name>/` for a user skill. The **crystallize** skill or Create Skill in the dashboard can do the first draft. Never write under `~/.kiro/crew/skills/pstack/`.",
       "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
       "status": "active"
     },
@@ -159,7 +159,7 @@
       "files": "^skills/poteto-mode/playbooks/autopilot-full\\.md$",
       "pattern": "through its control skill \\(such as `control-ui` or `control-cli` from `cursor-team-kit`\\) or a named driver",
       "regex": true,
-      "replacement": "through a browser tool, the app's own CLI or a named driver",
+      "replacement": "through the `browser` tool, the `web-verify` skill, the `computer_*` tools, the app's own CLI or a named driver",
       "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
       "status": "active"
     },
@@ -177,7 +177,7 @@
       "files": "^skills/poteto-mode/playbooks/shipping\\.md$",
       "pattern": "each a Cursor cloud agent, runs the change the way a user would with the matching control skill \\(such as `control-ui` or `control-cli` from `cursor-team-kit`\\)",
       "regex": true,
-      "replacement": "each a separate helper session (a `spawn_run` helper or a Conductor item), runs the change the way a user would, through a browser tool or the app's own CLI",
+      "replacement": "each a separate helper session (a `spawn_run` helper or a Conductor item), runs the change the way a user would, through the `browser` tool, the `web-verify` skill (UI edits), the `computer_*` tools (desktop apps) or the app's own CLI",
       "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
       "status": "active"
     },
@@ -236,15 +236,6 @@
       "status": "active"
     },
     {
-      "id": "pb-sp-tr",
-      "files": "^skills/poteto-mode/playbooks/session-pickup\\.md$",
-      "pattern": "A local transcript under the active workspace's[\\s\\S]*?or a pushed branch\\.",
-      "regex": true,
-      "replacement": "The prior chat's history through `get_chat_session` or `search_chat_history` (returned format unverified), or a pushed branch.",
-      "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
-      "status": "active"
-    },
-    {
       "id": "pb-vp-loop",
       "files": "^skills/poteto-mode/playbooks/visual-parity\\.md$",
       "pattern": "`/loop` per component until",
@@ -285,7 +276,7 @@
       "files": "^skills/recall/SKILL\\.md$",
       "pattern": "Transcripts live at `~/\\.cursor/projects[^\\n]*\\n[^\\n]*(?=\\n\\n|\\n1\\.)",
       "regex": true,
-      "replacement": "Chat history comes from `search_chat_history` and `get_chat_session` (returned format unverified) and from `memory_recall` for stored memory. Read only this user's own chats.",
+      "replacement": "Chat history comes from `list_sessions`, `search_chat_history` and `get_chat_session` (returned format unverified) and from `memory_recall` for stored memory. Read only this user's own chats.",
       "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
       "status": "active"
     },
@@ -728,6 +719,186 @@
       "regex": true,
       "replacement": "$1\n> **Loading a pstack skill.** `$$<name>` in this port means the skill `<name>`. Read `<pstack root>/<name>/SKILL.md` with a file read. `<pstack root>` is `~/.kiro/crew/skills/pstack/` by default and `<dir>/.kiro/skills/pstack/` for a `--project <dir>` install. Only if you cannot read files, call `load_resource` with the id the catalogue lists for that skill, then `skill_search`. If none works, stop and tell your parent or the user. Crew expands `$$<name>` only in a message a user types in the dashboard, so never hand a child or helper just `$$<name>`: write the absolute path and \"Read this file first\".\n",
       "rationale": "`$<name>` is expanded only in dashboard user input, not in skill text or child briefs. Each skill states one load procedure that works without skill_search.",
+      "status": "active"
+    },
+    {
+      "id": "pl-forge-ship",
+      "files": "^skills/poteto-mode/playbooks/shipping\\.md$",
+      "pattern": "GitHub CLI \\(`gh`\\) is the default\\. If `command -v origin` succeeds and Origin can resolve the repository, use `origin pr` for every PR operation\\. Otherwise stay on `gh` and record the fallback\\. Never require Graphite \\(`gt`\\)\\.",
+      "replacement": "Use GitHub CLI (`gh`) for every PR operation. Never require Graphite (`gt`).",
+      "regex": true,
+      "rationale": "Cursor-only mechanism replaced by a verified Kiro Crew mechanism (parity line playbooks, docs/handoff/parity-playbooks.md).",
+      "status": "active"
+    },
+    {
+      "id": "pl-forge-ap",
+      "files": "^skills/poteto-mode/playbooks/autopilot-full\\.md$",
+      "pattern": "GitHub CLI \\(`gh`\\) is the default\\. If `command -v origin` succeeds and Origin can resolve the repository, use `origin pr` for every PR operation\\. Otherwise stay on `gh` and record the fallback\\. Never require Graphite \\(`gt`\\)\\.",
+      "replacement": "Use GitHub CLI (`gh`) for every PR operation. Never require Graphite (`gt`).",
+      "regex": true,
+      "rationale": "Cursor-only mechanism replaced by a verified Kiro Crew mechanism (parity line playbooks, docs/handoff/parity-playbooks.md).",
+      "status": "active"
+    },
+    {
+      "id": "pl-forge-title",
+      "files": "^skills/poteto-mode/playbooks/(shipping|autopilot-full)\\.md$",
+      "pattern": "Resolve the forge",
+      "replacement": "Use `gh` as the forge",
+      "regex": false,
+      "rationale": "Cursor-only mechanism replaced by a verified Kiro Crew mechanism (parity line playbooks, docs/handoff/parity-playbooks.md).",
+      "status": "active"
+    },
+    {
+      "id": "pl-ship-merge",
+      "files": "^skills/poteto-mode/playbooks/shipping\\.md$",
+      "pattern": "with `origin pr merge <pr>` or `gh pr merge <pr> --squash`\\. On Origin the plain command also merges every PR below the one you name, and on GitHub a PR",
+      "replacement": "with `gh pr merge <pr> --squash`. A PR",
+      "regex": true,
+      "rationale": "Cursor-only mechanism replaced by a verified Kiro Crew mechanism (parity line playbooks, docs/handoff/parity-playbooks.md).",
+      "status": "active"
+    },
+    {
+      "id": "pl-ship-view",
+      "files": "^skills/poteto-mode/playbooks/shipping\\.md$",
+      "pattern": "\\(`origin pr view <pr>` or `gh pr view <pr> --json",
+      "replacement": "(`gh pr view <pr> --json",
+      "regex": true,
+      "rationale": "Cursor-only mechanism replaced by a verified Kiro Crew mechanism (parity line playbooks, docs/handoff/parity-playbooks.md).",
+      "status": "active"
+    },
+    {
+      "id": "pl-ship-auto",
+      "files": "^skills/poteto-mode/playbooks/shipping\\.md$",
+      "pattern": "\\(Origin merge-when-ready or GitHub auto-merge\\)",
+      "replacement": "(GitHub auto-merge)",
+      "regex": true,
+      "rationale": "Cursor-only mechanism replaced by a verified Kiro Crew mechanism (parity line playbooks, docs/handoff/parity-playbooks.md).",
+      "status": "active"
+    },
+    {
+      "id": "pl-ship-edit",
+      "files": "^skills/poteto-mode/playbooks/shipping\\.md$",
+      "pattern": "\\(`origin pr edit <pr> --base <trunk>` or `gh pr edit",
+      "replacement": "(`gh pr edit",
+      "regex": true,
+      "rationale": "Cursor-only mechanism replaced by a verified Kiro Crew mechanism (parity line playbooks, docs/handoff/parity-playbooks.md).",
+      "status": "active"
+    },
+    {
+      "id": "pl-ship-origin",
+      "files": "^skills/poteto-mode/playbooks/shipping\\.md$",
+      "pattern": " On Origin, re-read the current PR with `origin pr view <pr> --checks` each time `origin pr checks <pr> --watch` returns, until the ceiling reads merged\\.",
+      "replacement": "",
+      "regex": true,
+      "rationale": "Cursor-only mechanism replaced by a verified Kiro Crew mechanism (parity line playbooks, docs/handoff/parity-playbooks.md).",
+      "status": "active"
+    },
+    {
+      "id": "pl-pr-open",
+      "files": "^skills/poteto-mode/playbooks/opening-a-pr\\.md$",
+      "pattern": ", or `origin pr create --status open` when Origin's CLI resolves the repository\\.",
+      "replacement": ".",
+      "regex": true,
+      "rationale": "Cursor-only mechanism replaced by a verified Kiro Crew mechanism (parity line playbooks, docs/handoff/parity-playbooks.md).",
+      "status": "active"
+    },
+    {
+      "id": "pl-bab-use",
+      "files": "^skills/poteto-mode/playbooks/babysit\\.md$",
+      "pattern": "- Use `gh` by default, or `origin pr` when Origin's CLI resolves the repository\\. Never require Graphite \\(`gt`\\)\\.",
+      "replacement": "- Use `gh`. Never require Graphite (`gt`).",
+      "regex": true,
+      "rationale": "Cursor-only mechanism replaced by a verified Kiro Crew mechanism (parity line playbooks, docs/handoff/parity-playbooks.md).",
+      "status": "active"
+    },
+    {
+      "id": "pl-bab-origin",
+      "files": "^skills/poteto-mode/playbooks/babysit\\.md$",
+      "pattern": " On Origin, use `origin pr view <pr> --checks` and `origin pr checks <pr> --watch`\\.",
+      "replacement": "",
+      "regex": true,
+      "rationale": "Cursor-only mechanism replaced by a verified Kiro Crew mechanism (parity line playbooks, docs/handoff/parity-playbooks.md).",
+      "status": "active"
+    },
+    {
+      "id": "pl-bab-reply",
+      "files": "^skills/poteto-mode/playbooks/babysit\\.md$",
+      "pattern": " or `origin pr thread reply <thread-id> <pr> --body-file <reply-file>`",
+      "replacement": "",
+      "regex": true,
+      "rationale": "Cursor-only mechanism replaced by a verified Kiro Crew mechanism (parity line playbooks, docs/handoff/parity-playbooks.md).",
+      "status": "active"
+    },
+    {
+      "id": "pl-bug-forge",
+      "files": "^skills/poteto-mode/references/bugbot-triage\\.md$",
+      "pattern": "the active forge's PR list",
+      "replacement": "the GitHub PR list (`gh pr list`)",
+      "regex": true,
+      "rationale": "Cursor-only mechanism replaced by a verified Kiro Crew mechanism (parity line playbooks, docs/handoff/parity-playbooks.md).",
+      "status": "active"
+    },
+    {
+      "id": "pl-ap-enforce",
+      "files": "^skills/poteto-mode/playbooks/autopilot-full\\.md$",
+      "pattern": "approval the forge enforces",
+      "replacement": "approval GitHub enforces",
+      "regex": true,
+      "rationale": "Cursor-only mechanism replaced by a verified Kiro Crew mechanism (parity line playbooks, docs/handoff/parity-playbooks.md).",
+      "status": "active"
+    },
+    {
+      "id": "pl-wc-sidebar",
+      "files": "^skills/poteto-mode/playbooks/worktree-cleanup\\.md$",
+      "pattern": "from the user or sidebar",
+      "replacement": "from the user and from `list_sessions`",
+      "regex": true,
+      "rationale": "Cursor-only mechanism replaced by a verified Kiro Crew mechanism (parity line playbooks, docs/handoff/parity-playbooks.md).",
+      "status": "active"
+    },
+    {
+      "id": "pl-wc-sidebar2",
+      "files": "^skills/poteto-mode/playbooks/worktree-cleanup\\.md$",
+      "pattern": "hit the sidebar",
+      "replacement": "show up in `list_sessions`",
+      "regex": true,
+      "rationale": "Cursor-only mechanism replaced by a verified Kiro Crew mechanism (parity line playbooks, docs/handoff/parity-playbooks.md).",
+      "status": "active"
+    },
+    {
+      "id": "pl-sp-list",
+      "files": "^skills/poteto-mode/playbooks/session-pickup\\.md$",
+      "pattern": "A local transcript under the active workspace's[\\s\\S]*?or a pushed branch\\.",
+      "replacement": "The prior chat's history. Find it with `list_sessions` or `search_chat_history`, read it with `get_chat_session` (returned format unverified), or load the working context with the **recall** skill. Or use a pushed branch.",
+      "regex": true,
+      "rationale": "Cursor-only mechanism replaced by a verified Kiro Crew mechanism (parity line playbooks, docs/handoff/parity-playbooks.md).",
+      "status": "active"
+    },
+    {
+      "id": "pl-rc-order",
+      "files": "^skills/recall/SKILL\\.md$",
+      "pattern": "Tell every subagent to order candidates by real modification time \\(`ls -t`\\) and never by UUID name, grep the topic first",
+      "replacement": "Tell every subagent to list candidates with `list_sessions` (newest first, never by id), search the topic first with `search_chat_history`",
+      "regex": true,
+      "rationale": "Cursor-only mechanism replaced by a verified Kiro Crew mechanism (parity line playbooks, docs/handoff/parity-playbooks.md).",
+      "status": "active"
+    },
+    {
+      "id": "pl-rc-tr2",
+      "files": "^skills/recall/SKILL\\.md$",
+      "pattern": "read the full transcript, not just a trimmed local copy",
+      "replacement": "read the full session with `get_chat_session`, not just a search excerpt",
+      "regex": false,
+      "rationale": "Cursor-only mechanism replaced by a verified Kiro Crew mechanism (parity line playbooks, docs/handoff/parity-playbooks.md).",
+      "status": "active"
+    },
+    {
+      "id": "pl-am-tr",
+      "files": "^skills/automate-me/SKILL\\.md$",
+      "pattern": "reads transcripts from the workspace-scoped path the parent provides",
+      "replacement": "reads chats through `list_sessions` and `get_chat_session` for the sessions the parent names",
+      "regex": false,
+      "rationale": "Cursor-only mechanism replaced by a verified Kiro Crew mechanism (parity line playbooks, docs/handoff/parity-playbooks.md).",
       "status": "active"
     }
   ]

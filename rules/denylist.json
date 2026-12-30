@@ -48,6 +48,30 @@
     {
       "token": "Bugbot",
       "reason": "Cursor review bot"
+    },
+    {
+      "token": "origin pr",
+      "reason": "Cursor Origin forge CLI"
+    },
+    {
+      "token": "command -v origin",
+      "reason": "Cursor Origin forge probe"
+    },
+    {
+      "token": "Origin's CLI",
+      "reason": "Cursor Origin forge CLI"
+    },
+    {
+      "token": "Project workers",
+      "reason": "Cursor Project workers feature"
+    },
+    {
+      "token": "Application Support/Cursor",
+      "reason": "Cursor app data path"
+    },
+    {
+      "token": "~/.cursor",
+      "reason": "Cursor home path"
     }
   ]
 }
