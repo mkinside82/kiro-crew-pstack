@@ -21,6 +21,20 @@
       "rationale": "Where reflect output goes in Kiro Crew (ADR-0011)",
       "owner_file": "adapter/port-only/user-rules.md",
       "output": "skills/user-rules/SKILL.md"
+    },
+    {
+      "id": "reflect-destinations",
+      "op": "append",
+      "rationale": "Name every real Crew destination for reflect output (steering, project skills)",
+      "owner_file": "adapter/append/reflect.md",
+      "target": "skills/reflect/SKILL.md"
+    },
+    {
+      "id": "poteto-scripts-readme",
+      "op": "port-only",
+      "rationale": "How to run the shipped watch-pr and worktree-audit scripts (ADR-0015)",
+      "owner_file": "adapter/port-only/poteto-scripts-readme.md",
+      "output": "skills/poteto-mode/scripts/README.md"
     }
   ]
 }

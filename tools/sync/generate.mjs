@@ -15,6 +15,12 @@ const SKILL_OUT = /^skills\/([^/]+)\/SKILL\.md$/;
 /** Exactly one classification per upstream path; anything else stops the run. */
 export function classify(p, lock, rules) {
   if (`pstack/${p}` === lock.license.file) return { kind: "license" };
+  const allowed = rules.scriptFiles?.get(p);
+  if (allowed) {
+    const g = rules.include.find((i) => i.action === "generate" && globMatch(i.path, p));
+    if (g) throw new Stop("unsupported", `allowlisted script '${p}' is also marked generate by '${g.path}'`, p);
+    return { kind: "script", entry: allowed };
+  }
   const ex = rules.exclude.find((e) => globMatch(e.path, p));
   const inc = rules.include.filter((e) => globMatch(e.path, p));
   if (inc.length > 1) throw new Stop("unsupported", `matches ${inc.length} include entries (${inc.map((i) => i.path).join(", ")})`, p);
@@ -127,6 +133,7 @@ export function buildGenerated({ lock, lockBytes, rules, getBlob }) {
   const classes = new Map();
   for (const p of Object.keys(lock.files).sort(cmp)) classes.set(p, classify(p, lock, rules));
 
+  const pinnedScripts = new Set(); // blob-pinned and reviewed (ADR-0015): exempt from the prose denylist, which guards text agents follow
   const files = new Map(); // outPath -> {bytes, owner, source}
   const counts = new Map();
   const overrides = new Map(rules.overrides.map((o) => [o.path, o]));
@@ -156,7 +163,30 @@ export function buildGenerated({ lock, lockBytes, rules, getBlob }) {
   for (const o of overrides.values()) {
     if (classes.get(o.path)?.kind !== "generate") throw new Stop("unsupported", "override path is not a generate file", o.path);
   }
+  // ADR-0015: a script ships only when its path and git blob hash are on the allowlist. A changed blob stops the sync.
+  for (const [p, a] of rules.scriptFiles ?? []) {
+    const m = lock.files[p];
+    if (!m) throw new Stop("unsupported", "allowlisted script is missing upstream: a human must update rules/scripts-allow.json", p);
+    if (m.blob !== a.blob) throw new Stop("unsupported", `allowlisted script changed upstream (allowlist pins ${a.blob.slice(0, 12)}, upstream is ${m.blob.slice(0, 12)}): a human must re-review it and update rules/scripts-allow.json`, p);
+  }
+  for (const x of rules.ported ?? []) {
+    const m = lock.files[x.base_path];
+    if (!m) throw new Stop("unsupported", "base of a ported script is missing upstream", x.base_path);
+    if (m.blob !== x.base_blob) throw new Stop("unsupported", `base of ported script ${x.id} changed upstream (pinned ${x.base_blob.slice(0, 12)}, upstream is ${m.blob.slice(0, 12)}): a human must re-base it`, x.base_path);
+  }
   for (const [p, c] of classes) {
+    if (c.kind === "script") {
+      const meta = lock.files[p];
+      if (meta.size > adapter.max_file_bytes) throw new Stop("unsupported", `file larger than ${adapter.max_file_bytes} bytes`, p);
+      const raw = getBlob(meta.blob);
+      if (gitBlobSha(raw) !== meta.blob) throw new Stop("validation", "blob hash mismatch", p);
+      const text = textOf(p, raw);
+      if (text.includes("\0")) throw new Stop("unsupported", "NUL byte in script", p);
+      if (text.includes("\r")) throw new Stop("unsupported", "CR in script (LF only)", p);
+      files.set(outOf(p), { bytes: Buffer.from(raw), owner: "rules", source: p });
+      pinnedScripts.add(outOf(p));
+      continue;
+    }
     if (c.kind !== "generate") continue;
     const agent = /^agents\/([^/]+)\.md$/.exec(p);
     if (agent) {
@@ -214,6 +244,11 @@ export function buildGenerated({ lock, lockBytes, rules, getBlob }) {
     composed.add(e.output);
   }
 
+  for (const x of rules.ported ?? []) {
+    if (files.has(x.out)) throw new Stop("validation", `ported script collides with an existing generated file (two owners): ${x.out}`, `rules/scripts-allow.json#${x.id}`);
+    files.set(x.out, { bytes: Buffer.from(x.text, "utf8"), owner: "override", source: x.base_path });
+  }
+
   for (const r of rules.substitutions) {
     const min = r.expect?.min ?? 1;
     if ((counts.get(r.id) ?? 0) < min) throw new Stop("unsupported", `substitution matched ${counts.get(r.id) ?? 0} times, expected at least ${min} (anchor changed or rule dead)`, r.id);
@@ -230,7 +265,7 @@ export function buildGenerated({ lock, lockBytes, rules, getBlob }) {
 
   // Denylist (ADR-0006 item 3): hard failure, no exceptions.
   for (const [out, f] of files) {
-    if (out.startsWith("licenses/LICENSE-")) continue; // verbatim upstream license text
+    if (out.startsWith("licenses/LICENSE-") || pinnedScripts.has(out)) continue; // verbatim upstream license text; blob-pinned scripts
     const text = f.bytes.toString("utf8");
     for (const t of rules.denylist) if (text.includes(t.token)) throw new Stop("validation", `denylisted token ${JSON.stringify(t.token)} survives`, out);
   }
@@ -240,7 +275,7 @@ export function buildGenerated({ lock, lockBytes, rules, getBlob }) {
   const upstreamSkills = new Set([...classes.keys()].map((p) => /^skills\/([^/]+)\//.exec(p)?.[1]).filter(Boolean));
   const pendingRefs = new Map(); // out path -> Set(skill)
   for (const [out, f] of files) {
-    if (out.startsWith("licenses/")) continue;
+    if (out.startsWith("licenses/") || !out.endsWith(".md")) continue;
     const text = f.bytes.toString("utf8");
     const refs = [...[...text.matchAll(/\]\(\.\.\/([a-z0-9]+(?:-[a-z0-9]+)*)\/SKILL\.md\)/g)].map((m) => m[1]), ...[...text.matchAll(/\$([a-z0-9]+(?:-[a-z0-9]+)*)/g)].map((m) => m[1]).filter((n) => upstreamSkills.has(n))];
     for (const n of refs) {
@@ -251,7 +286,7 @@ export function buildGenerated({ lock, lockBytes, rules, getBlob }) {
   }
   // Unmapped slash commands naming an upstream skill are not guessed (ADR-0005 stop list).
   for (const [out, f] of files) {
-    if (out.startsWith("licenses/")) continue;
+    if (out.startsWith("licenses/") || !out.endsWith(".md")) continue;
     for (const m of f.bytes.toString("utf8").matchAll(/(?<![\w/.<>)-])\/([a-z][a-z0-9-]*)(?![\w/.-])/g)) {
       if (upstreamSkills.has(m[1]) || m[1] === "loop") throw new Stop("unsupported", `slash command '/${m[1]}' has no verified Kiro Crew mapping`, out);
     }
@@ -303,7 +338,8 @@ function rootFiles(lock, release, lic, rules, files) {
   const url = `https://github.com/${lock.repository}/tree/${lock.commit}/${lock.path}`;
   const authored = [
     ...rules.compose.map((e) => [e.owner_file, e.op, e.output ?? e.target]),
-    ...rules.overrides.map((o) => [`rules/overrides/${o.path}`, "override", o.path]),
+    ...rules.overrides.map((o) => [o.owner_file ?? `rules/overrides/${o.path}`, "override", o.path]),
+    ...(rules.ported ?? []).map((x) => [x.owner_file, "ported-script", x.out]),
   ].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : 0));
   const rows = authored.length
     ? authored.map(([f, op, t]) => `| \`${f}\` | ${op} | \`${t}\` |`).join("\n")

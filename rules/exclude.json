@@ -7,15 +7,15 @@
     },
     {
       "path": "**/scripts/**",
-      "reason": "Executable scripts are not shipped (ADR-0003, matrix C5-deferred)"
+      "reason": "Executable scripts are not shipped unless listed in rules/scripts-allow.json by blob hash (ADR-0003, ADR-0015)"
     },
     {
       "path": "**/package.json",
-      "reason": "Script dependency manifest, not shipped (ADR-0003)"
+      "reason": "Script dependency manifest, not shipped unless allowlisted (ADR-0015)"
     },
     {
       "path": "**/bun.lock",
-      "reason": "Script dependency lock, not shipped (ADR-0003)"
+      "reason": "Script dependency lock, not shipped unless allowlisted (ADR-0015)"
     },
     {
       "path": "docs/**",
@@ -44,14 +44,6 @@
     {
       "path": "skills/make-bot-ui/**",
       "reason": "Cursor webhooks (matrix 4.3.7, C5)"
-    },
-    {
-      "path": "skills/statechart/**",
-      "reason": "Needs Java/mise/network at first run; deferred (matrix 4.3.6, C5-deferred)"
-    },
-    {
-      "path": "skills/ketchup-video/**",
-      "reason": "Needs a renderer (matrix 4.3.4, C5)"
     }
   ]
 }

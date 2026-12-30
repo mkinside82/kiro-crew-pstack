@@ -3,7 +3,7 @@ import { existsSync, lstatSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { Stop } from "../lib/errors.mjs";
 import { checkPathSet, resolveInside } from "../lib/safe-path.mjs";
-import { validateAdapter, validateCompose, validateDenylist, validateExclude, validateInclude, validateOverrides, validateSubstitutions } from "../lib/validators.mjs";
+import { validateAdapter, validateCompose, validateDenylist, validateExclude, validateInclude, validateOverrides, validateScriptsAllow, validateSubstitutions } from "../lib/validators.mjs";
 
 function readJson(root, rel, required) {
   const abs = path.join(root, rel);
@@ -47,9 +47,14 @@ export function loadRules(root) {
   const overrides = readJson(root, "rules/overrides.json", false);
   if (compose) check(validateCompose(compose), "rules/compose.json");
   if (overrides) check(validateOverrides(overrides), "rules/overrides.json");
+  const allow = readJson(root, "rules/scripts-allow.json", false);
+  if (allow) check(validateScriptsAllow(allow), "rules/scripts-allow.json");
   const composeEntries = (compose?.entries ?? []).map((e) => ({ ...e, text: readOwned(root, e.owner_file, `rules/compose.json#${e.id}`) }));
-  const overrideEntries = (overrides?.overrides ?? []).map((o) => ({ ...o, text: readOwned(root, `rules/overrides/${o.path}`, `rules/overrides.json#${o.path}`) }));
-  return { substitutions: substitutions.rules, exclude: exclude.exclude, denylist: denylist.tokens, include: include.entries, adapter, compose: composeEntries, overrides: overrideEntries };
+  const overrideEntries = (overrides?.overrides ?? []).map((o) => ({ ...o, text: readOwned(root, o.owner_file ?? `rules/overrides/${o.path}`, `rules/overrides.json#${o.path}`) }));
+  const scriptFiles = new Map();
+  for (const s of allow?.scripts ?? []) for (const [p, blob] of Object.entries(s.files)) scriptFiles.set(p, { blob, entry: s });
+  const ported = (allow?.ported ?? []).map((x) => ({ ...x, text: readOwned(root, x.owner_file, `rules/scripts-allow.json#${x.id}`) }));
+  return { scriptFiles, ported, substitutions: substitutions.rules, exclude: exclude.exclude, denylist: denylist.tokens, include: include.entries, adapter, compose: composeEntries, overrides: overrideEntries };
 }
 
 export { checkPathSet };

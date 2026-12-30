@@ -49,6 +49,10 @@
           "base_blob": {
             "type": "string",
             "pattern": "^[0-9a-f]{40}$"
+          },
+          "owner_file": {
+            "type": "string",
+            "minLength": 1
           }
         },
         "additionalProperties": false

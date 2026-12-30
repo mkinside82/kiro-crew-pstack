@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "overrides": [
+    {
+      "path": "skills/show-me-your-work/SKILL.md",
+      "kind": "port-feature",
+      "why": "Call log.sh through bash, audit with get_chat_session, no Cursor transcript path",
+      "since": "0.1.0-dev",
+      "upstream_status": "Upstream text assumes Cursor paths, slash commands or an inline video; not mergeable",
+      "base_blob": "bf64d5de06efce56152c4a6030a084213c69b228",
+      "owner_file": "adapter/overrides/show-me-your-work/SKILL.md"
+    },
+    {
+      "path": "skills/ketchup-video/SKILL.md",
+      "kind": "port-feature",
+      "why": "Check ffmpeg first, deliver with file_send, fall back to ketchup",
+      "since": "0.1.0-dev",
+      "upstream_status": "Upstream text assumes Cursor paths, slash commands or an inline video; not mergeable",
+      "base_blob": "c0c614288dea9f413a418064d7e7d37791dd9e5e",
+      "owner_file": "adapter/overrides/ketchup-video/SKILL.md"
+    },
+    {
+      "path": "skills/statechart/SKILL.md",
+      "kind": "port-feature",
+      "why": "Prerequisite check, sh launcher, first-run download warning",
+      "since": "0.1.0-dev",
+      "upstream_status": "Upstream text assumes Cursor paths, slash commands or an inline video; not mergeable",
+      "base_blob": "700c456cc9d63e5dc29dcf25a9f1dfc4f9bccbd3",
+      "owner_file": "adapter/overrides/statechart/SKILL.md"
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "scripts": [
+    {
+      "id": "show-me-your-work-log",
+      "files": {
+        "skills/show-me-your-work/scripts/log.sh": "052e53b7e1090579eaec1d3d59f7a1cd2f2e452a",
+        "skills/show-me-your-work/references/decision-log-template.tsv": "db220376ecb8c582a6a4f6575a8f26469603a38d"
+      },
+      "runtime": "bash (macOS or Linux)",
+      "reviewed_by": "Kiro Crew Agent (static read and grep only, no execution); owner review pending",
+      "reviewed": "2026-12-30",
+      "executes": "log.sh appends one TSV row with printf; the .tsv is a one-line header template, never executed.",
+      "effects": "No network. Writes only to the log path argument (mkdir -p of its folder). Strips tabs and newlines and quotes cells that start with = + - @."
+    },
+    {
+      "id": "watch-pr",
+      "files": {
+        "skills/poteto-mode/scripts/bootstrap.ts": "d9c63e2007449a80000abe75ecaf7f2a0bd5826b",
+        "skills/poteto-mode/scripts/package.json": "b79dbf4b5cc4b42de781d70899545de0e83da2c1",
+        "skills/poteto-mode/scripts/bun.lock": "65f0c662f300a0f72b319ca93ea18f56219c2581",
+        "skills/poteto-mode/scripts/watch-pr/watch-pr": "99807d577c3b006cfe6ee9e149cf2914bfd4afd6",
+        "skills/poteto-mode/scripts/watch-pr/cli.ts": "ec8a2f27c5ac24866b699e6395e7d1f32e595068",
+        "skills/poteto-mode/scripts/watch-pr/github.ts": "123a33b19f807cff4c641fff3d44f9a02ba449e0",
+        "skills/poteto-mode/scripts/watch-pr/policy.ts": "8179f2d8ba5bf675feb3b1449161360827031518",
+        "skills/poteto-mode/scripts/watch-pr/render.ts": "0e935839357335f24ab1bbc193d761495646ea99",
+        "skills/poteto-mode/scripts/watch-pr/types.ts": "60b9abcac983fc0a4319428c1be145dc110a8cc5"
+      },
+      "runtime": "bun 1.1.5+ (TypeScript, run directly)",
+      "reviewed_by": "Kiro Crew Agent (static read and grep only, no execution); owner review pending",
+      "reviewed": "2026-12-30",
+      "executes": "watch-pr/watch-pr runs bootstrap.ts then cli.ts. github.ts spawns only `gh` and `git remote get-url origin`. Test files, the type-check file and tsconfig are not shipped.",
+      "effects": "First launch runs `bun install --frozen-lockfile` in the scripts folder (network, npm registry, writes node_modules there) through bootstrap.ts; run it yourself first to control when. Then network only through gh (GitHub). No file writes outside node_modules."
+    },
+    {
+      "id": "statechart",
+      "files": {
+        "skills/statechart/scripts/backends/cfg.ts": "dec8b2f6671f2d110cd880f7af8d2c714cdf23a3",
+        "skills/statechart/scripts/backends/mermaid.ts": "21ad39cb1efe72e4507df5c7599f32596612545f",
+        "skills/statechart/scripts/backends/plain-text.ts": "1ece33e8c45995493e84bc948ad613fce15481ab",
+        "skills/statechart/scripts/backends/report.ts": "62e2a853375a1141491ef54fed8fd0d81a1bcd3c",
+        "skills/statechart/scripts/frontends/config.ts": "4f6ade5a9a74c8e74a58125dc7a5d035ea2ca36b",
+        "skills/statechart/scripts/frontends/dot.ts": "09d5481e70d9cf911dc16ddf655c91c197ff1fac",
+        "skills/statechart/scripts/frontends/marks.ts": "9b1eda59f12861b8fb981d6046741417cd1be667",
+        "skills/statechart/scripts/frontends/messages.ts": "e835b065e775a1b822eede5b1515d0401ce8356b",
+        "skills/statechart/scripts/frontends/spec.ts": "3fbe34f1a6b344c56cfd5afba3b90fe9a397c405",
+        "skills/statechart/scripts/frontends/trace.ts": "43387c12b314c343d7a046de2fd095a3950b0026",
+        "skills/statechart/scripts/frontends/value.ts": "d73ddec9ee3fa6077c644625002707a96d0938a1",
+        "skills/statechart/scripts/frontends/verdict.ts": "4f2ddd925332773b68918c40e62fc79a3a32571b",
+        "skills/statechart/scripts/frontends/view.ts": "ed8a1b5f9f0b4104a901a966bdfd66f13102d5ce",
+        "skills/statechart/scripts/ir.ts": "80fd403fe3c231b0986f239ba8c74a60b52c05f7",
+        "skills/statechart/scripts/janitor.ts": "5e69fb316c9e6bd4bc1de68781b43c345381188b",
+        "skills/statechart/scripts/kill.ts": "014d7c35049a8786359264cb4489c0c5e0a7ff1d",
+        "skills/statechart/scripts/lean/Extract.lean": "50927e7fd6a96a74e28ebca93eca47d37c099e8d",
+        "skills/statechart/scripts/lean/backends/lemma-chart.ts": "119d1b509f36c4a71831c12b1b3f9427bfb70b36",
+        "skills/statechart/scripts/lean/backends/mermaid.ts": "2e1b8cf4378c1957128b2f4e50c2df5e59eac07b",
+        "skills/statechart/scripts/lean/backends/proof-chart.ts": "d29ab5c701fed5f6333929e673773701dfe98396",
+        "skills/statechart/scripts/lean/backends/report.ts": "338bfdd981710126a8c241b28d774451d5e9a1fb",
+        "skills/statechart/scripts/lean/frontends/facts.ts": "bc926dc4df2e532a4612fd13622a5735e6d95541",
+        "skills/statechart/scripts/lean/frontends/view.ts": "3789ad7c181b381ec6726ea12be261ed58e06d61",
+        "skills/statechart/scripts/lean/ir.ts": "8fb9e1c6acbca4dd9e7281e5cdfd4a194633003d",
+        "skills/statechart/scripts/lean/passes/attribute.ts": "6df20d03cd2c3e676615dd70eaf6c21888e78777",
+        "skills/statechart/scripts/lean/passes/blocks.ts": "85c29432099ed35b3bef8c041b4f419b782e37ae",
+        "skills/statechart/scripts/lean/passes/budget.ts": "baad0230718c212f33410ea437119ab22838d471",
+        "skills/statechart/scripts/lean/passes/check.ts": "86c2fa7c05f7964b0d226f8768b3cddd5eb04c1c",
+        "skills/statechart/scripts/lean/passes/contract.ts": "554ea1cdc59b6063c968f14fdef2ca3623843613",
+        "skills/statechart/scripts/lean/passes/fold.ts": "9d16bfb38596fb6b941eb590fe0bf7c091e4a74e",
+        "skills/statechart/scripts/lean/passes/inline.ts": "7abfcb0eb6500e8734ce8b4cc9efb3398e3e2109",
+        "skills/statechart/scripts/lean/passes/mark.ts": "24fd520fab22c5632877c76b375cd2c0cc8dea4f",
+        "skills/statechart/scripts/lean/passes/reduce.ts": "760d8ed7e93781a723945191d560485abfddd9e2",
+        "skills/statechart/scripts/lean/passes/trust.ts": "ebd109de18b7465cfe33b756509378b82d3dbd9b",
+        "skills/statechart/scripts/lean/passes/view-lemmas.ts": "92e0b1d96aaa28395387db32b20e6c57505e9218",
+        "skills/statechart/scripts/lean/pipeline.ts": "ac791a1a0f22cf2634c066b1bed2641d669ef6b3",
+        "skills/statechart/scripts/lean/run.ts": "447ba24ec57571eb7f53fe7f61c46ccdc514fa8a",
+        "skills/statechart/scripts/lean/toolchain.ts": "509cf3e92114417c5012d18efbb92519806aedc9",
+        "skills/statechart/scripts/passes/annotate.ts": "7d95d4fb57311c26bbbaca42eb283421f56140e0",
+        "skills/statechart/scripts/passes/label.ts": "cc8c197726137a0875462702e39cd07cbf55d547",
+        "skills/statechart/scripts/passes/lift.ts": "15db7deda016faee9c0da33c2c419be51e528ed6",
+        "skills/statechart/scripts/passes/loop-check.ts": "7e5a3825adde46e8a625ad9e167cb0ce6b712174",
+        "skills/statechart/scripts/passes/paths.ts": "632a5c4ae6d6101c89f46803605c09b6a96f9b6f",
+        "skills/statechart/scripts/passes/reach.ts": "d5b6a521dc970f888d615d41caf692d0f7bcb2ec",
+        "skills/statechart/scripts/passes/region-check.ts": "ae499230f5ba441d704386bd24df73cad3c92af7",
+        "skills/statechart/scripts/passes/regions.ts": "bb7aea062410be42c25c779ca748c2b52c3e5a82",
+        "skills/statechart/scripts/pipeline.ts": "f12a2e07f6e4fe283cfd1b2fc0d3f83dd3d75758",
+        "skills/statechart/scripts/run.ts": "45e13dcb4d4ee41d4437ed64e3177fe1a412ae56",
+        "skills/statechart/scripts/statechart": "7d3aeb8c219bf20aea4cbc321892fca9cbd582f1",
+        "skills/statechart/scripts/statechart.ts": "7ca45e769b782fb0022feca4935d59d0a9768826",
+        "skills/statechart/scripts/worker.ts": "1d5a1a66ae7080f9ebf81b0f84718c654f4b6061"
+      },
+      "runtime": "node 22.18+/23.6+, bun 1.1.5+ or deno 2+; TLA+ needs mise and Java; Lean needs Lean v4.34.1",
+      "reviewed_by": "Kiro Crew Agent (static read and grep only, no execution); owner review pending",
+      "reviewed": "2026-12-30",
+      "executes": "scripts/statechart (sh launcher) starts statechart.ts, which spawns a worker, TLC through java, mise, and lean/lake. All spawn targets are fixed names; no shell string is built from input.",
+      "effects": "First TLA+ run: `mise install` downloads Java and tla2tools.jar v1.7.4 from GitHub (sha256 pinned in run.ts); first Lean run may download Lean from github.com/leanprover through mise. Writes only to --out and its own temp dirs (removed after the run). Lake runs write .lake/ beside a Lean package. Test fixtures (443 files), package.json and tsconfig.json are not shipped."
+    }
+  ],
+  "ported": [
+    {
+      "id": "worktree-audit",
+      "out": "skills/poteto-mode/scripts/worktree-audit.sh",
+      "owner_file": "adapter/overrides/poteto-mode/scripts/worktree-audit.sh",
+      "base_path": "skills/poteto-mode/scripts/worktree-audit.sh",
+      "base_blob": "47e08919d7b08c32923a7bdaaa70b17ca708f5f6",
+      "runtime": "bash, git, jq, gh (optional)",
+      "reviewed_by": "Kiro Crew Agent (static read and grep only, no execution); owner review pending",
+      "reviewed": "2026-12-30",
+      "executes": "Port-authored from the upstream script: git, du, stat, date, jq, gh pr list.",
+      "effects": "Read-only. Best-effort `git fetch origin` of the base branch and one `gh pr list` call (network). Never deletes."
+    }
+  ]
+}

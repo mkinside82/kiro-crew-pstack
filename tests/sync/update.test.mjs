@@ -89,7 +89,7 @@ test("committed generated/ agrees with release.json, the lock, the license and t
   for (const [p, f] of Object.entries(rel.files)) {
     const bytes = readFileSync(path.join(repo, "generated", p));
     assert.equal(sha256(bytes), f.sha256, p);
-    if (p.startsWith("licenses/LICENSE")) continue;
+    if (p.startsWith("licenses/LICENSE") || !p.endsWith(".md")) continue; // blob-pinned scripts are exempt (ADR-0015)
     for (const t of deny) assert.ok(!bytes.toString().includes(t), `${p} contains ${t}`);
   }
   assert.equal(gitBlobSha(readFileSync(path.join(repo, "generated/licenses/LICENSE-upstream-pstack"))), lock.license.blob);

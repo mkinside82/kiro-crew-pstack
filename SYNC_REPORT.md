@@ -3,17 +3,19 @@
 - Upstream: cursor/plugins@3f7f415a493a0d5d42c8a178469f0146e8e7f6a1 (pstack 0.15.51)
 - Last commit touching pstack/: aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb
 - Release: 0.1.0-dev, adapter 1
-- Generated files: 91 (skills: 55); classes generated: C1, C3, C3+C2, C3+C4
-- Not generated yet: 3 upstream files in 2 entries; excluded: 552 files
+- Generated files: 159 (skills: 58); classes generated: C1, C3, C3+C2, C3+C4
+- Not generated yet: 1 upstream files in 1 entries; excluded: 488 files
 
 ## Generated changes (vs generated/ on disk before this run)
 
 ### Added (0)
 - none
 
-### Changed (2)
+### Changed (4)
 - `release.json`
-- `skills/poteto-mode/SKILL.md`
+- `skills/ketchup-video/SKILL.md`
+- `skills/show-me-your-work/SKILL.md`
+- `skills/statechart/SKILL.md`
 
 ### Removed (0)
 - none
@@ -22,9 +24,15 @@
 
 | File | Owner | Upstream source |
 |---|---|---|
+| `skills/ketchup-video/SKILL.md` | override | `skills/ketchup-video/SKILL.md` |
 | `skills/poteto-mode/SKILL.md` | append | `skills/poteto-mode/SKILL.md` |
+| `skills/reflect/SKILL.md` | append | `skills/reflect/SKILL.md` |
+| `skills/show-me-your-work/SKILL.md` | override | `skills/show-me-your-work/SKILL.md` |
+| `skills/statechart/SKILL.md` | override | `skills/statechart/SKILL.md` |
 | `skills/worker-contract/SKILL.md` | port-only | none |
 | `skills/user-rules/SKILL.md` | port-only | none |
+| `skills/poteto-mode/scripts/README.md` | port-only | none |
+| `skills/poteto-mode/scripts/worktree-audit.sh` | override | `skills/poteto-mode/scripts/worktree-audit.sh` |
 
 ## Generated skills
 
@@ -42,6 +50,7 @@
 - in-your-own-words
 - interrogate
 - ketchup
+- ketchup-video
 - maintain-formal-verification-skill
 - maintain-verification-skill
 - no-comments
@@ -76,6 +85,8 @@
 - reflect
 - reframe
 - sharpen
+- show-me-your-work
+- statechart
 - swarm
 - tdd
 - teach
@@ -90,7 +101,6 @@ These upstream components need compose rules, overrides or port-authored files t
 
 | Class | Upstream path | Files | Reason |
 |---|---|---:|---|
-| C3 | `skills/show-me-your-work/**` | 2 | log.sh step rewritten by rule; scripts C5-deferred (MVP-B: not generated; see SYNC_REPORT) |
 | C4 | `skills/setup-pstack/**` | 1 | port-only rewrite: Crew setup writes the port model data file (MVP-B: not generated; see SYNC_REPORT) |
 
 ## Excluded (matrix C5, ADR-0006)
@@ -98,9 +108,9 @@ These upstream components need compose rules, overrides or port-authored files t
 | Pattern | Files | Reason |
 |---|---:|---|
 | `automations/benny/**` | 12 | Cursor Automations only (matrix 4.4, C5) |
-| `**/scripts/**` | 513 | Executable scripts are not shipped (ADR-0003, matrix C5-deferred) |
-| `**/package.json` | 0 | Script dependency manifest, not shipped (ADR-0003) |
-| `**/bun.lock` | 0 | Script dependency lock, not shipped (ADR-0003) |
+| `**/scripts/**` | 452 | Executable scripts are not shipped unless listed in rules/scripts-allow.json by blob hash (ADR-0003, ADR-0015) |
+| `**/package.json` | 0 | Script dependency manifest, not shipped unless allowlisted (ADR-0015) |
+| `**/bun.lock` | 0 | Script dependency lock, not shipped unless allowlisted (ADR-0015) |
 | `docs/**` | 18 | Upstream guide, reference only, not installed (matrix 4.4) |
 | `assets/**` | 1 | Logo, not copied (matrix 4.4) |
 | `.cursor-plugin/**` | 1 | Cursor plugin manifest (matrix 4.4, C5) |
@@ -108,8 +118,6 @@ These upstream components need compose rules, overrides or port-authored files t
 | `README.md` | 1 | Upstream README not installed (matrix 4.4, C5) |
 | `.gitignore` | 1 | Upstream ignore rules not installed (matrix 4.4, C5) |
 | `skills/make-bot-ui/**` | 1 | Cursor webhooks (matrix 4.3.7, C5) |
-| `skills/statechart/**` | 2 | Needs Java/mise/network at first run; deferred (matrix 4.3.6, C5-deferred) |
-| `skills/ketchup-video/**` | 1 | Needs a renderer (matrix 4.3.4, C5) |
 
 ## Substitution rule matches
 

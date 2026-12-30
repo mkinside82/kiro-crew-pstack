@@ -13,7 +13,13 @@ Port-authored files (adapter-owned text, not from upstream):
 
 | Owner file | Operation | Target |
 |---|---|---|
+| `adapter/append/reflect.md` | append | `skills/reflect/SKILL.md` |
 | `adapter/append/runtime.md` | append | `skills/poteto-mode/SKILL.md` |
+| `adapter/overrides/ketchup-video/SKILL.md` | override | `skills/ketchup-video/SKILL.md` |
+| `adapter/overrides/poteto-mode/scripts/worktree-audit.sh` | ported-script | `skills/poteto-mode/scripts/worktree-audit.sh` |
+| `adapter/overrides/show-me-your-work/SKILL.md` | override | `skills/show-me-your-work/SKILL.md` |
+| `adapter/overrides/statechart/SKILL.md` | override | `skills/statechart/SKILL.md` |
+| `adapter/port-only/poteto-scripts-readme.md` | port-only | `skills/poteto-mode/scripts/README.md` |
 | `adapter/port-only/user-rules.md` | port-only | `skills/user-rules/SKILL.md` |
 | `adapter/port-only/worker-contract.md` | port-only | `skills/worker-contract/SKILL.md` |
 

@@ -1,0 +1,46 @@
+{
+  "title": "scripts-allow",
+  "type": "object",
+  "required": ["schema", "scripts"],
+  "properties": {
+    "schema": { "type": "integer", "const": 1 },
+    "scripts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "files", "runtime", "reviewed_by", "reviewed", "executes", "effects"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "files": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^[0-9a-f]{40}$" } },
+          "runtime": { "type": "string", "minLength": 1 },
+          "reviewed_by": { "type": "string", "minLength": 1 },
+          "reviewed": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "executes": { "type": "string", "minLength": 1 },
+          "effects": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "ported": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "out", "owner_file", "base_path", "base_blob", "runtime", "reviewed_by", "reviewed", "executes", "effects"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "out": { "type": "string", "minLength": 1 },
+          "owner_file": { "type": "string", "minLength": 1 },
+          "base_path": { "type": "string", "minLength": 1 },
+          "base_blob": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+          "runtime": { "type": "string", "minLength": 1 },
+          "reviewed_by": { "type": "string", "minLength": 1 },
+          "reviewed": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "executes": { "type": "string", "minLength": 1 },
+          "effects": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -82,7 +82,28 @@ export function validateDenylist(d) {
 }
 
 export function validateOverrides(d) {
-  return run("overrides", d, (o) => [...dupes(o.overrides.map((x) => x.path), "override path"), ...pathErrs(o.overrides.map((x) => x.path), "overrides")]);
+  return run("overrides", d, (o) => [
+    ...dupes(o.overrides.map((x) => x.path), "override path"),
+    ...pathErrs(o.overrides.map((x) => x.path), "overrides"),
+    ...o.overrides.flatMap((x) => (x.owner_file === undefined ? [] : [...pathErrs([x.owner_file], "override owner_file"), ...(x.owner_file.startsWith("adapter/overrides/") ? [] : [`override ${x.path}: owner_file must be under adapter/overrides/`])])),
+  ]);
+}
+
+// ADR-0015: scripts ship only when listed here by git blob hash. Every path must live under skills/<name>/.
+export function validateScriptsAllow(d) {
+  return run("scripts-allow", d, (a) => {
+    const errs = dupes(a.scripts.map((x) => x.id).concat((a.ported ?? []).map((x) => x.id)), "script id");
+    const all = a.scripts.flatMap((x) => Object.keys(x.files));
+    errs.push(...dupes(all, "allowlisted path"), ...pathErrs(all, "scripts-allow files"));
+    for (const p of all) if (!/^skills\/[^/]+\/.+/.test(p)) errs.push(`scripts-allow: ${p} must live under skills/<name>/`);
+    for (const x of a.ported ?? []) {
+      errs.push(...pathErrs([x.out, x.owner_file, x.base_path], `ported ${x.id}`));
+      if (!/^skills\/[^/]+\/.+/.test(x.out)) errs.push(`ported ${x.id}: out must live under skills/<name>/`);
+      if (!x.owner_file.startsWith("adapter/overrides/")) errs.push(`ported ${x.id}: owner_file must be under adapter/overrides/`);
+      if (all.includes(x.out)) errs.push(`ported ${x.id}: out is also an allowlisted upstream path`);
+    }
+    return errs;
+  });
 }
 
 export function validateCompose(d) {
@@ -155,6 +176,7 @@ export const REGISTRY = [
   { file: "rules/overrides.json", validate: validateOverrides, required: false },
   { file: "rules/compose.json", validate: validateCompose, required: false },
   { file: "rules/include.json", validate: validateInclude, required: false },
+  { file: "rules/scripts-allow.json", validate: validateScriptsAllow, required: false },
   { file: "adapter/adapter.json", validate: validateAdapter, required: false },
   { file: "adapter/capabilities.json", validate: validateCapabilities, required: false },
 ];

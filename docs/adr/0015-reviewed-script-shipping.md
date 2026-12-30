@@ -1,6 +1,6 @@
 # ADR-0015: Shipping reviewed upstream scripts
 
-- Status: Deferred (R2, 2026-12-28; raised by review B1)
+- Status: Accepted (2026-12-30; was Deferred in R2. The owner ordered full parity with upstream pstack, which approves this amendment)
 - Date: 2026-12-28
 
 ## Context
@@ -12,16 +12,18 @@ Facts:
 
 ## Decision
 
-Deferred. Nothing is decided now except the shape any future decision must have:
-1. Scripts are shipped only through an allowlist `rules/scripts-allow.json` keyed by git blob hash of each file at the locked commit. A script whose blob is not on the list is not shipped, and a changed blob stops the sync.
-2. Each allowlist entry records who reviewed it, what it executes, network and filesystem effects, and the runtime it needs.
-3. The installer check for the runtime (Bun, Java) is part of `doctor`, never an install step that downloads software.
-4. Shipping any script needs an amendment to ADR-0003 and a new Accepted ADR replacing this one.
+Accepted. Reviewed scripts ship, only through this route:
+1. Scripts are shipped only through the allowlist `rules/scripts-allow.json`, keyed by the git blob hash of each file at the locked commit. A script whose blob is not on the list is not shipped. A changed blob, or an allowlisted path that upstream removed, stops the sync until a human re-reviews it and updates the list.
+2. Each entry records who reviewed it, what it executes, network and filesystem effects, and the runtime it needs. The first review is a static read and grep by an agent; owner review is still pending and the entries say so.
+3. A port-authored script (`ported` entries) is pinned to the blob of the upstream script it derives from, and stops the sync when that base changes.
+4. The installer copies files and runs nothing. Installed files are read-only and not executable, so skills call them through `bash`, `sh` or `bun`. The runtime check (`tools/runtime-check.mjs`, called by `doctor`) only reports; it never installs.
+5. Allowlisted scripts are exempt from the prose denylist (they are blob-pinned bytes, and `watch-pr` legitimately names Bugbot). Prose files stay under the denylist.
+6. Shipped: `show-me-your-work` (`log.sh`, template), `watch-pr` with `bootstrap.ts`, `package.json`, `bun.lock`, `statechart` runtime scripts (not its 443 test fixtures), and a ported `worktree-audit.sh`. A script that downloads software on first run (`bootstrap.ts`, `statechart`) says so in its skill or README and the agent asks first.
 
 ## Consequences
 
-- Positive: v1 stays free of executables and of new runtimes.
-- Negative: `watch-pr` features (queued stacks, policy lists) are missing in v1.
+- Positive: `watch-pr`, `statechart`, `show-me-your-work` and the worktree audit match upstream.
+- Negative: shipped executables are reviewed text the owner must still read; first runs of `watch-pr` and `statechart` download dependencies.
 
 ## Alternatives
 
@@ -30,4 +32,4 @@ Deferred. Nothing is decided now except the shape any future decision must have:
 
 ## Open items
 
-- Decide after the Round 2 spike whether `cron_add` / `monitor_*` prose is enough for PR monitoring; if it is, this ADR may be closed as Rejected.
+- Owner review of the three allowlist entries. Nothing here was run end to end.

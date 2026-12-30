@@ -356,10 +356,28 @@
       "reason": "3 Cursor-token hits need substitutions"
     },
     {
-      "path": "skills/show-me-your-work/**",
+      "path": "skills/show-me-your-work/SKILL.md",
       "class": "C3",
-      "action": "defer",
-      "reason": "log.sh step rewritten by rule; scripts C5-deferred (MVP-B: not generated; see SYNC_REPORT)"
+      "action": "generate",
+      "reason": "override: transcript audit and log.sh call rewritten; log.sh and template ship by allowlist (ADR-0015)"
+    },
+    {
+      "path": "skills/statechart/SKILL.md",
+      "class": "C3",
+      "action": "generate",
+      "reason": "override: prerequisites and sh launcher call; scripts ship by allowlist (ADR-0015)"
+    },
+    {
+      "path": "skills/statechart/references/**",
+      "class": "C3",
+      "action": "generate",
+      "reason": "render reference, prose only"
+    },
+    {
+      "path": "skills/ketchup-video/**",
+      "class": "C3",
+      "action": "generate",
+      "reason": "override: ffmpeg check first, file_send delivery"
     },
     {
       "path": "agents/**",
