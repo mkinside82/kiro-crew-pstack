@@ -35,21 +35,21 @@ node tools/sync/index.mjs --update <40-hex>    # 新しい上流コミットを�
 6. 出力検査: denylist のトークンは失敗。生成もされず延期予定でもないスキルへの参照も失敗。
 7. `generated/`、(`--update` ではロック)、`SYNC_REPORT.md` の順に書き込み。
 
-現在の固定での結果: 上流 643 ファイルを分類し、生成 39(スキル 38)、ライセンス 1、延期 51(20 項目)、除外 552。
+現在の固定での分類の件数は `SYNC_REPORT.md` にあります。
 
 ## 上流の更新
 
 `--update <sha>` で新しいロックを書き、再生成します。上流ライセンスの blob が変わると、人の確認のため停止します。レポートは追加・変更・削除・改名された上流パスを列挙します。`generated/` の差分は通常の変更と同様にレビューし、上流テキストは「データ」なので、エージェントへの指示が混ざっていないかも確認してください。
 
-## 自動化(作成済み・未実行)
+## 自動化
 
-`.github/workflows/` のワークフローが定期実行を担う設計ですが、**GitHub 上では一度も動かしていません**。
+`.github/workflows/` のワークフローが定期実行を担います。
 
 - `upstream-watch.yml`: ロックと上流の差を毎日読み取り専用で報告。
-- `sync.yml`: 読み取り専用の `sync` ジョブが成果物を作り、書き込み権限を持つ別ジョブ `open-pr` が `sync/pstack-<sha12>` ブランチに適用して PR を作成。自動マージはしません([ADR-0013](../adr/0013-ci-cd-least-privilege.md))。
+- `sync.yml`: 毎週と手動で実行。読み取り専用の `sync` ジョブが成果物を作り、書き込み権限を持つ別ジョブ `open-pr` が `sync/pstack-<sha12>` ブランチに適用して PR を作成。自動マージはしません([ADR-0013](../adr/0013-ci-cd-least-privilege.md))。
 
-既知の不一致: ワークフローは存在しない `tools/sync.mjs` と `tools/generate.mjs` を呼びます。実際のエンジンは `tools/sync/index.mjs` で、更新は位置引数ではなく `--update <sha>` です。`ci.yml` は警告を出してその手順を飛ばしますが、`sync.yml` は失敗する設定です。同期を有効にする前に、ワークフローとツールを一緒に直してください([既知の制限](known-limitations.md)、[リポジトリ設定](../repo-settings.md))。
+CI、upstream-watch、Sync は GitHub 上で成功しています。Sync の PR 作成(`open-pr`)、Node 20、ルールセットと environment の設定は未確認です([既知の制限](known-limitations.md)、[リポジトリ設定](../repo-settings.md))。
 
-## まだ生成されないもの
+## スクリプトと移植スキル
 
-マトリクスの C3/C4 クラスのスキル(`poteto-mode`、`poteto-help`、`figure-it-out`、`automate-me`、`swarm`、`arena`、`interrogate`、`how`、`recall`、`ketchup`、`no-comments`、検証系 4 種、`reflect`、`no-prose`、`show-me-your-work`、`setup-pstack`)と上流の `agents/`。一覧は `SYNC_REPORT.md` にあります。生成済みスキルの一部は、まだ存在しない `how` と `arena` を参照しています。
+上流のスクリプトは、ハッシュで固定した許可リスト(`rules/scripts-allow.json`)にあるものだけを同梱します。許可済みの blob が変わる、許可済みのパスが消える、移植スクリプトの上流側の元が変わる、のいずれかで同期は止まります。`**/scripts/**` の他のファイルは除外のままです。移植専用スキルと override のスキル(`setup-pstack`、`show-me-your-work`、`statechart`、`ketchup-video`)は、`rules/compose.json` と `rules/overrides.json` により `adapter/` から組み立てます。

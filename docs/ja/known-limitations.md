@@ -2,32 +2,36 @@
 
 > 非公式の独立した移植です。Cursor、Kiro、上流の作者とは無関係です。英語版: [docs/known-limitations.md](../known-limitations.md)
 
-各項目は次のいずれかです。**未検証**(コードや設定はあるが実環境で未実行)、**未対応**(意図的に除外)、**制約**(プラットフォームや出力についての事実)。
+各項目は次のいずれかです。**未検証**(コードや設定はあるが実環境で未実行)、**完全には再現できていないもの**、**未対応**(意図的に除外)、**制約**(プラットフォームや出力についての事実)。
 
 ## 未検証
 
-- **実際の Kiro Crew チャットでの委譲。** `poteto-agent` への `spawn_run`、ヘルパー同時 3 の上限、`isolate: "worktree"`、Conductor の起動文が `worker-contract` を指すこと。インストール前の `spawn_run` はエージェント未登録で拒否されただけで、それ以上は分かっていません。
-- **`gh` と `cron_add` / `monitor_start` による PR の監視。**
-- **実際の Kiro Crew(`~/.kiro`)へのインストール。** 一時ディレクトリと偽の `kirocrew` のみ。`kirocrew agent validate` は 2 つのエージェントで通っています。
-- **GitHub Actions。** GitHub 上で `ci.yml`(push と手動)と `upstream-watch.yml`(手動)は成功しました。`sync.yml` の初回手動実行は PR 作成前のアーティファクト収集で失敗し、修正待ちです。未確認: sync の成功実行、 アーティファクト用スクリプトの GNU 固有フラグ、`GITHUB_TOKEN` で作った PR が CI を起動するか(起動しない想定。`sync/*` では手動で CI を実行)、[repo-settings.md](../repo-settings.md) のルールセットと environment の設定。
+- **スラッシュプロンプト。** Crew が `/why` や `/poteto-mode` を展開するか(Conductor のチャット内を含む)。インストーラが照合する組み込みコマンド一覧は Crew 0.17.1 の静的なコピーで、新しい Crew ではさらに多くの名前が予約される可能性があります。
+- **役割別モデル。** セッションが `~/.kiro/steering/pstack/models.md` を読み込むか、ヘルパーがそれに従うか。
+- **ループと PR の監視**(`monitor_start`、`cron_add`)、`spawn_continue`、pstack のプレイブックでの `isolate: "worktree"`。
+- **スクリプト。** 実行したのは `worktree-audit.sh` のみ。`watch-pr`、`statechart`、`show-me-your-work` のログスクリプト、`ffmpeg` のスライドは未実行です。スクリプトのレビューはエージェントによる静的な読み取りで、オーナーのレビューは未了です。
+- **文字起こしの参照**(`list_sessions`、`search_chat_history`、`get_chat_session`): 戻り値の形式は未確認です。
+- **モデル自動選択の抑止。** opt-in の description 接頭辞は、Poteto Mode を読み込まなかった名前なしの 3 件の依頼でしか試していません。
+- **プレイブック。** どのプレイブックも LLM を通した一連の流れを最後まで実行していません。
+- **実際の Kiro Crew チャットでの委譲。** `poteto-agent` への委譲と 2 つの並列 `spawn_run` について、最小限の実機確認は通りました([結果](../reviews/live-verification.md))。`$name` が展開されるのはダッシュボードで入力したメッセージだけで、`spawn_run` の子には展開されないため、依頼文にスキルの絶対パスを入れています([実機確認 2](../reviews/live-verification-2.md)、[実機確認 3](../reviews/live-verification-3.md))。
+- **GitHub Actions。** CI、upstream-watch、Sync は GitHub 上で成功しました。Sync の PR 作成(`open-pr`)と、[repo-settings.md](../repo-settings.md) のルールセットと environment の設定は未確認です。
 - **Node 20。** 使えたのは Node v26 のみ。
-- **opt-in の description 接頭辞。** Crew に `disable-model-invocation` 相当がなく、接頭辞だけでは Crew の自動選択を止められない可能性があります。
 - **プロジェクト配置。** `.kiro/skills/`(検証系スキル)と `.kiro/steering/`(`no-prose`)は Kiro の配置を推測したものです。
-- **更新中にファイルが変わったときの Crew の挙動。**
+
+## 完全には再現できていないもの
+
+上流の項目で Kiro Crew 上では不可能と分かったものはありません。部分的にしか再現できていないのは 9 件です(`disable-model-invocation`、`paths:` 自動起動、レビュー団の Gemini、Cursor のモデルスラッグ、別バックエンドでのモデル固定、Cursor のクラウドエージェント、Cursor Automations と `make-bot-ui`、`statechart`、`ketchup-video`)。各項目の 1 文の理由は [README](../../README.ja.md) にあり、全体の監査は [reviews/parity-gaps.md](../reviews/parity-gaps.md) です。
 
 ## 未対応
 
-- **`show-me-your-work` と `setup-pstack`** は移植していません。`show-me-your-work` を使っていたプレイブックとスキルは、通常のログファイルを使うよう案内します。
-- **役割別のモデル指定。** ヘルパーは既定モデルを使い、別系統のモデルは利用者が指名した場合のみです。
-- **Cursor のクラウドエージェント、Automations、Cursor 組み込みスキル**(deslop、control-ui、control-cli、create-skill)、`/loop`、Custom Modes。除去するか「利用不可」の注記に書き換えました。
-- **上流のスクリプト**(`watch-pr`、`worktree-audit.sh`、`bootstrap.ts`)。代わりに `gh` と `git` を使います。
 - **Windows。**
 - **署名付きリリース。** `release.json` は同じツリーのロックで信頼する方式で、署名はありません。
+- **プロジェクト単位のスラッシュプロンプト。** スラッシュプロンプトはユーザー単位(`~/.kiro/prompts`)のみです。
 
 ## 制約
 
-- **Crew のバージョン。** 確認したのは Crew 0.17.0 のみで、`min_crew_version` もそれに設定しています。
+- **Crew のバージョン。** 確認したのは Crew 0.17.0 と 0.17.1 のみで、`min_crew_version` は 0.17.0 です。
 - **push。** 開発に使った Crew のサンドボックスから GitHub へは push できません。メンテナがローカルの端末から push します。
-- **`typescript-best-practices`** は、Crew に確認済みの同等機能がないため、上流の `paths:` 自動起動キーを落とします。
+- **スキル索引の予算。** pstack のスキル description は Crew のスキル索引(上限 24,750 文字)の約 65% を使います。`doctor` は 60% を超えると警告し、数えるのは pstack の行だけです。
 - **denylist の抜け。** `Task` と `readonly` は、部分一致だと通常の文にも当たるため denylist に入れていません。全プレイブックを人が読んで Cursor 由来の表現を探す作業は未実施です。
 - **Crew のプラットフォーム事実**([スパイク](../research/kiro-crew-spike.md)、Crew 0.17.0): 未知の frontmatter キーは無視される。スキル索引の description は 300 文字で切られる。`session_create` はエージェントに公開されないため `spawn_run` のみ使う。Crew は `skills/auto/` 以外のスキルをアーカイブしない。

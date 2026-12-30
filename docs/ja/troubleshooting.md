@@ -28,10 +28,10 @@
 | `sync:check` が終了コード 3 | `generated/` がロックと規則から作られる内容と違います(編集、欠落、余分なファイル、シンボリックリンク)。`generated/` は手で編集せず、規則かアダプタを直して `npm run sync` してください。 |
 | 終了コード 2、置換規則の一致が少ない | 上流の文言が変わりました。上流の差分を確認し `rules/substitutions.json` を更新してください。 |
 | 終了コード 2、未分類のパス | 上流に規則に当たらないファイルが増えました。確認のうえ `rules/include.json` か `rules/exclude.json` に追加してください。 |
-| 延期クラスで終了コード 2 | 入力が compose/override の処理を要しますが未実装です。[既知の制限](known-limitations.md)を参照。 |
+| 延期クラスで終了コード 2 | 入力が compose/override の処理を要しますが、`rules/compose.json` と `rules/overrides.json` のどの規則も対応していません。レビューのうえ規則を追加してください。 |
 | 終了コード 4 | ネットワークや GitHub API の失敗、または `gh` 未ログイン。`gh auth status` を確認するか、`--source git:<dir>` で `cursor/plugins` のローカルクローンを使ってください。 |
 | `npm run validate` が `STOP validation-failure` | データファイルが `schemas/` のスキーマに違反しています。メッセージに JSON ポインタが出ます。 |
-| スキルが `how` や `arena` を参照 | 現時点では想定どおりです。これらは未生成です。`SYNC_REPORT.md` に宙に浮いた参照が一覧されます。 |
+| インストールされていないスキルをスキルが参照している | `SYNC_REPORT.md` に宙に浮いた参照が一覧されます。インストールが途中で止まっていないか `doctor` で確認してください。 |
 
 ## Node
 

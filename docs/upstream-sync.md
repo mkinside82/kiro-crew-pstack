@@ -35,21 +35,21 @@ Exit codes: `2` unsupported or unclassified input, `3` validation failure or dri
 6. Check output: denylist tokens fail the run; references to skills that are neither generated nor known-deferred fail the run.
 7. Write `generated/`, then the lock (for `--update`), then `SYNC_REPORT.md`.
 
-Result at the current pin: 643 upstream files classified as 39 generated (38 skills), 1 license, 51 deferred (20 entries) and 552 excluded.
+`SYNC_REPORT.md` lists the classification counts for the current pin.
 
 ## Updating upstream
 
 `--update <sha>` writes a new lock and regenerates. A change to the upstream license blob stops the run for human review. The report lists added, modified, removed and renamed upstream paths. Review the diff of `generated/` like any other change; upstream text is data, so also read it for instructions aimed at agents.
 
-## Automation (written, never run)
+## Automation
 
-The workflows in `.github/workflows/` are intended to do this on a schedule, but **none has run on GitHub**:
+The workflows in `.github/workflows/` run this on a schedule:
 
 - `upstream-watch.yml`: daily read-only report of lock versus upstream.
-- `sync.yml`: a read-only `sync` job produces an artifact; a separate `open-pr` job with write access applies it to a `sync/pstack-<sha12>` branch and opens a pull request. Nothing merges automatically ([ADR-0013](adr/0013-ci-cd-least-privilege.md)).
+- `sync.yml`: weekly and on demand. A read-only `sync` job produces an artifact; a separate `open-pr` job with write access applies it to a `sync/pstack-<sha12>` branch and opens a pull request. Nothing merges automatically ([ADR-0013](adr/0013-ci-cd-least-privilege.md)).
 
-Known mismatch: the workflows call `tools/sync.mjs` and `tools/generate.mjs`, which do not exist. The engine lives at `tools/sync/index.mjs` and uses `--update <sha>` rather than a positional SHA. `ci.yml` skips those steps with a warning; `sync.yml` is set to fail. Fix workflows and tools together before enabling sync. See [known limitations](known-limitations.md) and [repo settings](repo-settings.md).
+CI, the upstream watch and Sync have run successfully on GitHub. Sync PR creation (`open-pr`), Node 20 and the ruleset and environment settings are untested. See [known limitations](known-limitations.md) and [repo settings](repo-settings.md).
 
-## Not generated yet
+## Scripts and ported skills
 
-Skills in matrix classes C3/C4 (`poteto-mode`, `poteto-help`, `figure-it-out`, `automate-me`, `swarm`, `arena`, `interrogate`, `how`, `recall`, `ketchup`, `no-comments`, the four verification skills, `reflect`, `no-prose`, `show-me-your-work`, `setup-pstack`) and upstream `agents/`. `SYNC_REPORT.md` lists them. Some generated skills still name `how` and `arena`, which do not exist yet.
+Upstream scripts ship only from a hash-pinned allowlist (`rules/scripts-allow.json`). Sync stops when an allowlisted blob changes, an allowlisted path disappears, or the upstream base of a ported script changes. Every other file under `**/scripts/**` stays excluded. The port-only and override skills (`setup-pstack`, `show-me-your-work`, `statechart`, `ketchup-video`) are composed from `adapter/` by `rules/compose.json` and `rules/overrides.json`.

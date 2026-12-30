@@ -28,10 +28,10 @@ Errors from the tools print one line: `STOP <name>: <reason> [<where>]` on stder
 | `sync:check` exits 3 | `generated/` differs from what the lock and rules produce (edited, missing or extra file, or a symlink). Never edit `generated/` by hand; change the rules or the adapter, then run `npm run sync`. |
 | Exit 2, a substitution rule matched too few times | Upstream wording changed. Review the upstream diff and update `rules/substitutions.json`. |
 | Exit 2, unclassified path | Upstream added a file with no matching rule. Add it to `rules/include.json` or `rules/exclude.json` after review. |
-| Exit 2 for a deferred class | The input needs compose or override handling, which is not implemented. See [known limitations](known-limitations.md). |
+| Exit 2 for a deferred class | The input needs compose or override handling that no rule in `rules/compose.json` or `rules/overrides.json` covers. Add the rule after review. |
 | Exit 4 | Network or GitHub API failure, or `gh` not signed in. Check `gh auth status`, or use `--source git:<dir>` with a local clone of `cursor/plugins`. |
 | `npm run validate` prints `STOP validation-failure` | A data file breaks its schema in `schemas/`. The message names the JSON pointer. |
-| A skill mentions `how` or `arena` | Expected for now. Those skills are not generated yet. `SYNC_REPORT.md` lists dangling references. |
+| A skill mentions a skill that is not installed | `SYNC_REPORT.md` lists dangling references. Check that the install was not partial: run `doctor`. |
 
 ## Node
 
