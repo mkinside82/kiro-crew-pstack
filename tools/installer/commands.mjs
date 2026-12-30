@@ -1,10 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { resolveInside } from "../lib/safe-path.mjs";
 import {
   INSTALLER_VERSION, checkNode, crewAgentNames, crewSkillKeys, crewValidateAgent, crewVersion, loadManifest, loadRelease, requireCrewVersion,
 } from "./context.mjs";
+import { addGeneratedFiles, commandSkills, RESERVED_SLASH } from "./generated-files.mjs";
 import { execute, listRuns, pendingRun, readRun, undoRun, withLock } from "./engine.mjs";
 import { EXIT, readDisk, sha256, stableJson, stop } from "./util.mjs";
 
@@ -79,7 +81,7 @@ function manifestOps(ctx, manifest, release) {
 }
 
 const order = (ops) => {
-  const rank = { skills: 0, agents: 1, state: 2 };
+  const rank = { skills: 0, prompts: 1, agents: 2, state: 3 };
   // stable sort: skills set, agents set, state files; manifest.json is always the very last op
   return ops.map((o, i) => [o, i]).sort((a, b) => (rank[a[0].root] - rank[b[0].root]) || (a[0].rel === "manifest.json") - (b[0].rel === "manifest.json") || a[1] - b[1]).map((x) => x[0]);
 };
@@ -92,7 +94,7 @@ function describe(ops, log) {
 
 function plan(ctx, { release, files }, manifest) {
   const cur = manifest?.files ?? {};
-  const ops = []; const newFiles = {}; const report = { new: [], updated: [], restored: [], unchanged: [], adopted: [], removed: [], conflicts: [], pendingNew: [], modifiedLeft: [], archived: [] };
+  const ops = []; const newFiles = {}; const report = { new: [], updated: [], restored: [], unchanged: [], adopted: [], keptLocal: [], removed: [], conflicts: [], pendingNew: [], modifiedLeft: [], archived: [] };
   const desiredKeys = new Set();
   for (const f of files.values()) {
     desiredKeys.add(f.rel);
@@ -115,7 +117,12 @@ function plan(ctx, { release, files }, manifest) {
       if (rec.sha256 === f.sha256) { report.unchanged.push(id); newFiles[f.rel] = entry; }
       else { write(); report.updated.push(id); newFiles[f.rel] = entry; }
     } else if (d.sha === f.sha256) { report.adopted.push(id); newFiles[f.rel] = entry; }
-    else {
+    else if (rec.sha256 === f.sha256) {
+      // Same content as the last install, but another tool changed the file (for example hooks added to an agent): keep it, do not stage a copy.
+      report.keptLocal.push(`${id} (locally modified by another tool, kept)`); newFiles[f.rel] = { ...rec, kept_local: true };
+      const stale = readDisk(resolveInside(ctx.roots[f.root], f.rel + NEW_SUFFIX));
+      if (stale.kind === "file" && stale.sha === f.sha256) ops.push({ root: f.root, rel: f.rel + NEW_SUFFIX, action: "delete" });
+    } else {
       ops.push({ root: f.root, rel: f.rel + NEW_SUFFIX, action: "write", data: f.data, mode: 0o444 });
       report.pendingNew.push(id); newFiles[f.rel] = rec;
     }
@@ -167,9 +174,13 @@ function nameConflicts(ctx, { files }, manifest) {
 function applyRelease(ctx, cmd, opts, log) {
   const rel = loadRelease(ctx);
   requireCrewVersion(ctx, rel.release.min_crew_version);
+  const notes = addGeneratedFiles(ctx, rel);
   for (const f of rel.files.values()) {
     if (f.root !== "agents") continue;
-    const v = crewValidateAgent(ctx, path.join(ctx.source, "agents", f.rel));
+    const tmp = mkdtempSync(path.join(os.tmpdir(), "pstack-agent-"));
+    writeFileSync(path.join(tmp, f.rel), f.data);
+    let v;
+    try { v = crewValidateAgent(ctx, path.join(tmp, f.rel)); } finally { rmSync(tmp, { recursive: true, force: true }); }
     if (v.status === "fail") stop(3, "agent-invalid", `kirocrew agent validate: ${v.text}`, `agents/${f.rel}`);
   }
   const manifest = loadManifest(ctx);
@@ -181,6 +192,10 @@ function applyRelease(ctx, cmd, opts, log) {
     stop(2, "pinned", `pinned to ${manifest.pinned}; source is ${rel.release.release} (use 'pin --unpin' to move)`, ctx.manifestPath);
   const { ops, next, report } = plan(ctx, rel, manifest);
   report.conflicts.push(...nameConflicts(ctx, rel, manifest));
+  for (const n of ctx.scope === "user" ? commandSkills(rel.release, rel.files).map((s) => s.name) : []) {
+    if (RESERVED_SLASH.has(n)) report.conflicts.push(`slash command '/${n}' is a built-in Crew command, so the skill '${n}' cannot get it`);
+  }
+  for (const n of notes) log(`note: ${n}`);
   if (report.conflicts.length) {
     printReport({ conflicts: report.conflicts }, log);
     stop(2, "foreign-file", `${report.conflicts.length} conflict(s) with files or names that are not managed by pstack; nothing was written`, report.conflicts[0]);
@@ -223,6 +238,30 @@ function uninstall(ctx, opts, log) {
   const runId = withLock(ctx, () => execute(ctx, "uninstall", order(all)));
   log(`done (backup ${runId}; 'rollback' restores it)`);
   return ins.modified.length || ins.archived.length ? EXIT.unresolved : EXIT.ok;
+}
+
+/** Accept the file's current content as the installed version (another tool changed it). Never overwrites or deletes the file. */
+function adopt(ctx, opts, log) {
+  const target = opts.args[0];
+  if (!target) stop(2, "usage", "adopt <path of a managed file>");
+  const manifest = loadManifest(ctx);
+  if (!manifest) stop(2, "not-installed", "nothing installed", ctx.manifestPath);
+  const abs = path.resolve(target);
+  const hit = Object.entries(manifest.files).find(([rel, m]) => resolveInside(ctx.roots[m.root], rel) === abs);
+  if (!hit) stop(2, "not-managed", "that path is not a file recorded in the manifest", abs);
+  const [rel, meta] = hit;
+  const d = readDisk(abs);
+  if (d.kind !== "file") stop(2, "unsafe-path", `the file is ${d.kind === "none" ? "missing" : `a ${d.kind}`}`, abs);
+  const { kept_local, ...rest } = meta;
+  const next = { ...manifest, files: { ...manifest.files, [rel]: { ...rest, sha256: d.sha } } };
+  const ops = [];
+  const pn = readDisk(`${abs}${NEW_SUFFIX}`);
+  if (pn.kind === "file") ops.push({ root: meta.root, rel: rel + NEW_SUFFIX, action: "delete" });
+  log(`${opts.dryRun ? "[dry-run] " : ""}adopt ${meta.root}/${rel}: manifest now records the current content${ops.length ? `; removing ${rel}${NEW_SUFFIX}` : ""}`);
+  const all = order([...ops, ...manifestOps(ctx, next, null)]);
+  if (opts.dryRun) { describe(all, log); return EXIT.ok; }
+  withLock(ctx, () => execute(ctx, "adopt", all));
+  return EXIT.ok;
 }
 
 function pin(ctx, opts, log) {
@@ -315,7 +354,11 @@ function doctor(ctx, opts, log) {
   const ins = inspect(ctx, manifest);
   if (!manifest && !pend && ins.extra.length) warnings.push(`pstack files exist but no manifest: ${ins.extra.join(", ")}`);
   if (manifest) {
-    for (const x of ins.modified) problems.push(`modified: ${x}`);
+    for (const x of ins.modified) {
+      const rel = x.slice(x.indexOf("/") + 1).replace(/ \(.*\)$/, "");
+      if (manifest.files[rel]?.kept_local) warnings.push(`modified by another tool (kept; 'adopt' accepts it): ${x}`);
+      else problems.push(`modified: ${x}`);
+    }
     for (const x of ins.missing) problems.push(`missing: ${x}`);
     for (const x of ins.extra) warnings.push(`extra: ${x}`);
     for (const x of ins.archived) warnings.push(`archived/moved by Crew: ${x}`);
@@ -344,13 +387,22 @@ function doctor(ctx, opts, log) {
   const descs = [];
   for (const [rel, meta] of Object.entries(manifest?.files ?? {})) {
     if (meta.root !== "skills" || !rel.endsWith("/SKILL.md") || rel.split("/").length > 3) continue;
-    try { descs.push([rel.split("/").at(-2), new Set(frontmatterDescription(readFileSync(path.join(ctx.roots.skills, rel), "utf8")).toLowerCase().split(/\W+/).filter(Boolean))]); } catch {}
+    try { { const t = frontmatterDescription(readFileSync(path.join(ctx.roots.skills, rel), "utf8")); descs.push([rel.split("/").at(-2), new Set(t.toLowerCase().split(/\W+/).filter(Boolean)), t.replace(/\s+/g, " ").length]); } } catch {}
   }
   for (let i = 0; i < descs.length; i++) for (let j = i + 1; j < descs.length; j++) {
     const [a, b] = [descs[i][1], descs[j][1]];
     if (!a.size || !b.size) continue;
     const inter = [...a].filter((t) => b.has(t)).length;
     if (inter / (a.size + b.size - inter) > 0.8) warnings.push(`near-duplicate descriptions: ${descs[i][0]} and ${descs[j][0]}`);
+  }
+  // The startup skill index is capped (default 24,750 chars, `_SKILLS_CAP`); each row is `- <key>: <description cut at 300 chars>`.
+  // shortcut: counts only the pstack rows, not Crew's own or other skills, and ignores a raised skills.index_budget_chars.
+  const INDEX_CAP = 24750;
+  let rows = 0;
+  for (const d of descs) rows += `- pstack/${d[0]}: `.length + Math.min(300, d[2]) + 1;
+  if (descs.length) {
+    notes.push(`pstack skill index rows: about ${rows} of ${INDEX_CAP} chars (${descs.length} skills)`);
+    if (rows > INDEX_CAP * 0.6) warnings.push(`pstack skills use ${Math.round((rows / INDEX_CAP) * 100)}% of the ${INDEX_CAP}-char skill index; Crew's own skills may be pushed out (raise skills.index_budget_chars)`);
   }
   // `$<name>` loads nothing when two skills end in the same name (Crew leaves an ambiguous leaf unresolved).
   if (manifest) {
@@ -378,6 +430,6 @@ function doctor(ctx, opts, log) {
 export const COMMANDS = {
   install: (c, o, l) => applyRelease(c, "install", o, l),
   update: (c, o, l) => applyRelease(c, "update", o, l),
-  status, doctor, uninstall, pin, rollback, prune,
+  status, doctor, uninstall, adopt, pin, rollback, prune,
 };
 export { checkNode };

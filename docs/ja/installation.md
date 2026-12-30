@@ -24,6 +24,7 @@ npm パッケージやリリース配布はまだありません。このリポ�
 | `status [--json]` | リリース、固定、上流コミット、ファイル数、マニフェストの場所 |
 | `doctor [--json]` | 健全性検査(Node、マニフェスト、ファイル状態、残骸、Crew バージョン、導入済みエージェントへの `kirocrew agent validate`)。問題があれば終了コード 3 |
 | `uninstall` | マニフェストとハッシュが一致するファイルだけ削除。変更済みは残す。事前にバックアップ |
+| `adopt <path>` | 管理下のファイルの今の内容をインストール済みの版として受け入れる(他のツールが変更した場合用)。manifest を更新し `<path>.pstack-new` を消す。ファイル自体は変更しない。 |
 | `pin <version>` / `pin --unpin` | `update` が別リリースへ進むのを止める/解除 |
 | `rollback [--to <run-id>]` | 直近の実行(または `<run-id>` まで)を取り消す |
 | `prune [--keep N]` | 古いバックアップを削除(既定は直近 3 件を残す) |
@@ -52,7 +53,9 @@ node tools/install.mjs uninstall --prefix /tmp/kcp-try
 ## ファイルの置き場所
 
 - スキル: `<crew-home>/skills/pstack/<name>/`(上流と同じ名前。Crew では `pstack/<name>` として列挙され、`$poteto-mode` で読み込めます)。Crew ホームは `--crew-home`、なければ `KIROCREW_HOME`、なければ `~/.kiro/crew`。
-- エージェント(`poteto-agent`、`comment-sicko`): `~/.kiro/agents/<name>.json`(上流と同じ名前)
+- エージェント(`poteto-agent`、`comment-sicko`、`poteto`): `~/.kiro/agents/<name>.json`。`poteto` は常時モードで、`/agent poteto` にするとそのチャットは最後まで poteto-mode スキルに従います。プロンプトにスキルの絶対パスを入れるため、インストール時に生成します。
+- スラッシュ起動: スキルごとに保存プロンプト `~/.kiro/prompts/<name>.md`(`slash_command: true`)を1つ置きます。`/poteto-mode`、`/why` などがダッシュボード、Telegram、cron、サブエージェントで使えます(Slack と Discord は不可)。各プロンプトは `<pstack root>/<name>/SKILL.md` を読ませ、コマンドの後ろの文字列が `{arg}` に入ります。ユーザースコープのみ(Crew は `~/.kiro/prompts` だけを読むため)。スキル名が Crew の組み込みコマンドと同じ、または同名のプロンプトかエージェントが既にある場合は、何も書かずに止めて一覧を出します。
+- 他のツール(Orca が agent に `hooks` を足すなど)が管理下のファイルを変えた場合、新しい版が前回インストールと同じ内容なら `update` はそのファイルを残し(「locally modified by another tool, kept」)、`.pstack-new` も作らず、`doctor` は FAIL でなく warn にします。`adopt <path>` で今の内容を正式に受け入れられます。
 - ライセンス: `skills/licenses/`(`SKILL.md` のない普通のディレクトリ)
 - 状態: `${XDG_DATA_HOME:-~/.local/share}/kiro-crew-pstack/`(`manifest.json`、`release.json`、`backups/`、`staging/`、`user-overrides/README.md`)
 - `--project <dir>` を付けると `<dir>/.kiro/skills` と `<dir>/.kiro/agents` に入ります。

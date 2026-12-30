@@ -5,11 +5,12 @@ import { EXIT, Stop } from "./util.mjs";
 const VALUE = { "--release": "release", "--source": "source", "--prefix": "prefix", "--crew-home": "crewHome", "--state-dir": "stateDir", "--project": "project", "--crew-bin": "crewBin", "--to": "to", "--keep": "keep" };
 const FLAG = { "--dry-run": "dryRun", "--json": "json", "--unpin": "unpin", "--allow-unverified-source": "allowUnverifiedSource" };
 
-export const USAGE = `usage: node tools/install.mjs <install|update|status|doctor|uninstall|pin|rollback|prune> [options]
+export const USAGE = `usage: node tools/install.mjs <install|update|status|doctor|uninstall|adopt|pin|rollback|prune> [options]
   --source <dir>     unpacked release (default: generated/)   --release <v>   expected release
   --prefix <dir>     use <dir> as HOME, Crew home and state home (tests)
   --crew-home <dir>  --state-dir <dir>  --project <dir>  --crew-bin <path>
   --allow-unverified-source  skip the release.json vs upstream/lock.json check (no lock beside --source)
+  adopt <managed file>  accept the file's current content as installed (drops its .pstack-new)
   --dry-run  --json  pin <version> | pin --unpin  rollback [--to <run-id>]  prune [--keep N]`;
 
 export function parseArgs(argv) {

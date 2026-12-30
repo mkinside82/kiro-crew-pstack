@@ -22,11 +22,11 @@ export function makeContext(opts, env = process.env) {
   const dataHome = opts.prefix ? path.join(home, ".local/share") : env.XDG_DATA_HOME || path.join(home, ".local/share");
   let stateDir = path.resolve(opts.stateDir ?? path.join(dataHome, "kiro-crew-pstack"));
   let scope = "user";
-  let roots = { skills: path.join(crewHome, "skills"), agents: path.join(home, ".kiro/agents") };
+  let roots = { skills: path.join(crewHome, "skills"), agents: path.join(home, ".kiro/agents"), prompts: path.join(home, ".kiro/prompts") };
   if (opts.project) {
     scope = "project";
     const proj = path.resolve(opts.project);
-    roots = { skills: path.join(proj, ".kiro/skills"), agents: path.join(proj, ".kiro/agents") };
+    roots = { skills: path.join(proj, ".kiro/skills"), agents: path.join(proj, ".kiro/agents"), prompts: path.join(proj, ".kiro/prompts") };
     if (!opts.stateDir) stateDir = path.join(stateDir, "projects", createHash("sha256").update(proj).digest("hex").slice(0, 12));
     // A project is usually an untrusted clone that can ship a `.kiro` symlink.
     refuseSymlinks([proj, path.join(proj, ".kiro"), roots.skills, roots.agents]);
@@ -108,6 +108,7 @@ export function rootRelProblem(root, rel, { legacy = false } = {}) {
   const why = unsafePathReason(rel);
   if (why) return `unsafe path: ${why}`;
   const segs = rel.split("/");
+  if (root === "prompts") return segs.length === 1 && /^[a-z][a-z0-9-]*\.md$/.test(rel) ? null : "prompt must be <name>.md";
   if (root !== "skills" && root !== "agents") return `unknown root ${root}`;
   if (legacy && segs[0].startsWith("pstack-")) {
     if (root === "skills" && segs.length < 2) return "skill file must be inside a pstack-* directory";
@@ -222,7 +223,7 @@ const AGENT_KEYS = new Set(["name", "description", "prompt", "tools", "allowedTo
 const READ_TOOLS = new Set(["read", "fs_read", "grep", "glob", "code", "web_search", "web_fetch"]);
 const ASK_TOOLS = new Set(["write", "fs_write", "shell", "execute_bash", "subagent", "delegate"]);
 
-function checkAgent(rel, data) {
+export function checkAgent(rel, data) {
   let a;
   try { a = JSON.parse(data.toString("utf8")); } catch (e) { stop(3, "validation-failure", `agent is not JSON: ${e.message}`, rel); }
   if (!a || typeof a !== "object" || Array.isArray(a)) stop(3, "validation-failure", "agent must be a JSON object", rel);
@@ -252,7 +253,7 @@ export function loadManifest(ctx) {
   try { m = JSON.parse(text); } catch (e) { stop(3, "validation-failure", `manifest is not JSON: ${e.message}`, ctx.manifestPath); }
   const errs = validateManifest(m);
   if (errs.length) stop(3, "validation-failure", errs[0], ctx.manifestPath);
-  for (const root of ["skills", "agents"]) {
+  for (const root of ["skills", "agents", "prompts"]) {
     const keys = Object.keys(m.files).filter((k) => m.files[k].root === root);
     const setErrs = checkPathSet(keys);
     if (setErrs.length) stop(2, "unsafe-path", setErrs[0], ctx.manifestPath);

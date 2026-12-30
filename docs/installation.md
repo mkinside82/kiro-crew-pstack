@@ -22,8 +22,9 @@ All commands run as `node tools/install.mjs <command> [options]`.
 | `install` | Installs the release in `--source` (default `generated/`). Refuses if already installed. |
 | `update` | Moves to the release in `--source`. Refuses if not installed, or if pinned to a different release. |
 | `status [--json]` | Release, pin, upstream commit, file counts, manifest path. |
-| `doctor [--json]` | Health checks: Node version, manifest, per-file state, leftovers, Crew version, `kirocrew agent validate` on installed agents. Exit 3 on problems. |
+| `doctor [--json]` | Health checks: Node version, manifest, per-file state, leftovers, Crew version, `kirocrew agent validate` on installed agents, share of the 24,750-char skill index the pstack rows use (warns above 60%). Exit 3 on problems. |
 | `uninstall` | Deletes only files whose hash matches the manifest. Modified files stay. A backup is taken first. |
+| `adopt <path>` | Accepts the current content of a managed file as the installed version (for a file another tool changed, such as hooks added to an agent). Updates the manifest and deletes `<path>.pstack-new`. The file itself is never changed. |
 | `pin <version>` / `pin --unpin` | Stops `update` from moving to another release. |
 | `rollback [--to <run-id>]` | Undoes the newest run, or every run down to `<run-id>`. |
 | `prune [--keep N]` | Deletes old backups (default: keep 3). |
@@ -52,7 +53,9 @@ node tools/install.mjs uninstall --prefix /tmp/kcp-try
 ## Where files go
 
 - Skills: `<crew-home>/skills/pstack/<name>/` (upstream names; Crew lists them as `pstack/<name>`, so `$poteto-mode` loads one, and `$pstack/poteto-mode` works when another skill shares the name). Crew home is `--crew-home`, else `KIROCREW_HOME`, else `~/.kiro/crew`.
-- Agents (`poteto-agent`, `comment-sicko`): `~/.kiro/agents/<name>.json` (upstream names).
+- Agents (`poteto-agent`, `comment-sicko`, and `poteto`): `~/.kiro/agents/<name>.json`. `poteto` is the persistent mode: `/agent poteto` makes a chat follow the poteto-mode skill throughout. It is generated at install time because its prompt holds the absolute skill path.
+- Slash commands: one saved prompt per skill, `~/.kiro/prompts/<name>.md` with `slash_command: true`, so `/poteto-mode`, `/why` and so on work in the dashboard, Telegram, cron and subagents (not Slack or Discord). Each reads `<pstack root>/<name>/SKILL.md`; text after the command replaces `{arg}`. User scope only: Crew reads slash prompts from `~/.kiro/prompts`. If a skill name is a built-in Crew command, or a prompt or agent with that name already exists, the install stops and lists the conflicts.
+- If another tool changes a managed file (Orca adds `hooks` to agents), `update` keeps it when our new content equals the last install ("locally modified by another tool, kept"), writes no `.pstack-new`, and `doctor` warns instead of failing. `adopt <path>` makes that permanent.
 - Licenses: `skills/pstack/licenses/` (a plain directory without `SKILL.md`).
 - State: `${XDG_DATA_HOME:-~/.local/share}/kiro-crew-pstack/` holding `manifest.json`, `release.json`, `backups/`, `staging/` and `user-overrides/README.md`.
 - `--project <dir>` installs into `<dir>/.kiro/skills` and `<dir>/.kiro/agents` instead.

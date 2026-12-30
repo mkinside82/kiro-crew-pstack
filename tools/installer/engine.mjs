@@ -126,7 +126,7 @@ export function readRun(ctx, runId) {
   const hashOk = (h) => h === null || (typeof h === "string" && /^[0-9a-f]{64}$/.test(h));
   if (run.run_id !== runId || !Array.isArray(run.entries)) stop(3, "validation-failure", "bad run.json", runDir);
   for (const e of run.entries) {
-    if (!["skills", "agents", "state"].includes(e.root) || !hashOk(e.before) || !hashOk(e.after)) stop(3, "validation-failure", "bad run.json entry", runDir);
+    if (!["skills", "agents", "prompts", "state"].includes(e.root) || !hashOk(e.before) || !hashOk(e.after)) stop(3, "validation-failure", "bad run.json entry", runDir);
     // same name rules as install; state files are fixed names
     const bad = e.root === "state" ? (["manifest.json", "release.json"].includes(e.rel) ? null : "unknown state file")
       : rootRelProblem(e.root, e.rel.replace(/\.pstack-new$/, ""), { legacy: true });

@@ -56,8 +56,12 @@
             "type": "string",
             "enum": [
               "skills",
-              "agents"
+              "agents",
+              "prompts"
             ]
+          },
+          "kept_local": {
+            "type": "boolean"
           },
           "sha256": {
             "type": "string",

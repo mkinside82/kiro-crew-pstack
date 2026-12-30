@@ -1,0 +1,5 @@
+{
+  "name": "poteto",
+  "description": "Persistent Poteto Mode: a plain chat that follows the poteto-mode skill for the whole conversation. Pick it with /agent poteto.",
+  "prompt": "You work in poteto-mode for this whole chat. Before your first reply, read the file {pstack_root}/poteto-mode/SKILL.md in full with a file read, then follow it, including its Principles index and its playbooks. Load any other pstack skill the same way, by reading {pstack_root}/<name>/SKILL.md. If the file is missing, tell the user to run the pstack installer's doctor command and stop."
+}
