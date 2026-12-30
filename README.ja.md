@@ -28,6 +28,8 @@ node tools/install.mjs status              # 導入状況の確認
 
 使うときは Kiro Crew のチャットで明示的に読み込みます。例: `$poteto-mode このバグを直して`(普通の文で名前を書くだけでは、1回の確認で読み込まれませんでした)。Poteto Mode は名前を指定したときだけ起動する想定です(`disable-model-invocation` 相当がないため、生成した description に opt-in の接頭辞を付けていますが、効果は未検証です)。ルートは Conductor のままで、Poteto Mode は `spawn_run` で `poteto-agent` に委譲します。
 
+以前の版を入れている場合は、`git pull` のあと `node tools/install.mjs update` と `node tools/install.mjs doctor` を実行してください。`update` はインストーラが記録したファイル(旧 `pstack-*` 名を含む)だけを入れ替え、あなたのスキルや agent と名前がぶつかる場合は何も書かずに止まります。
+
 先に一時フォルダで一連の流れを試す方法は[インストール](docs/ja/installation.md)を参照してください。
 
 ## 更新と上流への追従
@@ -47,6 +49,8 @@ node tools/install.mjs status              # 導入状況の確認
 - opt-in 接頭辞(Crew に `disable-model-invocation` 相当がない)と、`.kiro/skills` のプロジェクト配置。
 
 未対応: `show-me-your-work` と `setup-pstack` は移植していません(プレイブックは代わりに通常のログファイルを案内します)。モデルの役割別指定、Cursor のクラウドエージェント、Automations、Cursor 組み込みスキルは除去しました。Windows も対象外です。
+
+上流との差分: [docs/reviews/parity-gaps.md](docs/reviews/parity-gaps.md)(英語)に、まだ再現できていない部分や振る舞いが違う部分を、再現に使える Kiro Crew の機能と判定つきで一覧にしています。`partial` の項目は Kiro Crew 側の制約によるものです(例: モデルにスキルを選ばせない設定がない、モデル一覧に Gemini がない、Cursor のクラウドエージェントがない)。
 
 詳細: [docs/ja/known-limitations.md](docs/ja/known-limitations.md)
 

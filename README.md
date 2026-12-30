@@ -31,6 +31,8 @@ Use it by loading it explicitly in a Kiro Crew chat, for example: `$poteto-mode 
 
 Try the whole lifecycle in a temporary folder first: see [installation](docs/installation.md).
 
+Already installed an earlier version? Run `git pull`, then `node tools/install.mjs update` and `node tools/install.mjs doctor`. `update` replaces only files the installer recorded, including the old `pstack-*` names, and stops without writing if a name collides with one of your own skills or agents.
+
 ## Updates and upstream tracking
 
 - `upstream/lock.json` pins one upstream commit of `cursor/plugins` (full SHA plus per-file blob hashes).
@@ -48,6 +50,8 @@ Not verified:
 - The opt-in description prefix (Crew has no `disable-model-invocation` equivalent), and the `.kiro/skills` project layout.
 
 Not supported: `show-me-your-work` and `setup-pstack` are not ported (playbooks point to a plain log file instead); per-role models, Cursor cloud agents, Automations and Cursor built-in skills are removed because Kiro Crew has no equivalent; Windows. Per-item reasons are in [compatibility matrix](docs/compatibility-matrix.md) and `rules/exclude.json`.
+
+Parity with upstream: [docs/reviews/parity-gaps.md](docs/reviews/parity-gaps.md) lists every upstream part that is not yet reproduced or behaves differently, with the Kiro Crew feature that can reproduce it and a verdict. Parts marked `partial` there are limited by Kiro Crew itself (for example, no per-skill switch that hides a skill from the model, no Gemini in the model list, no Cursor cloud agents).
 
 Details: [docs/known-limitations.md](docs/known-limitations.md).
 
