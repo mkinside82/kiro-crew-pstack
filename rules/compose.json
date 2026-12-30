@@ -35,6 +35,13 @@
       "rationale": "How to run the shipped watch-pr and worktree-audit scripts (ADR-0015)",
       "owner_file": "adapter/port-only/poteto-scripts-readme.md",
       "output": "skills/poteto-mode/scripts/README.md"
+    },
+    {
+      "id": "setup-pstack",
+      "op": "port-only",
+      "rationale": "Per-role model setup for Kiro Crew: kirocrew models, ask_question, steering file",
+      "owner_file": "adapter/port-only/setup-pstack.md",
+      "output": "skills/setup-pstack/SKILL.md"
     }
   ]
 }

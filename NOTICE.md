@@ -20,6 +20,7 @@ Port-authored files (adapter-owned text, not from upstream):
 | `adapter/overrides/show-me-your-work/SKILL.md` | override | `skills/show-me-your-work/SKILL.md` |
 | `adapter/overrides/statechart/SKILL.md` | override | `skills/statechart/SKILL.md` |
 | `adapter/port-only/poteto-scripts-readme.md` | port-only | `skills/poteto-mode/scripts/README.md` |
+| `adapter/port-only/setup-pstack.md` | port-only | `skills/setup-pstack/SKILL.md` |
 | `adapter/port-only/user-rules.md` | port-only | `skills/user-rules/SKILL.md` |
 | `adapter/port-only/worker-contract.md` | port-only | `skills/worker-contract/SKILL.md` |
 

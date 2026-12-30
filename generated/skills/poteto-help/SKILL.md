@@ -31,7 +31,7 @@ Check the state that changes the answer, and mention it only when it does:
 
 ## Get set up
 
-pstack installs its skills under `~/.kiro/crew/skills/pstack/` and the agents `poteto-agent` and `comment-sicko`. Nothing runs until the user names a skill, for example `$poteto-mode` with a goal and a check that can pass or fail. Kiro Crew has no per-role model setup, so helpers use the default model unless the user or the work item names one. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
+pstack installs its skills under `~/.kiro/crew/skills/pstack/` and the agents `poteto-agent` and `comment-sicko`. Nothing runs until the user names a skill, for example `$poteto-mode` with a goal and a check that can pass or fail. Run the `setup-pstack` skill once to choose a model per role; it writes `~/.kiro/steering/pstack/models.md`. Without it, helpers use the default model unless the user or the work item names one. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
 
 ## Start a task with `$poteto-mode`
 

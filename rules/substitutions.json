@@ -15,7 +15,7 @@
       "files": "^skills/poteto-mode/SKILL\\.md$",
       "pattern": "\\*\\*Use `subagent_type: \"poteto-agent\"`[\\s\\S]*?(?=\\*\\*Fresh subagents by default)",
       "regex": true,
-      "replacement": "**Delegate with `spawn_run`.** For any subagent you start directly inside a playbook step, call `spawn_run` with `agent: \"poteto-agent\"` and put the absolute path of this file in the task. The chat that runs the playbook is the lead. Routed workflow skills (**interrogate**, **swarm**) set their own agent. Respect it.\n\n**Defaults for every `spawn_run` call.** Pass file pointers, not inlined context. Set `max_turns`. Leave `model` unset unless the user or the work item names one, and never pass a slug you have not seen listed. Use `reasoning_effort` to match the job: higher for the hardest or subtlest work, lower for judgment and routine edits. The `spawn_run` parameters verified by schema text are `agent`, `tasks`, `cwd`, `isolate` (`\"worktree\"`), `silent`, `max_turns`, `model`, `reasoning_effort`, `backend` and `keep`. There is no read-only parameter: a helper that must not write is told so in its brief. Upstream pstack picks a model per role from a rule file. That file does not exist in Kiro Crew, so every role uses the default model.\n\nAt most 3 helpers run at the same time, helpers do not start helpers, and the work item or the user may lower the cap to 0 (see **worker-contract**). Verification always runs in a helper that did not write the code. A second opinion from another model family is available only when the user names a `backend` or `model` for it.\n\n",
+      "replacement": "**Delegate with `spawn_run`.** For any subagent you start directly inside a playbook step, call `spawn_run` with `agent: \"poteto-agent\"` and put the absolute path of this file in the task. The chat that runs the playbook is the lead. Routed workflow skills (**interrogate**, **swarm**) set their own agent. Respect it.\n\n**Defaults for every `spawn_run` call.** Pass file pointers, not inlined context. Set `max_turns`. Pick `model` per role: the user or the work item first, else the role's line in `~/.kiro/steering/pstack/models.md` when that file exists (written by the **setup-pstack** skill; `inherit` or `auto` means leave `model` unset), else leave `model` unset. Never pass a slug that `kirocrew models` does not list; a `model` pin applies only on the default backend. Use `reasoning_effort` to match the job: higher for the hardest or subtlest work, lower for judgment and routine edits. The `spawn_run` parameters verified by schema text are `agent`, `tasks`, `cwd`, `isolate` (`\"worktree\"`), `silent`, `max_turns`, `model`, `reasoning_effort`, `backend` and `keep`. There is no read-only parameter: a helper that must not write is told so in its brief. Upstream pstack picks a model per role from a rule file. The Crew equivalent is the steering file above. The roles are `feature, refactoring`, `bug-fix`, `perf-issue`, `hillclimb`, `judgment and prose`, `arena runners`, `arena cross-judge pool`, `swarm workers` and `interrogate reviewers`. Without the file every role uses the default model.\n\nAt most 3 helpers run at the same time, helpers do not start helpers, and the work item or the user may lower the cap to 0 (see **worker-contract**). Verification always runs in a helper that did not write the code. A second opinion comes from another model family when the steering file lists one for the role, or when the user names a `backend` or `model` for it.\n\n",
       "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
       "status": "active"
     },
@@ -393,7 +393,7 @@
       "files": "^skills/interrogate/SKILL\\.md$",
       "pattern": "Read the `interrogate reviewers` line in place of `arena runners`\\. Copy the scope's uncommitted changes into each worktree\\. Spawn each adversary as `generalPurpose`\\.",
       "regex": true,
-      "replacement": "Use the reviewer models the user named, else 3 reviewers on the default model (a single-model panel is weaker, say so). Commit the scope's uncommitted changes to a throwaway branch first, because `isolate: \"worktree\"` starts at HEAD without them. Spawn each adversary with `spawn_run`.",
+      "replacement": "Use the reviewer models the user named, else the `interrogate reviewers` line of `~/.kiro/steering/pstack/models.md` (one reviewer per entry), else 3 reviewers on the default model (a single-model panel is weaker, say so). Commit the scope's uncommitted changes to a throwaway branch first, because `isolate: \"worktree\"` starts at HEAD without them. Spawn each adversary with `spawn_run`.",
       "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
       "status": "active"
     },
@@ -402,7 +402,7 @@
       "files": "^skills/arena/SKILL\\.md$",
       "pattern": "3\\. Pick the runners from the `arena runners` line[^\\n]*",
       "regex": true,
-      "replacement": "3. Pick the runners: 2 to 4 helpers on the default model unless the user named models (never pass a slug you have not seen listed, and vary `reasoning_effort` between runners). Spawn more for multiple design directions. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill. Different model families are the point of a panel, so with one default model say that the panel is weaker.",
+      "replacement": "3. Pick the runners: one helper per entry of the `arena runners` line of `~/.kiro/steering/pstack/models.md` (2 to 4 helpers on the default model when the file is missing) unless the user named models (never pass a slug you have not seen listed, and vary `reasoning_effort` between runners). Spawn more for multiple design directions. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill. Different model families are the point of a panel, so with one default model say that the panel is weaker.",
       "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
       "status": "active"
     },
@@ -420,7 +420,7 @@
       "files": "^skills/arena/SKILL\\.md$",
       "pattern": "spawn one readonly judge from the `arena cross-judge pool` line[\\s\\S]*?While you read in Phase D,",
       "regex": true,
-      "replacement": "spawn one judge with `spawn_run` (a different `model` or `backend` from the parent only when the user named one, else the default; its brief says it must not write). While you read in Phase D,",
+      "replacement": "spawn one judge with `spawn_run` (the first entry of the `arena cross-judge pool` line of `~/.kiro/steering/pstack/models.md` whose family differs from the parent's, else a model the user named, else the default; its brief says it must not write). While you read in Phase D,",
       "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
       "status": "active"
     },
@@ -429,7 +429,7 @@
       "files": "^skills/swarm/SKILL\\.md$",
       "pattern": "3\\. Pick the worker model from the `swarm workers` line[^\\n]*",
       "regex": true,
-      "replacement": "3. Pick the worker model: leave `model` unset (the default model) unless the user named one, and never pass a slug you have not seen listed. For a model race, name each arm's model up front and use only models the user named. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.",
+      "replacement": "3. Pick the worker model: use the `swarm workers` line of `~/.kiro/steering/pstack/models.md` unless the user named one (else leave `model` unset), and never pass a slug you have not seen listed. For a model race, name each arm's model up front and use only models the user named. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.",
       "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
       "status": "active"
     },
@@ -483,7 +483,7 @@
       "files": "^skills/poteto-help/SKILL\\.md$",
       "pattern": "(?<=## Get set up\\n)[\\s\\S]*?(?=\\n## Start a task)",
       "regex": true,
-      "replacement": "\npstack installs its skills under `~/.kiro/crew/skills/pstack/` and the agents `poteto-agent` and `comment-sicko`. Nothing runs until the user names a skill, for example `/poteto-mode` with a goal and a check that can pass or fail. Kiro Crew has no per-role model setup, so helpers use the default model unless the user or the work item names one. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).\n",
+      "replacement": "\npstack installs its skills under `~/.kiro/crew/skills/pstack/` and the agents `poteto-agent` and `comment-sicko`. Nothing runs until the user names a skill, for example `/poteto-mode` with a goal and a check that can pass or fail. Run the `setup-pstack` skill once to choose a model per role; it writes `~/.kiro/steering/pstack/models.md`. Without it, helpers use the default model unless the user or the work item names one. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).\n",
       "rationale": "Cursor mechanism with no Kiro Crew equivalent in this line; replaced by the verified Kiro Crew mechanism or an explicit \"not available\" note (ADR-0006, ADR-0007 evidence rule).",
       "status": "active"
     },
@@ -636,7 +636,7 @@
       "files": "^skills/poteto-mode/playbooks/[^/]+\\.md$",
       "pattern": " using your configured [a-z-]+ model \\(default `[^`]+`\\)",
       "regex": true,
-      "replacement": " using the default model (another model only if the user names one)",
+      "replacement": " using the model the steering file `~/.kiro/steering/pstack/models.md` gives for the role (else the default model)",
       "rationale": "Cursor per-role model slugs do not exist in Kiro Crew; consistent with runtime.md (no per-role model files).",
       "status": "active"
     },
@@ -654,7 +654,7 @@
       "files": "^skills/poteto-mode/playbooks/eval\\.md$",
       "pattern": "from a vendor other than yours",
       "regex": true,
-      "replacement": "from a second model family only if the user names one (otherwise the default model)",
+      "replacement": "from a model family other than the parent's (take it from the `arena cross-judge pool` line of `~/.kiro/steering/pstack/models.md`, else a family the user names, else the default model)",
       "rationale": "Second model family only when the user names one.",
       "status": "active"
     },
@@ -663,7 +663,7 @@
       "files": "^skills/poteto-mode/playbooks/eval\\.md$",
       "pattern": "candidates\\*\\* on different models",
       "regex": true,
-      "replacement": "candidates** on the default model (a different model per candidate only if the user names them)",
+      "replacement": "candidates** on different models (the `arena runners` line of `~/.kiro/steering/pstack/models.md`, else the default model)",
       "rationale": "Per-candidate models only when the user names them.",
       "status": "active"
     },

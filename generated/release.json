@@ -39,8 +39,8 @@
       "source": "skills/architect/SKILL.md"
     },
     "skills/arena/SKILL.md": {
-      "sha256": "2bc9b053538c6964f494962b868c9453f26e7d3d724ab8fae2dd9d9c20c9e064",
-      "size": 4573,
+      "sha256": "10e9239510fa91d8b9060079287d2d4317bcf21011177aee1e608de72403dc63",
+      "size": 4770,
       "owner": "rules",
       "source": "skills/arena/SKILL.md"
     },
@@ -123,8 +123,8 @@
       "source": "skills/in-your-own-words/SKILL.md"
     },
     "skills/interrogate/SKILL.md": {
-      "sha256": "c709da7e301d2a67824d2e4e0f2e28a608fbfdf8210a1f2f08a36a6841e28ec3",
-      "size": 3167,
+      "sha256": "27e58928f91c722a50f8edea2e56d1e85a51acc565f01b51e7d861e6ede1ce88",
+      "size": 3270,
       "owner": "rules",
       "source": "skills/interrogate/SKILL.md"
     },
@@ -165,8 +165,8 @@
       "source": "skills/no-prose/SKILL.md"
     },
     "skills/poteto-help/SKILL.md": {
-      "sha256": "f9f1df69503292d8cd5dcaf522386bbe871e21e39e2fffae7dcb47912ae12962",
-      "size": 13411,
+      "sha256": "5e68f4adfe9f9fe4c4e9c0bdc6b82e723ddc598477d4d14db350df35be83c481",
+      "size": 13490,
       "owner": "rules",
       "source": "skills/poteto-help/SKILL.md"
     },
@@ -183,8 +183,8 @@
       "source": "skills/poteto-help/references/recipes.md"
     },
     "skills/poteto-mode/SKILL.md": {
-      "sha256": "265fdcd1a241b8d692b971392d9c6c2ea1d874d5fec1d8e561056d1726a7575c",
-      "size": 15191,
+      "sha256": "d9c9a7116dd1f2157a785afdac1f9b12da9709c28a7d0fc88a396b66445b1878",
+      "size": 15685,
       "owner": "append",
       "source": "skills/poteto-mode/SKILL.md"
     },
@@ -219,26 +219,26 @@
       "source": "skills/poteto-mode/playbooks/babysit.md"
     },
     "skills/poteto-mode/playbooks/bug-fix.md": {
-      "sha256": "2d488af0dc26ad5db5baa0df33a06c8f4577e83db8fa18edd4663d83d6c17fa0",
-      "size": 2440,
+      "sha256": "0c1900e3545f42215941b7710c1503c6e37ab5d8b6c3d04d00cae6cb41126991",
+      "size": 2487,
       "owner": "rules",
       "source": "skills/poteto-mode/playbooks/bug-fix.md"
     },
     "skills/poteto-mode/playbooks/eval.md": {
-      "sha256": "d758bb3c83cfc6f751ab2522cc435637afaae3e73495954f2a3bee52058ca638",
-      "size": 4268,
+      "sha256": "0fa37a02b3b488c026571c0652c36e6faac76e3afa74d23f00c5f6cb63a74598",
+      "size": 4397,
       "owner": "rules",
       "source": "skills/poteto-mode/playbooks/eval.md"
     },
     "skills/poteto-mode/playbooks/feature.md": {
-      "sha256": "165e3e0d381953ce50d4200c65443205f60e1e54193d4198868157cab2fcb04e",
-      "size": 2889,
+      "sha256": "3777af26f89f43ac0ffe3af487e4a0e774fd3429f03e698e9ff8c4f5e9a4f720",
+      "size": 2936,
       "owner": "rules",
       "source": "skills/poteto-mode/playbooks/feature.md"
     },
     "skills/poteto-mode/playbooks/hillclimb.md": {
-      "sha256": "6cc3dbac11aeec05562a33b2c4b8493a2bdba4a8852493b5741ad1cab11f5750",
-      "size": 4579,
+      "sha256": "2f5af19f95b7cbd6f3c80187a5485068655bac373a495d17d66224a8f2c22d8a",
+      "size": 4626,
       "owner": "rules",
       "source": "skills/poteto-mode/playbooks/hillclimb.md"
     },
@@ -267,8 +267,8 @@
       "source": "skills/poteto-mode/playbooks/pause-safely.md"
     },
     "skills/poteto-mode/playbooks/perf-issue.md": {
-      "sha256": "ac0fcce11336aa86bf38ef3b99d765625beda29f8992e2d0b3846bcf40c917c0",
-      "size": 1635,
+      "sha256": "8c4bf624e6c3f1574ca4d84dcee351b9c30e40a6536184c2c616d5700e781079",
+      "size": 1682,
       "owner": "rules",
       "source": "skills/poteto-mode/playbooks/perf-issue.md"
     },
@@ -279,8 +279,8 @@
       "source": "skills/poteto-mode/playbooks/prototype.md"
     },
     "skills/poteto-mode/playbooks/refactoring.md": {
-      "sha256": "e7835b0e4c4d3703e095c5223ad0f696b72dbad3bdd2711e8f9f0754b2ca4f8f",
-      "size": 3328,
+      "sha256": "c34388a4dc9503543d7f09110fb85440def20e4806832a9b41dea99716f6a684",
+      "size": 3375,
       "owner": "rules",
       "source": "skills/poteto-mode/playbooks/refactoring.md"
     },
@@ -558,6 +558,11 @@
       "size": 2059,
       "owner": "rules",
       "source": "skills/reframe/SKILL.md"
+    },
+    "skills/setup-pstack/SKILL.md": {
+      "sha256": "a26c1e0bfab1e26f24a1f62e055eb739c13806d49e6495ac4d2476e2219acd7b",
+      "size": 3752,
+      "owner": "port-only"
     },
     "skills/sharpen/SKILL.md": {
       "sha256": "0262e3c6bbd8ea678fb910b3760afee4a1ed158778aef3cb00c5926a6a8696c5",
@@ -902,8 +907,8 @@
       "source": "skills/statechart/scripts/worker.ts"
     },
     "skills/swarm/SKILL.md": {
-      "sha256": "4a0ac04bca3c578930e9a503baf235113636fc453bcb8b6244ce8ff63784d76e",
-      "size": 3300,
+      "sha256": "742c6a796a38c6c1b312bb5856df55f0934d86189ba6e9da65d51bb094c6abe5",
+      "size": 3355,
       "owner": "rules",
       "source": "skills/swarm/SKILL.md"
     },
